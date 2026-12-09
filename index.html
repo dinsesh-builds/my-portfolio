@@ -469,15 +469,15 @@
        Swap the <img> for a <video> here later without changing layout. */
     .inspect { position: relative; max-width: 600px; }
     .inspect-frame { display: block; position: relative; overflow: hidden; border: 1px solid var(--line-w-strong);
-      clip-path: polygon(0 4%, 96% 0, 100% 92%, 4% 100%); background: var(--ink-soft); }
+      border-radius: 10px; background: var(--ink-soft); }
     .inspect-frame img, .inspect-frame video { width: 100%; height: 100%; display: block; object-fit: cover; aspect-ratio: 16 / 10; }
     .inspect-frame::after { content: ""; position: absolute; inset: 0; pointer-events: none;
       background: radial-gradient(320px circle at var(--ix, 50%) var(--iy, 40%), rgba(232,224,210,.14), transparent 70%); }
     .inspect i { position: absolute; width: 14px; height: 14px; border: 1px solid var(--accent); z-index: 2; }
-    .inspect i:nth-child(1) { left: -7px; top: -7px; border-right: 0; border-bottom: 0; }
-    .inspect i:nth-child(2) { right: -7px; top: -7px; border-left: 0; border-bottom: 0; }
-    .inspect i:nth-child(3) { left: -7px; bottom: -7px; border-right: 0; border-top: 0; }
-    .inspect i:nth-child(4) { right: -7px; bottom: -7px; border-left: 0; border-top: 0; }
+    .inspect i:nth-child(1) { left: -7px; top: -7px; border-right: 0; border-bottom: 0; border-top-left-radius: 10px; }
+    .inspect i:nth-child(2) { right: -7px; top: -7px; border-left: 0; border-bottom: 0; border-top-right-radius: 10px; }
+    .inspect i:nth-child(3) { left: -7px; bottom: 27px; border-right: 0; border-top: 0; border-bottom-left-radius: 10px; }
+    .inspect i:nth-child(4) { right: -7px; bottom: 27px; border-left: 0; border-top: 0; border-bottom-right-radius: 10px; }
     .inspect-cap { margin-top: 10px; color: var(--muted); }
 
     /* proof strip: instrument readout under the hero */
