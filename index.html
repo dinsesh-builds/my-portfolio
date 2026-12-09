@@ -50,8 +50,8 @@
       --serif: "Space Grotesk", "Inter", sans-serif; /* display face (research: Space Grotesk headings, never below 20px) */
       --sans: "Inter", system-ui, sans-serif;
       --mono: "JetBrains Mono", ui-monospace, monospace;
-      --max: 1240px;
-      --pad: clamp(20px, 4vw, 56px);
+      --max: 1600px;
+      --pad: clamp(24px, 4vw, 48px);
       --ease: cubic-bezier(.16,1,.3,1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -67,7 +67,7 @@
     a { color: inherit; }
     img, svg { display: block; max-width: 100%; }
     ul, ol { list-style: none; }
-    .wrap { width: min(var(--max), calc(100% - var(--pad) * 2)); margin: 0 auto; }
+    .wrap { width: min(92vw, var(--max)); margin-inline: auto; padding-inline: var(--pad); }
     .mono { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.14em; font-size: 11.5px; }
     .amber { color: var(--amber); }
     .berry { color: var(--berry); }
@@ -257,7 +257,7 @@
     .sec-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 16px;
       border-bottom: 1px solid var(--line); margin-bottom: clamp(28px, 4vw, 44px); }
     .sec-index { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; color: var(--amber); }
-    .sec-title { font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 500; color: var(--ink); }
+    .sec-title { font-family: var(--serif); font-size: clamp(32px, 3.2vw, 56px); letter-spacing: -0.02em; line-height: 1.05; font-weight: 700; color: var(--ink); }
     .sec-rule { flex: 1; height: 1px; background: var(--line-soft); align-self: center; }
     .sec-note { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-align: right; }
     .spec-row, .pr-repo, .pr-status { transition: transform .35s var(--ease), color .2s ease; }
@@ -265,33 +265,46 @@
     .js .rv .sec-rule { transform: scaleX(0); transform-origin: left; transition: transform 1s var(--ease) .2s; }
     .js .rv.in .sec-rule { transform: scaleX(1); }
 
-    /* project plates — Pinned Workshop: one sticky stage swaps visuals while chapters scroll */
-    .workshop { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: clamp(28px, 4.5vw, 64px); align-items: start; }
-    .stage { position: sticky; top: 92px; }
-    .stage-frame { position: relative; border: 1px solid var(--line); aspect-ratio: 16 / 10; overflow: hidden;
-      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .4s var(--ease); }
-    .stage-frame::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.14) 48%, transparent 62%);
-      transform: translateX(-120%); transition: transform .9s var(--ease); }
-    .stage-frame:hover::after { transform: translateX(120%); }
-    .stage-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .45s var(--ease); pointer-events: none; }
-    .stage-slide.active { opacity: 1; pointer-events: auto; }
-    .stage-slide svg { width: 100%; height: 100%; transition: transform .6s var(--ease); }
-    .stage-frame:hover .stage-slide.active svg { transform: scale(1.03); }
-    .stage-cap { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px;
-      font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-    .stage-dots { display: flex; gap: 8px; margin-top: 14px; }
-    .stage-dot { width: 26px; height: 3px; border: 0; padding: 0; background: var(--line); cursor: pointer;
-      transition: background-color .3s ease; }
-    .stage-dot.active { background: var(--amber); }
-    .plate-proj { padding: clamp(28px, 3.5vw, 44px) 0; border-top: 1px solid var(--line); min-height: 340px; }
-    .stage-slide svg .breathe { animation: breathe 4.5s ease-in-out infinite; }
-    .stage-slide svg .drift { animation: drift 12s linear infinite; }
-    .stage-slide svg .dashmove { animation: dashmove 1.6s linear infinite; }
-    .stage-slide svg .spin-slow { transform-origin: 130px 62px; animation: spin 14s linear infinite; }
-    .stage-slide svg .pulse-dot { animation: pulse-dot 2.6s ease-in-out infinite; }
-    .stage-slide svg .wiggle { animation: wiggle 7s ease-in-out infinite; }
-    .stage-slide svg .wave { animation: wave 5s ease-in-out infinite; }
+    /* project cards: visual 45% / text 55%, alternating sides */
+    .workshop { display: block; }
+    .chapters { display: block; }
+    .plate-proj { display: grid; grid-template-columns: minmax(420px, 45%) minmax(0, 55%); gap: 40px;
+      align-items: center; padding: 0; margin-bottom: 64px; border-top: 0; min-height: 0; }
+    .plate-proj.flip { direction: rtl; }
+    .plate-proj.flip > * { direction: ltr; }
+    .plate-proj:last-of-type { margin-bottom: 0; }
+    .proj-visual { border: 1px solid var(--line); border-radius: 12px; aspect-ratio: 16 / 10; overflow: hidden; position: relative; }
+    .proj-visual svg { width: 100%; height: 100%; display: block; transition: transform .2s ease; }
+    .proj-visual img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .2s ease; }
+    .plate-proj:hover .proj-visual svg { transform: scale(1.03); }
+    .plate-proj { transition: transform .2s ease; }
+    .plate-proj:hover { transform: translateY(-4px); }
+    .proj-name { font-family: var(--serif); font-size: clamp(24px, 2.2vw, 36px); font-weight: 700;
+      letter-spacing: -0.02em; line-height: 1.08; margin-top: 8px; }
+    .outcome { margin-top: 14px; font-size: clamp(16px, 1.15vw, 19px); line-height: 1.55; color: var(--body); max-width: 62ch; }
+    .built { margin-top: 10px; font-size: clamp(15px, 1.05vw, 17.5px); line-height: 1.6; color: var(--muted); max-width: 64ch; }
+    .proj-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 18px;
+      font-family: var(--mono); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .proj-meta .stack { color: var(--body); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+    .proj-meta a { color: var(--ink); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 5px 13px; transition: color .2s ease, border-color .2s ease; }
+    .proj-meta a:hover { color: var(--amber); border-color: var(--amber); }
+    /* upstream cards: repo line, contribution, badge pinned right; whole card is the link */
+    .upstream { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; border-top: 0; }
+    .pr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 6px;
+      min-height: 72px; padding: 20px; border: 1px solid var(--line); border-radius: 10px;
+      text-decoration: none; transition: transform .2s ease, border-color .2s ease; }
+    .pr:hover { border-color: var(--line); transform: translateY(-4px); }
+    .pr:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+    .pr-repo { font-size: 17px; font-weight: 600; letter-spacing: 0; color: var(--ink); grid-column: 1; grid-row: 1; }
+    .pr-num { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-left: 10px; font-weight: 400; }
+    .pr-desc { font-size: 15px; line-height: 1.55; color: var(--muted); grid-column: 1 / -1; grid-row: 2; }
+    .pr-status { font-size: 13px; font-family: var(--mono); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+      grid-column: 2; grid-row: 1; justify-self: end; border: 1px solid currentColor; border-radius: 999px; padding: 4px 11px; }
+    @media (max-width: 1100px) { .upstream { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 760px) {
+      .plate-proj { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-bottom: 40px; }
+      .plate-proj.flip { direction: ltr; }
+    }
     @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.035); } }
     @keyframes drift { from { transform: translateX(0); } to { transform: translateX(-12px); } }
     @keyframes dashmove { to { stroke-dashoffset: -18; } }
@@ -302,18 +315,16 @@
     .fig { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px;
       font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
     .proj-index { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--muted); }
-    .proj-name { font-family: var(--serif); font-size: clamp(32px, 3.4vw, 44px); font-weight: 700;
-      letter-spacing: -0.02em; line-height: 1.05; margin-top: 8px; }
     .proj-name a { text-decoration: none; transition: color .2s ease; }
     .plate-proj:hover .proj-name a { color: var(--amber); }
-    .outcome { margin-top: 14px; font-size: 18px; line-height: 1.55; color: var(--body); max-width: 62ch; }
-    .built { margin-top: 10px; font-size: 15.5px; line-height: 1.6; color: var(--muted); max-width: 64ch; }
     .built b { color: var(--ink); font-weight: 600; }
-    .proj-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 18px;
-      font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-    .proj-meta .stack { color: var(--body); }
-    .proj-meta a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; transition: color .2s ease, border-color .2s ease; }
-    .proj-meta a:hover { color: var(--amber); border-bottom-color: var(--amber); }
+    .proj-visual svg .breathe { animation: breathe 4.5s ease-in-out infinite; }
+    .proj-visual svg .drift { animation: drift 12s linear infinite; }
+    .proj-visual svg .dashmove { animation: dashmove 1.6s linear infinite; }
+    .proj-visual svg .spin-slow { transform-origin: 130px 62px; animation: spin 14s linear infinite; }
+    .proj-visual svg .pulse-dot { animation: pulse-dot 2.6s ease-in-out infinite; }
+    .proj-visual svg .wiggle { animation: wiggle 7s ease-in-out infinite; }
+    .proj-visual svg .wave { animation: wave 5s ease-in-out infinite; }
 
     /* drafting ticker: the sheet's own status line */
     .ticker { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden;
@@ -325,20 +336,7 @@
     .ticker span b { color: var(--amber); font-weight: 500; }
     @keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
-    /* upstream rows */
-    .upstream { border-top: 1px solid var(--line); }
-    .pr { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) auto; gap: 6px 24px;
-      align-items: baseline; padding: 17px 0; border-bottom: 1px solid var(--line-soft);
-      text-decoration: none; transition: background .2s ease, border-color .2s ease; }
-    .pr:hover { background: rgba(242,238,230,0.025); border-bottom-color: var(--line); }
-    .pr-repo { font-family: var(--mono); font-size: 13px; letter-spacing: 0.01em; color: var(--ink);
-      transition: transform .3s var(--ease), color .2s ease; }
-    .pr:hover .pr-repo { transform: translateX(5px); color: var(--amber); }
-    .pr-num { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-left: 10px; }
-    .pr-desc { font-size: 15px; line-height: 1.55; color: var(--muted); }
-    .pr-status { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap;
-      transition: transform .3s var(--ease); }
-    .pr:hover .pr-status { transform: translateX(-4px); }
+    /* upstream cards (rules above) */
     .pr-status.merged { color: var(--amber); }
     .pr-status.open { color: var(--berry); }
 
@@ -392,8 +390,6 @@
       .about { grid-template-columns: 140px minmax(0, 1fr); }
     }
     @media (max-width: 900px) {
-      .workshop { grid-template-columns: minmax(0, 1fr); }
-      .stage { position: static; }
       .plate-proj { min-height: 0; }
       .spec-row { grid-template-columns: 140px minmax(0, 1fr); }
     }
@@ -602,99 +598,28 @@
         </div>
 
         <div class="workshop">
-        <div class="stage">
-          <div class="stage-frame" id="stageFrame">
-            <div class="stage-slide active" data-slide="0"><svg viewBox="0 0 260 163" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-              <rect width="260" height="163" fill="#241B4D"/>
-              <rect x="20" y="34" width="96" height="104" rx="6" fill="none" stroke="#F1EDE4" stroke-width="2" opacity="0.9"/>
-              <rect x="144" y="34" width="96" height="104" rx="6" fill="none" stroke="#F1EDE4" stroke-width="2" opacity="0.9"/>
-              <g class="drift" fill="#F1EDE4" opacity="0.4">
-                <rect x="30" y="46" width="76" height="10" rx="2"/><rect x="30" y="64" width="76" height="10" rx="2"/>
-                <rect x="30" y="118" width="76" height="10" rx="2"/>
-                <rect x="154" y="46" width="76" height="10" rx="2"/><rect x="154" y="64" width="76" height="10" rx="2"/>
-                <rect x="154" y="118" width="76" height="10" rx="2"/>
-              </g>
-              <g fill="#E88A5A">
-                <rect x="30" y="82" width="76" height="10" rx="2"/><rect x="30" y="100" width="76" height="10" rx="2"/>
-                <rect x="154" y="82" width="76" height="10" rx="2"/><rect x="154" y="100" width="76" height="10" rx="2"/>
-              </g>
-              <line class="dashmove" x1="130" y1="26" x2="130" y2="146" stroke="#C85A87" stroke-width="2" stroke-dasharray="5 5" opacity="0.9"/>
-              <g class="breathe" stroke="#C85A87" stroke-width="2" stroke-dasharray="4 4">
-                <line x1="106" y1="87" x2="154" y2="87"/><line x1="106" y1="105" x2="154" y2="105"/>
-              </g>
-            </svg></div>
-            <div class="stage-slide" data-slide="1"><svg viewBox="0 0 260 163" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-              <rect width="260" height="163" fill="#3A2B12"/>
-              <rect x="62" y="12" width="136" height="139" rx="6" fill="#F7F5EF"/>
-              <g stroke="#B9B4A6" stroke-width="5" stroke-linecap="round">
-                <line x1="78" y1="34" x2="182" y2="34"/><line x1="78" y1="50" x2="182" y2="50"/>
-                <line x1="78" y1="66" x2="158" y2="66"/>
-              </g>
-              <rect x="76" y="80" width="108" height="38" rx="6" fill="#C85A87" opacity="0.14"/>
-              <g stroke="#C85A87" stroke-width="4" stroke-linecap="round">
-                <line x1="88" y1="92" x2="172" y2="92"/><line x1="88" y1="106" x2="140" y2="106"/>
-              </g>
-              <g class="breathe" fill="none" stroke="#C85A87" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M86 132l6 6 11-12"/><path d="M120 132l6 6 11-12"/><path d="M154 132l6 6 11-12"/>
-              </g>
-              <g class="pulse-dot"><circle cx="196" cy="122" r="18" fill="#C85A87"/>
-              <path d="M188 122l6 7 12-14" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>
-            </svg></div>
-            <div class="stage-slide" data-slide="2"><svg viewBox="0 0 260 163" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-              <rect width="260" height="163" fill="#5C1A3B"/>
-              <rect x="86" y="8" width="88" height="147" rx="15" fill="none" stroke="#F1EDE4" stroke-width="3"/>
-              <line x1="112" y1="23" x2="148" y2="23" stroke="#F1EDE4" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
-              <circle cx="130" cy="62" r="21" fill="none" stroke="#F1EDE4" stroke-width="5" opacity="0.22"/>
-              <g class="spin-slow"><circle cx="130" cy="62" r="21" fill="none" stroke="#E88A5A" stroke-width="5" stroke-linecap="round"
-                      stroke-dasharray="92 40"/></g>
-              <g>
-                <circle cx="104" cy="100" r="3" fill="#E88A5A"/><line x1="114" y1="100" x2="166" y2="100" stroke="#F1EDE4" stroke-width="4" stroke-linecap="round" opacity="0.42"/>
-                <circle cx="104" cy="114" r="3" fill="#E88A5A"/><line x1="114" y1="114" x2="158" y2="114" stroke="#F1EDE4" stroke-width="4" stroke-linecap="round" opacity="0.42"/>
-                <circle cx="104" cy="128" r="3" fill="#F1EDE4" opacity="0.45"/><line x1="114" y1="128" x2="164" y2="128" stroke="#F1EDE4" stroke-width="4" stroke-linecap="round" opacity="0.3"/>
-              </g>
-              <g>
-                <circle cx="102" cy="143" r="2.6" fill="#E88A5A"/><circle cx="115" cy="143" r="2.6" fill="#E88A5A"/>
-                <circle cx="128" cy="143" r="2.6" fill="#E88A5A"/><circle cx="141" cy="143" r="2.6" fill="#F1EDE4" opacity="0.35"/>
-                <circle cx="154" cy="143" r="2.6" fill="#F1EDE4" opacity="0.35"/>
-              </g>
-            </svg></div>
-            <div class="stage-slide" data-slide="3"><svg viewBox="0 0 260 163" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-              <rect width="260" height="163" fill="#123528"/>
-              <g fill="none" stroke="#F1EDE4" stroke-width="5" stroke-linecap="round" opacity="0.55">
-                <path d="M18 32v-14h14"/><path d="M242 32v-14h-14"/>
-                <path d="M18 131v14h14"/><path d="M242 131v14h-14"/>
-              </g>
-              <path d="M112 106L130 104L148 106L164 114L130 150Z" fill="#F1EDE4" opacity="0.09" stroke="#F1EDE4" stroke-width="2.2" stroke-linejoin="round"/>
-              <g class="wave" stroke="#F1EDE4" stroke-width="2.4" stroke-linecap="round">
-                <path d="M130 150L108 134"/>
-                <path d="M108 134L98 114L93 96L91 82"/>
-                <path d="M112 106L110 78L109 58L108 42"/>
-                <path d="M130 104L130 74L130 52L130 36"/>
-                <path d="M148 106L150 78L152 58L153 44"/>
-                <path d="M164 114L170 92L174 76L176 64"/>
-              </g>
-              <g class="wiggle" fill="#E88A5A">
-                <circle cx="130" cy="150" r="4"/>
-                <circle cx="112" cy="106" r="3.4"/><circle cx="130" cy="104" r="3.4"/><circle cx="148" cy="106" r="3.4"/><circle cx="164" cy="114" r="3.4"/>
-                <circle cx="108" cy="134" r="3"/><circle cx="98" cy="114" r="3"/><circle cx="93" cy="96" r="3"/><circle cx="91" cy="82" r="3"/>
-                <circle cx="110" cy="78" r="3"/><circle cx="109" cy="58" r="3"/><circle cx="108" cy="42" r="3"/>
-                <circle cx="130" cy="74" r="3"/><circle cx="130" cy="52" r="3"/><circle cx="130" cy="36" r="3"/>
-                <circle cx="150" cy="78" r="3"/><circle cx="152" cy="58" r="3"/><circle cx="153" cy="44" r="3"/>
-                <circle cx="170" cy="92" r="3"/><circle cx="174" cy="76" r="3"/><circle cx="176" cy="64" r="3"/>
-              </g>
-            </svg></div>
-          </div>
-          <div class="stage-cap"><span id="stageFig">Fig. P-01</span></div>
-          <div class="stage-dots" id="stageDots">
-            <button class="stage-dot active" type="button" data-goto="0" aria-label="Show SplitGuard"></button>
-            <button class="stage-dot" type="button" data-goto="1" aria-label="Show Exam Reminder AI"></button>
-            <button class="stage-dot" type="button" data-goto="2" aria-label="Show RegainPlus"></button>
-            <button class="stage-dot" type="button" data-goto="3" aria-label="Show ASL Sign Language Recognition"></button>
-          </div>
-        </div>
         <div class="chapters">
 
-        <article class="plate-proj" data-stage="0">
+        <article class="plate-proj">
+          <div class="proj-visual"><svg viewBox="0 0 260 163" preserveAspectRatio="xMidYMid slice" width="260" height="163" loading="lazy" aria-hidden="true">
+            <rect width="260" height="163" fill="#241B4D"/>
+            <rect x="20" y="34" width="96" height="104" rx="6" fill="none" stroke="#F1EDE4" stroke-width="2" opacity="0.9"/>
+            <rect x="144" y="34" width="96" height="104" rx="6" fill="none" stroke="#F1EDE4" stroke-width="2" opacity="0.9"/>
+            <g class="drift" fill="#F1EDE4" opacity="0.4">
+              <rect x="30" y="46" width="76" height="10" rx="2"/><rect x="30" y="64" width="76" height="10" rx="2"/>
+              <rect x="30" y="118" width="76" height="10" rx="2"/>
+              <rect x="154" y="46" width="76" height="10" rx="2"/><rect x="154" y="64" width="76" height="10" rx="2"/>
+              <rect x="154" y="118" width="76" height="10" rx="2"/>
+            </g>
+            <g fill="#E88A5A">
+              <rect x="30" y="82" width="76" height="10" rx="2"/><rect x="30" y="100" width="76" height="10" rx="2"/>
+              <rect x="154" y="82" width="76" height="10" rx="2"/><rect x="154" y="100" width="76" height="10" rx="2"/>
+            </g>
+            <line class="dashmove" x1="130" y1="26" x2="130" y2="146" stroke="#C85A87" stroke-width="2" stroke-dasharray="5 5" opacity="0.9"/>
+            <g class="breathe" stroke="#C85A87" stroke-width="2" stroke-dasharray="4 4">
+              <line x1="106" y1="87" x2="154" y2="87"/><line x1="106" y1="105" x2="154" y2="105"/>
+            </g>
+          </svg></div>
           <div class="proj-body">
             <p class="proj-index">P-01</p>
             <h3 class="proj-name ch-bounce"><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/splitguard">SplitGuard</a></h3>
@@ -708,7 +633,24 @@
           </div>
         </article>
 
-        <article class="plate-proj" data-stage="1">
+        <article class="plate-proj flip">
+          <div class="proj-visual"><svg viewBox="0 0 260 163" preserveAspectRatio="xMidYMid slice" width="260" height="163" loading="lazy" aria-hidden="true">
+            <rect width="260" height="163" fill="#3A2B12"/>
+            <rect x="62" y="12" width="136" height="139" rx="6" fill="#F7F5EF"/>
+            <g stroke="#B9B4A6" stroke-width="5" stroke-linecap="round">
+              <line x1="78" y1="34" x2="182" y2="34"/><line x1="78" y1="50" x2="182" y2="50"/>
+              <line x1="78" y1="66" x2="158" y2="66"/>
+            </g>
+            <rect x="76" y="80" width="108" height="38" rx="6" fill="#C85A87" opacity="0.14"/>
+            <g stroke="#C85A87" stroke-width="4" stroke-linecap="round">
+              <line x1="88" y1="92" x2="172" y2="92"/><line x1="88" y1="106" x2="140" y2="106"/>
+            </g>
+            <g class="breathe" fill="none" stroke="#C85A87" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M86 132l6 6 11-12"/><path d="M120 132l6 6 11-12"/><path d="M154 132l6 6 11-12"/>
+            </g>
+            <g class="pulse-dot"><circle cx="196" cy="122" r="18" fill="#C85A87"/>
+            <path d="M188 122l6 7 12-14" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+          </svg></div>
           <div class="proj-body">
             <p class="proj-index">P-02</p>
             <h3 class="proj-name ch-bounce"><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/exam-reminder-ai">Exam Reminder AI</a></h3>
@@ -722,7 +664,25 @@
           </div>
         </article>
 
-        <article class="plate-proj" data-stage="2">
+        <article class="plate-proj">
+          <div class="proj-visual"><svg viewBox="0 0 260 163" preserveAspectRatio="xMidYMid slice" width="260" height="163" loading="lazy" aria-hidden="true">
+            <rect width="260" height="163" fill="#5C1A3B"/>
+            <rect x="86" y="8" width="88" height="147" rx="15" fill="none" stroke="#F1EDE4" stroke-width="3"/>
+            <line x1="112" y1="23" x2="148" y2="23" stroke="#F1EDE4" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+            <circle cx="130" cy="62" r="21" fill="none" stroke="#F1EDE4" stroke-width="5" opacity="0.22"/>
+            <g class="spin-slow"><circle cx="130" cy="62" r="21" fill="none" stroke="#E88A5A" stroke-width="5" stroke-linecap="round"
+                    stroke-dasharray="92 40"/></g>
+            <g>
+              <circle cx="104" cy="100" r="3" fill="#E88A5A"/><line x1="114" y1="100" x2="166" y2="100" stroke="#F1EDE4" stroke-width="4" stroke-linecap="round" opacity="0.42"/>
+              <circle cx="104" cy="114" r="3" fill="#E88A5A"/><line x1="114" y1="114" x2="158" y2="114" stroke="#F1EDE4" stroke-width="4" stroke-linecap="round" opacity="0.42"/>
+              <circle cx="104" cy="128" r="3" fill="#F1EDE4" opacity="0.45"/><line x1="114" y1="128" x2="164" y2="128" stroke="#F1EDE4" stroke-width="4" stroke-linecap="round" opacity="0.3"/>
+            </g>
+            <g>
+              <circle cx="102" cy="143" r="2.6" fill="#E88A5A"/><circle cx="115" cy="143" r="2.6" fill="#E88A5A"/>
+              <circle cx="128" cy="143" r="2.6" fill="#E88A5A"/><circle cx="141" cy="143" r="2.6" fill="#F1EDE4" opacity="0.35"/>
+              <circle cx="154" cy="143" r="2.6" fill="#F1EDE4" opacity="0.35"/>
+            </g>
+          </svg></div>
           <div class="proj-body">
             <p class="proj-index">P-03</p>
             <h3 class="proj-name ch-bounce"><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/RegainPlus">RegainPlus</a></h3>
@@ -736,7 +696,32 @@
           </div>
         </article>
 
-        <article class="plate-proj" data-stage="3">
+        <article class="plate-proj flip">
+          <div class="proj-visual"><svg viewBox="0 0 260 163" preserveAspectRatio="xMidYMid slice" width="260" height="163" loading="lazy" aria-hidden="true">
+            <rect width="260" height="163" fill="#123528"/>
+            <g fill="none" stroke="#F1EDE4" stroke-width="5" stroke-linecap="round" opacity="0.55">
+              <path d="M18 32v-14h14"/><path d="M242 32v-14h-14"/>
+              <path d="M18 131v14h14"/><path d="M242 131v14h-14"/>
+            </g>
+            <path d="M112 106L130 104L148 106L164 114L130 150Z" fill="#F1EDE4" opacity="0.09" stroke="#F1EDE4" stroke-width="2.2" stroke-linejoin="round"/>
+            <g class="wave" stroke="#F1EDE4" stroke-width="2.4" stroke-linecap="round">
+              <path d="M130 150L108 134"/>
+              <path d="M108 134L98 114L93 96L91 82"/>
+              <path d="M112 106L110 78L109 58L108 42"/>
+              <path d="M130 104L130 74L130 52L130 36"/>
+              <path d="M148 106L150 78L152 58L153 44"/>
+              <path d="M164 114L170 92L174 76L176 64"/>
+            </g>
+            <g class="wiggle" fill="#E88A5A">
+              <circle cx="130" cy="150" r="4"/>
+              <circle cx="112" cy="106" r="3.4"/><circle cx="130" cy="104" r="3.4"/><circle cx="148" cy="106" r="3.4"/><circle cx="164" cy="114" r="3.4"/>
+              <circle cx="108" cy="134" r="3"/><circle cx="98" cy="114" r="3"/><circle cx="93" cy="96" r="3"/><circle cx="91" cy="82" r="3"/>
+              <circle cx="110" cy="78" r="3"/><circle cx="109" cy="58" r="3"/><circle cx="108" cy="42" r="3"/>
+              <circle cx="130" cy="74" r="3"/><circle cx="130" cy="52" r="3"/><circle cx="130" cy="36" r="3"/>
+              <circle cx="150" cy="78" r="3"/><circle cx="152" cy="58" r="3"/><circle cx="153" cy="44" r="3"/>
+              <circle cx="170" cy="92" r="3"/><circle cx="174" cy="76" r="3"/><circle cx="176" cy="64" r="3"/>
+            </g>
+          </svg></div>
           <div class="proj-body">
             <p class="proj-index">P-04</p>
             <h3 class="proj-name ch-bounce"><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/asl-sign-language">ASL Sign Language Recognition</a></h3>
@@ -752,6 +737,7 @@
         </article>
 
         <article class="plate-proj room-finale">
+          <div class="proj-visual"><img src="assets/og.jpg" alt="The 3D room: desk, monitor, lamp and wall art in warm baked light" width="1200" height="630" loading="lazy"></div>
           <div class="proj-body">
             <p class="proj-index">Finale</p>
             <h3 class="proj-name ch-bounce"><a href="room.html">The room</a></h3>
@@ -1036,48 +1022,6 @@
       if (reduced || !('IntersectionObserver' in window)) return;
 
       /* Pinned Workshop stage: swap the sticky visual to match the chapter in view */
-      const stageSlides = [...document.querySelectorAll('.stage-slide')];
-      const stageDots = [...document.querySelectorAll('.stage-dot')];
-      const stageFig = document.getElementById('stageFig');
-      const chapters = [...document.querySelectorAll('.plate-proj[data-stage]')];
-      const setStage = (i) => {
-        stageSlides.forEach((s, j) => s.classList.toggle('active', j === i));
-        stageDots.forEach((dEl, j) => dEl.classList.toggle('active', j === i));
-        if (stageFig) stageFig.textContent = 'Fig. P-0' + (i + 1);
-      };
-      const stageIO = new IntersectionObserver((entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          const i = parseInt(e.target.dataset.stage, 10);
-          if (!Number.isNaN(i)) setStage(i);
-        }
-      }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
-      chapters.forEach((c) => stageIO.observe(c));
-      stageDots.forEach((dEl, i) => {
-        dEl.addEventListener('click', () => {
-          const target = chapters[i];
-          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        });
-      });
-      const stageFrame = document.getElementById('stageFrame');
-      if (finePointer && stageFrame) {
-        let sRect = null;
-        stageFrame.addEventListener('pointerenter', () => { sRect = stageFrame.getBoundingClientRect(); });
-        stageFrame.addEventListener('pointermove', (e) => {
-          if (!sRect) sRect = stageFrame.getBoundingClientRect();
-          const x = (e.clientX - sRect.left) / sRect.width;
-          const y = (e.clientY - sRect.top) / sRect.height;
-          if (x < 0 || x > 1 || y < 0 || y > 1) return;
-          stageFrame.style.setProperty('--ry', ((x - .5) * 5).toFixed(2) + 'deg');
-          stageFrame.style.setProperty('--rx', ((.5 - y) * 4).toFixed(2) + 'deg');
-        });
-        stageFrame.addEventListener('pointerleave', () => {
-          stageFrame.style.removeProperty('--rx');
-          stageFrame.style.removeProperty('--ry');
-          sRect = null;
-        });
-      }
-
       const targets = document.querySelectorAll(
         '.sec-head, .plate-proj, .feature-copy, .stats, .pr, .spec-row, .about > *, .tb-cell, .lets, .foot-note'
       ); /* .plate-frame excluded: its rise-in animation fill already owns opacity/transform, the .rv state could never apply */
