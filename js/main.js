@@ -25,6 +25,11 @@ const pauseMsg     = $('#pause-msg');
 const resumeBtn    = $('#resume-btn');
 const pauseStandard= $('#pause-standard');
 const crosshairEl  = $('#crosshair');
+const touchUI      = $('#touch-ui');
+const touchStick   = $('#touch-stick');
+const touchKnob    = $('#touch-knob');
+const touchInteract= $('#touch-interact');
+const touchPause   = $('#touch-pause');
 
 let state = 'loading';    // loading | start | walking | paused | os | fallback
 let nearComputer = false;
@@ -414,7 +419,8 @@ function updateInteraction() {
 
   if (shouldShow !== nearComputer) {
     nearComputer = shouldShow;
-    promptEl.classList.toggle('hidden', !shouldShow);
+    promptEl.classList.toggle('hidden', !shouldShow || isCoarse);
+    touchInteract?.classList.toggle('hidden', !shouldShow);
     crosshairEl?.classList.toggle('active', shouldShow);
   }
 }
@@ -433,6 +439,7 @@ function lockPointer() {
 // If the browser refuses (no user gesture after Esc), show the bar so one click resumes.
 function resumeCameraControl() {
   if (state !== 'walking') return;
+  if (isCoarse) return;   // touch: nothing to re-lock; HUD + joystick are already live
   lockPointer();
   setTimeout(() => {
     if (state !== 'walking' || controls.isLocked) return;
@@ -447,6 +454,8 @@ let lockFailures = 0;
 function showPause(message) {
   if (!pauseOverlay || state === 'fallback') return;
   state = 'paused';
+  Object.keys(keys).forEach((k) => (keys[k] = false));   // never keep walking behind the card
+  resetStick();
   hud.classList.add('hidden');
   startScreen.classList.add('hidden');
   if (message && pauseMsg) pauseMsg.textContent = message;
@@ -468,6 +477,7 @@ function beginWalking() {
     camera.quaternion.copy(idleBaseQuat);
   }
   state = 'walking';
+  if (isCoarse) { touchUI?.classList.remove('hidden'); return; }   // touch: no pointer lock, joystick + drag-look instead
   lockPointer();
   // If the browser refuses pointer lock (embedded frame, odd permission state),
   // say so instead of leaving a dead screen, and offer the standard version.
@@ -738,11 +748,11 @@ controls.addEventListener('lock', () => {
   }
 });
 
-enterBtn.addEventListener('click', () => { if (isCoarse) showFallback(); else beginWalking(); });
+enterBtn.addEventListener('click', () => beginWalking());
 resumeBtn?.addEventListener('click', () => beginWalking());
 pauseStandard?.addEventListener('click', showFallback);
-// next click restores pointer lock after shutdown
-renderer.domElement.addEventListener('click', () => { if (state === 'walking' && !controls.isLocked) lockPointer(); });
+// next click restores pointer lock after shutdown (mouse only; touch uses the joystick)
+renderer.domElement.addEventListener('click', () => { if (state === 'walking' && !controls.isLocked && !isCoarse) lockPointer(); });
 osExit.addEventListener('click', closeOS);
 $('#lock-signin')?.addEventListener('click', signIn);
 fallbackClose.addEventListener('click', () => {
@@ -881,8 +891,82 @@ function scheduleClock() {
 scheduleClock();
 tickClock();
 
-// Touch devices (single click handler decides)
-if (isCoarse) enterBtn.textContent = 'Open standard version';
+/* Touch controls — coarse pointers only.
+   Joystick (left): drives the same keys object as WASD, so collision/camera
+   code is untouched. Drag-look (canvas): rotates the camera by hand.
+   Buttons: Interact (when near the computer) and Pause. */
+const stickState = { id: null, cx: 0, cy: 0 };
+function resetStick() {
+  stickState.id = null;
+  if (touchKnob) touchKnob.style.transform = '';
+}
+function stickApply(dx, dy) {
+  const dead = 0.22, max = 40;
+  keys.f = dy < -dead * max;
+  keys.b = dy > dead * max;
+  keys.l = dx < -dead * max;
+  keys.r = dx > dead * max;
+  if (touchKnob) touchKnob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+}
+if (isCoarse && touchStick) {
+  touchStick.addEventListener('pointerdown', (e) => {
+    if (state !== 'walking' || stickState.id !== null) return;
+    stickState.id = e.pointerId;
+    const r = touchStick.getBoundingClientRect();
+    stickState.cx = r.left + r.width / 2;
+    stickState.cy = r.top + r.height / 2;
+    touchStick.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  }, { passive: false });
+  touchStick.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== stickState.id) return;
+    let dx = e.clientX - stickState.cx;
+    let dy = e.clientY - stickState.cy;
+    const len = Math.hypot(dx, dy);
+    const max = 40;
+    if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+    stickApply(Math.round(dx), Math.round(dy));
+    requestRender();
+    e.preventDefault();
+  }, { passive: false });
+  const stickEnd = (e) => {
+    if (e.pointerId !== stickState.id) return;
+    resetStick();
+    Object.keys(keys).forEach((k) => (keys[k] = false));
+  };
+  touchStick.addEventListener('pointerup', stickEnd);
+  touchStick.addEventListener('pointercancel', stickEnd);
+}
+if (isCoarse) {
+  /* drag-look on the canvas: right-thumb drag rotates the camera */
+  let lookId = null, lookX = 0, lookY = 0;
+  const canvas = renderer.domElement;
+  canvas.style.touchAction = 'none';
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state !== 'walking' || lookId !== null) return;
+    lookId = e.pointerId; lookX = e.clientX; lookY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== lookId || state !== 'walking') return;
+    const dx = e.clientX - lookX, dy = e.clientY - lookY;
+    lookX = e.clientX; lookY = e.clientY;
+    camera.rotation.order = 'YXZ';
+    camera.rotation.y -= dx * 0.0042;
+    camera.rotation.x -= dy * 0.0042;
+    camera.rotation.x = THREE.MathUtils.clamp(camera.rotation.x, -1.45, 1.45);
+    requestRender();
+  });
+  const lookEnd = (e) => { if (e.pointerId === lookId) lookId = null; };
+  canvas.addEventListener('pointerup', lookEnd);
+  canvas.addEventListener('pointercancel', lookEnd);
+  touchInteract?.addEventListener('click', () => { if (state === 'walking' && nearComputer) openOS(); });
+  touchPause?.addEventListener('click', () => { if (state === 'walking') showPause('Paused. Resume when ready, or head back to the page.'); });
+}
+
+// Touch devices walk in 3D now (joystick + drag-look below); the standard
+// version remains available from the pause card.
+if (isCoarse) enterBtn.textContent = 'Enter Room';
 
 // Resize — use the stable (max-seen) viewport so phone URL-bar show/hide does
 // not jump the canvas; recompute aspect + compensated FOV from that size.
