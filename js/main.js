@@ -213,7 +213,7 @@ const computerPoint = new THREE.Vector3(0.32, 1.34, 2.45); // fallback only
 const DEBUG = false;
 
 // Load the baked room
-const ASSET_VERSION = '2026-12-07';   // bump after every bake so the CDN/browser fetch the new GLB
+const ASSET_VERSION = '2026-12-09-final';   // bump after every bake so the CDN/browser fetch the new GLB
 const loader = new GLTFLoader();
 loader.load(
   'assets/room.glb?v=' + ASSET_VERSION,

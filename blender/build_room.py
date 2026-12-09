@@ -7,8 +7,8 @@ from mathutils import Vector
 
 # SETTINGS (edit these)
 OUTPUT_DIR     = r"C:\Users\acer\Documents\room-portfolio\assets"   # <- change to your path (macOS: "/Users/you/room-portfolio/assets")
-BAKE_SIZE      = 1024        # lightmap resolution: 1024 fast, 2048 recommended, 4096 slow
-BAKE_SAMPLES   = 64          # 128 quick preview, 256 final, 512
+BAKE_SIZE      = 2048        # lightmap resolution: 1024 fast, 2048 recommended, 4096 slow
+BAKE_SAMPLES   = 256         # 128 quick preview, 256 final, 512
 USE_GPU        = True
 DO_BAKE        = True       # False: build + validate + report, no bake/export/file; True: preview bake
 # -
