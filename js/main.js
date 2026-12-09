@@ -1,0 +1,947 @@
+
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+
+// DOM
+const $ = (s) => document.querySelector(s);
+const NAME = 'Dinesh M';
+const container    = $('#scene-container');
+const loadingEl    = $('#loading-screen');
+const loadingFill  = $('#loading-fill');
+const loadingText  = $('#loading-text');
+const startScreen  = $('#start-screen');
+const startName    = $('#start-name');
+const enterBtn     = $('#enter-btn');
+const fallback     = $('#fallback');
+const fallbackClose= $('#fallback-close');
+const hud          = $('#hud');
+const promptEl     = $('#prompt');
+const os           = $('#os');
+const osExit       = $('#os-exit');
+const osClock      = $('#os-clock');
+const pauseOverlay = $('#pause-overlay');
+const pauseMsg     = $('#pause-msg');
+const resumeBtn    = $('#resume-btn');
+const pauseStandard= $('#pause-standard');
+const crosshairEl  = $('#crosshair');
+
+let state = 'loading';    // loading | start | walking | paused | os | fallback
+let nearComputer = false;
+
+// Renderer
+const isCoarse = matchMedia('(pointer: coarse)').matches;
+const lowPower = navigator.hardwareConcurrency <= 4 || isCoarse;
+
+// Stable viewport size: phones report a fresh innerHeight whenever the URL bar
+// shows/hides, which made the canvas jump and the room look stretched. Anchor
+// to the largest size seen PER ORIENTATION (URL-bar show/hide is a height-only
+// change within one orientation; rotation swaps both axes), and also listen to
+// visualViewport for orientation and pinch-zoom changes.
+function viewportSize() {
+  const vv = window.visualViewport;
+  const w = vv ? vv.width : innerWidth;
+  const h = vv ? vv.height : innerHeight;
+  return { w: Math.round(w), h: Math.round(h) };
+}
+let viewW = 0, viewH = 0;
+function stableViewport() {
+  const { w, h } = viewportSize();
+  const landscape = w >= h;
+  const sameOrientation = viewW > 0 && (viewW >= viewH) === landscape;
+  if (!sameOrientation) { viewW = w; viewH = h; }        // rotation: re-anchor, never mix axes
+  else { viewW = Math.max(viewW, w); viewH = Math.max(viewH, h); }   // same orientation: grow-only (URL bar)
+  return { w: viewW, h: viewH };
+}
+
+// Horizontal FOV compensation: a fixed 64° vertical FOV collapses to ~33°
+// horizontal on portrait phone screens, cropping and warping the room.
+// Keep the horizontal FOV roughly constant instead; landscape is unchanged.
+const BASE_FOV = 64;
+function compensatedFov(aspect) {
+  const hFov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(BASE_FOV / 2)) * (16 / 9));
+  const vFov = 2 * Math.atan(Math.tan(hFov / 2) / Math.max(aspect, 0.2));
+  return THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(vFov), BASE_FOV, 96);
+}
+
+const pixelRatioCap = isCoarse ? 1.5 : Math.min(devicePixelRatio, 2);   // retina phones stay crisp; adaptResolution still lowers it under load
+const renderer = new THREE.WebGLRenderer({
+  antialias: !lowPower,
+  powerPreference: 'high-performance',
+  stencil: false,
+  depth: true
+});
+const _initSize = stableViewport();
+renderer.setSize(_initSize.w, _initSize.h);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+container.appendChild(renderer.domElement);
+
+// Start at a safe ratio, then adapt to measured frame time.
+let pixelRatio = Math.min(devicePixelRatio, pixelRatioCap);
+renderer.setPixelRatio(pixelRatio);
+
+let needsRender = true;
+let lastInputAt = 0;
+let bootAnimating = false;
+let bootGeneration = 0;
+let meshCount = 0;
+function requestRender() { needsRender = true; lastInputAt = performance.now(); }
+if (startName) startName.textContent = NAME;
+// Fill NAME everywhere (never the folder name).
+for (const id of ['start-name','lock-name','menu-name']) { const el = $('#' + id); if (el) el.textContent = NAME; }
+const _initials = NAME.trim().split(/\s+/).map(s => s[0] || '').join('').slice(0, 2).toUpperCase() || 'YN';
+{ const el = $('#lock-initials'); if (el) el.textContent = _initials; }
+
+const perf = { frames: 0, elapsed: 0 };
+let lastAdaptAt = 0;
+function adaptResolution(dt) {
+  perf.frames++;
+  perf.elapsed += dt;
+  if (perf.elapsed < 1.5) return;
+  const fps = perf.frames / perf.elapsed;
+  perf.frames = 0; perf.elapsed = 0;
+  // setPixelRatio reallocates the drawing buffer (visible hitch): change at most every 4 s.
+  const now = performance.now();
+  if (now - lastAdaptAt < 4000) return;
+  if (fps < 50 && pixelRatio > 0.6) {
+    pixelRatio = Math.max(0.6, pixelRatio - 0.25);
+    renderer.setPixelRatio(pixelRatio);
+    lastAdaptAt = now;
+  } else if (fps > 58 && pixelRatio < Math.min(devicePixelRatio, pixelRatioCap)) {
+    pixelRatio = Math.min(devicePixelRatio, pixelRatioCap, pixelRatio + 0.25);
+    renderer.setPixelRatio(pixelRatio);
+    lastAdaptAt = now;
+  }
+}
+
+let perfFrames = 0;
+let perfElapsed = 0;
+function logPerf(dt) {
+  if (!DEBUG) return;
+  perfFrames++;
+  perfElapsed += dt;
+  if (perfElapsed < 2) return;
+  const fps = perfFrames / perfElapsed;
+  const info = renderer.info.render;
+  console.log({
+    fps: Math.round(fps * 10) / 10,
+    calls: info.calls,
+    triangles: info.triangles,
+    pixelRatio: renderer.getPixelRatio(),
+    canvas: renderer.domElement.width + 'x' + renderer.domElement.height
+  });
+  perfFrames = 0;
+  perfElapsed = 0;
+}
+
+function logFeaturesOnce() {
+  if (!DEBUG) return;
+  let pointLights = 0;
+  let spotLights = 0;
+  let directionalLights = 0;
+  scene.traverse((obj) => {
+    if (obj.isPointLight) pointLights++;
+    if (obj.isSpotLight) spotLights++;
+    if (obj.isDirectionalLight) directionalLights++;
+  });
+  console.log({
+    EffectComposer: false,
+    UnrealBloomPass: false,
+    pointLights,
+    spotLights,
+    directionalLights,
+    shadowMapEnabled: renderer.shadowMap.enabled
+  });
+}
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#0b0d12');
+
+const _initAspect = _initSize.w / _initSize.h;
+const camera = new THREE.PerspectiveCamera(compensatedFov(_initAspect), _initAspect, 0.05, 40);
+const EYE = 1.62;
+// Begin near the room entrance, facing the workstation.
+camera.position.set(-0.72, EYE, -1.95);
+camera.lookAt(0.32, 1.30, 2.42);
+
+const controls = new PointerLockControls(camera, renderer.domElement);
+const playerObject = controls.object;   // cache; do not call the deprecated getObject() per frame
+scene.add(playerObject);
+
+// Idle drift: while the start screen is up the room breathes instead of sitting
+// as a frozen screenshot. Tiny numbers — a centimetre and a fraction of a degree.
+const idleBasePos = camera.position.clone();
+const idleBaseQuat = camera.quaternion.clone();
+const idleQuat = new THREE.Quaternion();
+const idleEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+let idleTime = 0;
+let hasWalked = false;
+
+// Live materials (the only things not baked)
+// Powered-off workstation. Unlit because the scene has no real-time lights.
+const screenMat = new THREE.MeshBasicMaterial({ color: '#060708' });
+const pcGlassMat = new THREE.MeshBasicMaterial({
+  color: '#0a0c0e',
+  transparent: true,
+  opacity: 0.76
+});
+
+let macScreen = null;
+let pcGlass = null;
+
+/*
+Blender coordinates:
+  computer X = 0.32
+  computer Y ≈ -2.48
+  computer Z ≈ 1.38
+
+glTF converts Blender Z-up into Three.js Y-up:
+  Three X = Blender X
+  Three Y = Blender Z
+  Three Z = -Blender Y
+
+Therefore the desk is at positive Three.js Z, not negative Z.
+*/
+const computerPoint = new THREE.Vector3(0.32, 1.34, 2.45); // fallback only
+const DEBUG = false;
+
+// Load the baked room
+const ASSET_VERSION = '2026-12-07';   // bump after every bake so the CDN/browser fetch the new GLB
+const loader = new GLTFLoader();
+loader.load(
+  'assets/room.glb?v=' + ASSET_VERSION,
+  (gltf) => {
+    const room = gltf.scene;
+
+    room.traverse((obj) => {
+      if (!obj.isMesh) return;
+      obj.frustumCulled = false;   // single big mesh; never cull it
+
+      if (obj.name === 'RoomBaked') {
+        // Blender exported the bake as an emission texture. Convert to unlit MeshBasicMaterial.
+        const src = obj.material;
+        const map = src.emissiveMap || src.map;
+        if (map) {
+          map.colorSpace = THREE.SRGBColorSpace;
+          map.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+        }
+        obj.material = new THREE.MeshBasicMaterial({ map });
+        src.dispose();
+      } else if (obj.name === 'MacScreen') {
+        macScreen = obj;
+
+        if (obj.material) {
+          obj.material.dispose();
+        }
+
+        obj.material = screenMat;
+      } else if (obj.name === 'PCGlass') {
+        pcGlass = obj;
+
+        if (obj.material) {
+          obj.material.dispose();
+        }
+
+        obj.material = pcGlassMat;
+      } else {
+        // any other live object: make it unlit with its own colour so it never looks black
+        const c = obj.material.color ? obj.material.color.clone() : new THREE.Color('#888');
+        obj.material = new THREE.MeshBasicMaterial({ color: c });
+      }
+    });
+
+    scene.add(room);
+    initBlockers();   // set collision rects ONCE after GLB loads
+    meshCount = 0;
+    room.traverse((obj) => { if (obj.isMesh) meshCount++; });
+    logFeaturesOnce();
+
+    if (macScreen) {
+      const box = new THREE.Box3().setFromObject(macScreen);
+      box.getCenter(computerPoint);
+    }
+
+    finishLoading();
+  },
+  (xhr) => {
+    if (xhr.total) {
+      const pct = Math.round((xhr.loaded / xhr.total) * 100);
+      loadingFill.style.width = pct + '%';
+      loadingText.textContent = `Loading room · ${pct}%`;
+    }
+  },
+  (err) => {
+    console.error('Could not load assets/room.glb', err);
+    loadingText.textContent = 'room.glb missing — showing standard version';
+    setTimeout(showFallback, 1200);
+  }
+);
+
+function finishLoading() {
+  renderer.render(scene, camera);          // warm up shaders before revealing
+  if (DEBUG) console.log(JSON.stringify({ meshes: meshCount, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }));
+  loadingEl.classList.add('loaded');
+  startScreen.classList.remove('hidden');
+  state = 'start';
+  requestRender();
+}
+
+// Movement
+const keys = { f: false, b: false, l: false, r: false };
+const velocity = new THREE.Vector3();
+const dir = new THREE.Vector3();                       // reused
+const SPEED = 2.3;
+const PLAYER_RADIUS = 0.22;
+const bounds = { minX: -3.15, maxX: 3.15, minZ: -2.42, maxZ: 2.05 };
+
+// cheap 2D X/Z rectangles; built ONCE after GLB loads, only major blockers; no tiny props
+let blockers = [];
+const beforePos = new THREE.Vector3();                 // reused
+let movementMs = 0, collisionMs = 0, movementLogAt = 0;
+let bobPhase = 0;
+
+// Two-D collision rects mirroring the current Blender anchors (Three coords: X = Blender X,
+// Z = -Blender Y). The exported GLB is one joined mesh, so per-object names do not exist at
+// runtime; these are the measured furniture footprints, built once after load.
+const BLOCKER_RECTS = [
+  { name: 'bed',        minX: -3.53, maxX: -2.03, minZ: 0.74, maxZ: 2.84 },
+  { name: 'desk',       minX: -0.90, maxX:  1.66, minZ: 1.90, maxZ: 2.74 },
+  { name: 'cupboard',   minX:  2.54, maxX:  3.54, minZ: 2.51, maxZ: 2.84 },
+  { name: 'side table', minX: -2.01, maxX: -1.51, minZ: 2.32, maxZ: 2.78 },
+  { name: 'chair',      minX:  0.50, maxX:  1.40, minZ: 1.15, maxZ: 2.05 }
+];
+function initBlockers() {
+  blockers = BLOCKER_RECTS;
+  if (DEBUG) console.log('collision blockers:', blockers.length);
+  return blockers.length;
+}
+
+// collision against precomputed rects inflated by player radius; no allocations
+function blocked(x, z, r = PLAYER_RADIUS) {
+  return blockers.some((b) => x > b.minX - r && x < b.maxX + r && z > b.minZ - r && z < b.maxZ + r);
+}
+
+function updateMovement(dt) {
+  const t0 = performance.now();
+  // Snappier response: reaches full speed in ~0.08 s instead of gliding.
+  velocity.x -= velocity.x * 12 * dt;
+  velocity.z -= velocity.z * 12 * dt;
+  dir.x = Number(keys.r) - Number(keys.l);
+  dir.z = Number(keys.f) - Number(keys.b);
+  dir.normalize();
+  if (keys.f || keys.b) velocity.z -= dir.z * SPEED * 12 * dt;
+  if (keys.l || keys.r) velocity.x -= dir.x * SPEED * 12 * dt;
+
+  const p = playerObject.position;
+  beforePos.copy(p);                                   // no allocation
+  controls.moveRight(-velocity.x * dt);
+  controls.moveForward(-velocity.z * dt);
+
+  const nx = THREE.MathUtils.clamp(p.x, bounds.minX, bounds.maxX);
+  const nz = THREE.MathUtils.clamp(p.z, bounds.minZ, bounds.maxZ);
+
+  const tc = performance.now();
+  if (!blocked(nx, nz)) { p.x = nx; p.z = nz; }        // free
+  else if (!blocked(nx, beforePos.z)) { p.x = nx; p.z = beforePos.z; }   // try X-only slide
+  else if (!blocked(beforePos.x, nz)) { p.x = beforePos.x; p.z = nz; }   // try Z-only slide
+  else { p.x = beforePos.x; p.z = beforePos.z; }       // stay
+  collisionMs = performance.now() - tc;
+
+  p.y = EYE;                                           // don't recalc OS bounds while walking
+
+  // Head bob + a touch of FOV stretch: the only things that make walking read
+  // as walking when the room itself is a still lightmap. Amplitude stays tiny.
+  const speed = Math.hypot(velocity.x, velocity.z);
+  const moving = speed > 0.15;
+  if (moving) {
+    bobPhase += dt * (6.2 + speed * 1.8);
+    p.y = EYE + Math.sin(bobPhase * 2) * Math.min(speed / SPEED, 1) * 0.017;
+  } else {
+    bobPhase = 0;
+  }
+  const targetFov = compensatedFov(camera.aspect) + Math.min(speed / SPEED, 1) * 2.2;
+  if (Math.abs(targetFov - camera.fov) > 0.02) {
+    camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 6);
+    camera.updateProjectionMatrix();
+  }
+
+  movementMs = performance.now() - t0;
+  logMovementPerf();
+}
+
+function logMovementPerf() {
+  if (!DEBUG) return;
+  const moving = keys.f || keys.b || keys.l || keys.r;
+  const now = performance.now();
+  if (!moving || now - movementLogAt < 2000) return;   // once per 2s, not per frame
+  movementLogAt = now;
+  const info = renderer.info.render;
+  console.log({ moveMs: +movementMs.toFixed(3), collisionMs: +collisionMs.toFixed(3), calls: info.calls, triangles: info.triangles, blockers: blockers.length });
+}
+
+// Interaction
+const look = new THREE.Vector3();
+const toPc = new THREE.Vector3();
+const flatTarget = new THREE.Vector3();
+
+function updateInteraction() {
+  const player = playerObject.position;
+
+  flatTarget.set(
+    computerPoint.x,
+    player.y,
+    computerPoint.z
+  );
+
+  const distance = player.distanceTo(flatTarget);
+
+  camera.getWorldDirection(look);
+  toPc.subVectors(computerPoint, player).normalize();
+
+  /*
+  Require all three conditions:
+  1. The visitor is close to the front of the desk.
+  2. The visitor is looking towards the monitor.
+  3. The visitor is on the chair/front side, not behind the wall or desk.
+  */
+  const facingMonitor = look.dot(toPc) > 0.68;
+  const inFrontOfDesk = player.z < computerPoint.z - 0.35;
+  const closeEnough = distance < 1.55;
+
+  const shouldShow = closeEnough && facingMonitor && inFrontOfDesk;
+
+  if (shouldShow !== nearComputer) {
+    nearComputer = shouldShow;
+    promptEl.classList.toggle('hidden', !shouldShow);
+    crosshairEl?.classList.toggle('active', shouldShow);
+  }
+}
+
+// State
+// Pointer lock without OS mouse acceleration (less look jitter); fall back if unsupported.
+function lockPointer() {
+  const el = renderer.domElement;
+  try {
+    const p = el.requestPointerLock({ unadjustedMovement: true });
+    if (p && p.catch) p.catch(() => controls.lock());
+  } catch { controls.lock(); }
+}
+
+// After leaving the computer: try to hand control back to the camera immediately.
+// If the browser refuses (no user gesture after Esc), show the bar so one click resumes.
+function resumeCameraControl() {
+  if (state !== 'walking') return;
+  lockPointer();
+  setTimeout(() => {
+    if (state !== 'walking' || controls.isLocked) return;
+    showPause();
+  }, 400);
+}
+
+let lockFailures = 0;
+
+// The pause card is the one guaranteed exit from the room: pointer lock can
+// swallow Esc, an embedded frame can refuse it, but this card always renders.
+function showPause(message) {
+  if (!pauseOverlay || state === 'fallback') return;
+  state = 'paused';
+  hud.classList.add('hidden');
+  startScreen.classList.add('hidden');
+  if (message && pauseMsg) pauseMsg.textContent = message;
+  pauseOverlay.classList.remove('hidden');
+  if (resumeBtn) resumeBtn.focus({ preventScroll: true });
+}
+function hidePause() {
+  pauseOverlay?.classList.add('hidden');
+}
+
+function beginWalking() {
+  startScreen.classList.add('hidden');
+  hidePause();
+  fallback.classList.add('hidden');
+  hud.classList.remove('hidden');
+  if (!hasWalked) {                     // hand the exact entry pose back to the visitor
+    hasWalked = true;
+    camera.position.copy(idleBasePos);
+    camera.quaternion.copy(idleBaseQuat);
+  }
+  state = 'walking';
+  lockPointer();
+  // If the browser refuses pointer lock (embedded frame, odd permission state),
+  // say so instead of leaving a dead screen, and offer the standard version.
+  setTimeout(() => {
+    if (state !== 'walking' || controls.isLocked) return;
+    lockFailures += 1;
+    if (lockFailures >= 2) { showFallback(); return; }
+    showPause('The browser did not give the camera the mouse. Click resume, or use the standard version below.');
+  }, 600);
+}
+const standingPosePos = new THREE.Vector3();
+const standingPoseQuat = new THREE.Quaternion();
+const cameraTween = {
+  active: false,
+  t: 0,
+  duration: 1.4,
+  kind: '',
+  fromPos: new THREE.Vector3(),
+  fromQuat: new THREE.Quaternion(),
+  toPos: new THREE.Vector3(),
+  toQuat: new THREE.Quaternion(),
+  settle: false,
+  onComplete: null
+};
+
+function tweenCamera(toPos, toQuat, duration, kind, onComplete, settle = false) {
+  const object = playerObject;
+  cameraTween.active = true;
+  cameraTween.t = 0;
+  cameraTween.duration = duration;
+  cameraTween.kind = kind;
+  cameraTween.fromPos.copy(object.position);
+  cameraTween.fromQuat.copy(object.quaternion);
+  cameraTween.toPos.copy(toPos);
+  cameraTween.toQuat.copy(toQuat);
+  cameraTween.settle = settle;
+  cameraTween.onComplete = onComplete;
+  requestRender();
+}
+
+function updateCameraTween(dt) {
+  if (!cameraTween.active) return;
+  const object = playerObject;
+  cameraTween.t = Math.min(1, cameraTween.t + dt / cameraTween.duration);
+  const eased = cameraTween.t * cameraTween.t * (3 - 2 * cameraTween.t);
+  object.position.lerpVectors(cameraTween.fromPos, cameraTween.toPos, eased);
+  object.quaternion.slerpQuaternions(cameraTween.fromQuat, cameraTween.toQuat, eased);
+  // Position OS only after the camera settles (not during tween).
+  if (cameraTween.settle && cameraTween.t >= 0.85) {
+    const settleT = Math.min(1, (cameraTween.t - 0.85) / 0.15);
+    object.position.y = THREE.MathUtils.lerp(cameraTween.toPos.y, cameraTween.toPos.y - 0.02, settleT);
+  }
+  requestRender();
+  if (cameraTween.t >= 1) {
+    cameraTween.active = false;
+    const done = cameraTween.onComplete;
+    cameraTween.onComplete = null;
+    if (done) done();
+  }
+}
+
+function sitDown() {
+  const object = playerObject;
+  object.position.y = EYE;              // drop any head-bob offset before capturing the pose
+  standingPosePos.copy(object.position);
+  standingPoseQuat.copy(object.quaternion);
+  promptEl.classList.add('hidden');
+  controls.unlock();
+  hud.classList.add('hidden');
+  state = 'sitting';
+
+  const toPos = computerPoint.clone().add(new THREE.Vector3(0, -0.02, -0.78));
+  const toQuat = new THREE.Quaternion().setFromRotationMatrix(
+    new THREE.Matrix4().lookAt(toPos, computerPoint, object.up)
+  );
+
+  tweenCamera(toPos, toQuat, 1.4, 'sit', () => {
+    powerOn();                 // position OS once the camera has settled
+  }, true);
+}
+
+// FableOS simple rectangle (no perspective warp)
+const DEBUG_OS = false;  // set true to draw a red outline around the calculated #os rectangle
+let _osLogged = false;
+
+function positionOSOnScreen() {
+  if (!macScreen) return;
+  camera.updateMatrixWorld(true);
+  macScreen.updateMatrixWorld(true);
+  const geometry = macScreen.geometry;
+  if (!geometry.boundingBox) geometry.computeBoundingBox();
+  const box = geometry.boundingBox;
+  const size = new THREE.Vector3(); box.getSize(size);
+  const depthAxis = size.x < size.y && size.x < size.z ? 'x' : (size.y < size.z ? 'y' : 'z');
+  const front = depthAxis === 'x' ? box.max.x : (depthAxis === 'y' ? box.max.y : box.max.z);
+  const localCorners = [
+    new THREE.Vector3(depthAxis === 'x' ? front : box.min.x, depthAxis === 'y' ? front : box.min.y, depthAxis === 'z' ? front : box.min.z),
+    new THREE.Vector3(depthAxis === 'x' ? front : box.max.x, depthAxis === 'y' ? front : box.min.y, depthAxis === 'z' ? front : box.min.z),
+    new THREE.Vector3(depthAxis === 'x' ? front : box.min.x, depthAxis === 'y' ? front : box.max.y, depthAxis === 'z' ? front : box.max.z),
+    new THREE.Vector3(depthAxis === 'x' ? front : box.max.x, depthAxis === 'y' ? front : box.max.y, depthAxis === 'z' ? front : box.max.z)
+  ];
+  // Camera-facing four corners -> CSS pixels (stable viewport size, same source as the canvas).
+  const projected = localCorners.map((v) => v.clone().applyMatrix4(macScreen.matrixWorld).project(camera)).map((p) => ({ x: (p.x + 1) / 2 * viewW, y: (1 - p.y) / 2 * viewH }));
+  // Order the projected quad as TL, TR, BL, BR. It is a trapezoid in perspective,
+  // so fit the largest centred axis-aligned rectangle INSIDE it (a plain bounding
+  // box overshoots the glass at the top corners), then inset by 1%.
+  const topEdge = projected.slice().sort((a, b) => a.y - b.y || a.x - b.x).slice(0, 2).sort((a, b) => a.x - b.x);
+  const bottomEdge = projected.slice().sort((a, b) => b.y - a.y || a.x - b.x).slice(0, 2).sort((a, b) => a.x - b.x);
+  const TL = topEdge[0], TR = topEdge[1], BL = bottomEdge[0], BR = bottomEdge[1];
+  const usableW = Math.min(TR.x - TL.x, BR.x - BL.x);
+  const usableH = Math.min(BL.y - TL.y, BR.y - TR.y);
+  const cx = (TL.x + TR.x + BL.x + BR.x) / 4, cy = (TL.y + TR.y + BL.y + BR.y) / 4;
+  let minX = cx - usableW / 2, maxX = cx + usableW / 2;
+  let minY = cy - usableH / 2, maxY = cy + usableH / 2;
+  const insetX = (maxX - minX) * 0.01, insetY = (maxY - minY) * 0.01;
+  minX += insetX; maxX -= insetX; minY += insetY; maxY -= insetY;
+  const screenBounds = { left: minX, top: minY, right: maxX, bottom: maxY, width: maxX - minX, height: maxY - minY, quad: { TL, TR, BL, BR } };
+
+  os.style.position = 'fixed';
+  os.style.left = minX + 'px';
+  os.style.top = minY + 'px';
+  os.style.width = (maxX - minX) + 'px';
+  os.style.height = (maxY - minY) + 'px';
+  os.style.transform = 'none';
+  os.style.transformOrigin = '0 0';
+  os.style.overflow = 'hidden';
+  os.style.borderRadius = '3px';
+
+  if (DEBUG_OS) { os.style.outline = '2px solid #ff3b3b'; } else { os.style.outline = ''; }
+
+  if (DEBUG_OS && !_osLogged) {
+    _osLogged = true;
+    const r = os.getBoundingClientRect();
+    const osBounds = { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+    console.info({ screenBounds, osBounds });
+  }
+}
+
+// Boot timers (cleared on new session / shutdown; no duplicate timers)
+let bootTimers = [];
+function _clearBootTimers() { bootTimers.forEach(clearTimeout); bootTimers = []; }
+function _scheduleBoot(fn, ms, gen) { const id = setTimeout(() => { if (gen === bootGeneration) fn(); }, ms); bootTimers.push(id); }
+
+function powerOn() {
+  if (bootAnimating || state === 'os') return;   // pressing E repeatedly must not duplicate boot
+  state = 'os';
+  bootAnimating = true;
+  ++bootGeneration;
+  _clearBootTimers();
+  os.style.opacity = '1';
+  os.classList.remove('leaving');
+  os.classList.remove('hidden');
+  positionOSOnScreen();
+  requestRender();
+  bootOS();                                       // called once the camera has settled
+}
+
+function bootOS() {
+  const gen = bootGeneration;                     // a new session starts; clear old timers
+  _clearBootTimers();
+  const boot = $('#fable-boot');
+  const lock = $('#fable-lock');
+  const desktop = $('#fable-desktop');
+  const shutdown = $('#fable-shutdown');
+  const powerLed = $('#power-led');
+  shutdown.classList.add('hidden');
+  lock.classList.add('hidden');
+  desktop.classList.add('hidden');
+  boot.classList.add('hidden'); boot.classList.remove('show-firmware', 'show-monogram');
+  if (powerLed) powerLed.classList.remove('off');
+  tickClock();
+
+  // screen black 300ms; firmware 900ms; F + 5-dot loader 900ms; then lock
+  _scheduleBoot(() => { boot.classList.remove('hidden'); boot.classList.add('show-firmware'); }, 300, gen);
+  _scheduleBoot(() => { boot.classList.remove('show-firmware'); boot.classList.add('show-monogram'); }, 1200, gen);
+  _scheduleBoot(() => {
+    boot.classList.add('hidden'); boot.classList.remove('show-firmware', 'show-monogram');
+    lock.classList.remove('hidden');
+    bootAnimating = false; tickClock(); requestRender();
+  }, 2100, gen);
+}
+
+function signIn() {   // lock-screen button: clicking enters the desktop
+  const lock = $('#fable-lock');
+  const desktop = $('#fable-desktop');
+  lock.classList.add('hidden');
+  desktop.classList.remove('hidden');
+  bootAnimating = false;
+  closeApp();
+  requestRender();
+}
+
+// Shutdown timers (cleared on shutdown)
+let shutdownTimers = [];
+function _clearShutdownTimers() { shutdownTimers.forEach(clearTimeout); shutdownTimers = []; }
+
+function standUp() {
+  state = 'standing';
+  os.classList.remove('leaving');
+  requestRender();
+  tweenCamera(standingPosePos, standingPoseQuat, 1.2, 'stand', () => {   // only move camera now (monitor already black)
+    os.classList.add('hidden');
+    os.classList.remove('leaving', 'blackout');
+    os.style.background = '';
+    $('#fable-shutdown')?.classList.add('hidden');
+    $('#fable-shutdown')?.classList.remove('blackout');
+    hud.classList.remove('hidden');
+    state = 'walking';                  // restore movement after camera finishes
+    resumeCameraControl();              // cursor back to camera control (or one-click fallback)
+    requestRender();
+  });
+}
+
+function closeOS() {
+  if (state === 'standing' || shutdownTimers.length) return;   // already shutting down
+  if (cameraTween.active && cameraTween.kind === 'sit') { cameraTween.active = false; cameraTween.onComplete = null; }
+  ++bootGeneration;                     // clear all old timers on shutdown
+  _clearBootTimers();
+  _clearShutdownTimers();
+  bootAnimating = false;
+  closeApp();                           // 1. close current app panel
+  $('#fable-menu')?.classList.add('hidden');
+
+  const shutdown = $('#fable-shutdown');
+  const powerLed = $('#power-led');
+  $('#fable-boot').classList.add('hidden');
+  $('#fable-lock').classList.add('hidden');
+  $('#fable-desktop').classList.add('hidden');
+  shutdown.classList.remove('hidden', 'blackout');
+  os.classList.remove('leaving');
+  os.style.background = '#000';
+  requestRender();
+
+  // 2. "Shutting down" 900ms; 3. fade monitor to black 300ms + CSS power off; 4. wait 250ms; 5. THEN move camera
+  shutdownTimers.push(setTimeout(() => { shutdown.classList.add('blackout'); os.classList.add('blackout'); }, 900));
+  shutdownTimers.push(setTimeout(() => { powerLed?.classList.add('off'); os.classList.add('hidden'); requestRender(); }, 1200));
+  // ^ fade is complete: hide the fixed overlay rectangle NOW so the camera move
+  //   shows the real (black, powered-off) monitor in perspective, not a floating rect.
+  shutdownTimers.push(setTimeout(() => { _clearShutdownTimers(); standUp(); }, 1450));   // camera not moved before black
+}
+
+function openOS() { if (state !== 'walking') return; sitDown(); }   // pressing E repeatedly must not duplicate
+function showFallback() {
+  if (controls.isLocked) controls.unlock();
+  _clearShutdownTimers();
+  state = 'fallback';
+  hidePause();
+  loadingEl.classList.add('loaded');
+  startScreen.classList.add('hidden');
+  hud.classList.add('hidden');
+  os.classList.add('hidden');
+  fallback.classList.remove('hidden');
+}
+
+controls.addEventListener('unlock', () => {
+  Object.keys(keys).forEach((k) => (keys[k] = false));
+  if (state === 'walking') {
+    showPause();
+  }
+});
+controls.addEventListener('lock', () => {
+  lockFailures = 0;                    // a real lock means the refusal counter is stale
+  if (state === 'paused') {
+    state = 'walking';
+    hidePause();
+    startScreen.classList.add('hidden');
+    hud.classList.remove('hidden');
+  }
+});
+
+enterBtn.addEventListener('click', () => { if (isCoarse) showFallback(); else beginWalking(); });
+resumeBtn?.addEventListener('click', () => beginWalking());
+pauseStandard?.addEventListener('click', showFallback);
+// next click restores pointer lock after shutdown
+renderer.domElement.addEventListener('click', () => { if (state === 'walking' && !controls.isLocked) lockPointer(); });
+osExit.addEventListener('click', closeOS);
+$('#lock-signin')?.addEventListener('click', signIn);
+fallbackClose.addEventListener('click', () => {
+  fallback.classList.add('hidden');
+  startScreen.classList.remove('hidden');
+  state = 'start';
+});
+
+document.addEventListener('keydown', (e) => {
+  if (state === 'start' && e.code === 'Enter') {
+    e.preventDefault();
+    enterBtn.click();
+    return;
+  }
+  if (state === 'walking') {
+    if (e.code === 'KeyW' || e.code === 'ArrowUp')    keys.f = true;
+    if (e.code === 'KeyS' || e.code === 'ArrowDown')  keys.b = true;
+    if (e.code === 'KeyA' || e.code === 'ArrowLeft')  keys.l = true;
+    if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.r = true;
+    if (e.code === 'KeyE' && nearComputer) openOS();
+  } else if ((state === 'os' || state === 'sitting') && e.code === 'Escape') {
+    const menu = $('#fable-menu');
+    if (menu && !menu.classList.contains('hidden')) { menu.classList.add('hidden'); return; }
+    closeOS();
+  }
+});
+document.addEventListener('keyup', (e) => {
+  if (e.code === 'KeyW' || e.code === 'ArrowUp')    keys.f = false;
+  if (e.code === 'KeyS' || e.code === 'ArrowDown')  keys.b = false;
+  if (e.code === 'KeyA' || e.code === 'ArrowLeft')  keys.l = false;
+  if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.r = false;
+});
+
+// Single app panel (only ONE app visible at a time; never draggable)
+const APPS = {
+  about:    { title: 'About',    body: '<h2>About</h2><p>CS graduate (2026), based in Chennai. I build local-first tools for study, accessibility, and focus — small web apps and games that keep your data on the device.</p>' },
+  projects: { title: 'Projects', body: '<article class="project"><h3><a href="https://github.com/dinsesh-builds/splitguard">splitguard</a></h3><p>Find data leakage in scikit-learn datasets. Python.</p></article><article class="project"><h3><a href="https://github.com/dinsesh-builds/exam-reminder-ai">exam-reminder-ai</a></h3><p>Turn notes and PDFs into exam questions and a revision schedule.</p></article><article class="project"><h3><a href="https://github.com/dinsesh-builds/RegainPlus">RegainPlus</a></h3><p>Offline-first focus and life-tracking app for Android and iOS.</p></article><article class="project"><h3><a href="https://github.com/dinsesh-builds/asl-sign-language">asl-sign-language</a></h3><p>Real-time ASL fingerspelling recognition from a webcam.</p></article>' },
+  now:      { title: 'Now',      body: '<p>Building this room, and looking for a remote software or open-source internship.</p>' },
+  contact:  { title: 'Contact',  body: '<p><a href="https://github.com/dinsesh-builds">GitHub</a> · <a href="https://www.linkedin.com/in/dinesh-m-cs/">LinkedIn</a></p>' },
+  notes:    { title: 'Notes',    body: '<p>This room is one Blender bake: walls, desk and the lamp pool are a single lightmap, so the page runs with no real-time lights and no shadow maps. The screen you are reading is a live unlit mesh.</p><p>FableOS is hand-written HTML and CSS — no framework. The clock and the calendar read your real date. Press Esc to stand up, and the next click puts you back in the room.</p>' }
+};
+const appPanel = $('#app-panel');
+
+function openApp(name) {
+  const app = APPS[name];
+  if (!app || !appPanel) return;
+  // opening another app replaces the current panel; only one app panel visible
+  appPanel.dataset.app = name;
+  appPanel.querySelector('.app-title').textContent = app.title;
+  appPanel.querySelector('.app-body').innerHTML = app.body;
+  appPanel.classList.add('open');
+  updateDock(name);
+  requestRender();
+}
+// single panel only
+function closeApp() {
+  if (!appPanel) return;
+  appPanel.classList.remove('open');
+  appPanel.dataset.app = '';
+  updateDock('');
+  requestRender();
+}
+
+function updateDock(activeName) {
+  document.querySelectorAll('.pinned[data-open]').forEach((btn) => btn.classList.toggle('active', btn.dataset.open === activeName));
+}
+
+document.querySelectorAll('.desktop-icon[data-open]').forEach((b) => b.addEventListener('click', () => openApp(b.dataset.open)));
+document.querySelectorAll('.pinned[data-open], #menu-apps button[data-open]').forEach((b) =>
+  b.addEventListener('click', () => { openApp(b.dataset.open); $('#fable-menu')?.classList.add('hidden'); }));
+$('#app-close')?.addEventListener('click', closeApp);
+$('#menu-button')?.addEventListener('click', () => {
+  const menu = $('#fable-menu');
+  if (!menu) return;
+  const wasHidden = menu.classList.contains('hidden');
+  menu.classList.toggle('hidden');
+  // Reopening starts from a clean list, never yesterday's filter.
+  if (wasHidden && menuSearch) {
+    menuSearch.value = '';
+    document.querySelectorAll('#menu-apps button[data-open]').forEach((b) => b.classList.remove('hidden'));
+    menuSearch.focus();
+  }
+});
+$('#menu-shutdown')?.addEventListener('click', closeOS);
+
+// Search field: filter the app list as you type, never submit.
+const menuSearch = $('#menu-search');
+menuSearch?.addEventListener('input', () => {
+  const q = menuSearch.value.trim().toLowerCase();
+  document.querySelectorAll('#menu-apps button[data-open]').forEach((b) => {
+    b.classList.toggle('hidden', q !== '' && !b.textContent.toLowerCase().includes(q));
+  });
+});
+// Clicking the desktop behind the menu closes it.
+$('.desktop')?.addEventListener('click', () => $('#fable-menu')?.classList.add('hidden'));
+function tickClock() {
+  const now = new Date();
+  const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  osClock.textContent = time;
+  // Update lock + desktop clocks too; no 3D render needed for clock text.
+  const lockClock = $('#lock-clock'); if (lockClock) lockClock.textContent = time;
+  const lockDate = $('#lock-date'); if (lockDate) lockDate.textContent = now.toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' });
+  const shortDate = $('#lock-date-short'); if (shortDate) shortDate.textContent = now.toLocaleDateString([], { month:'short', day:'numeric' });
+  const deskClock = $('#desktop-clock'); if (deskClock) deskClock.textContent = time;
+  const deskDate = $('#desktop-date'); if (deskDate) deskDate.textContent = now.toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' });
+  const hh = $('#hour-hand'), mh = $('#minute-hand');
+  if (mh) mh.setAttribute('transform', 'rotate(' + (now.getMinutes() * 6) + ' 50 50)');
+  if (hh) hh.setAttribute('transform', 'rotate(' + ((now.getHours() % 12) * 30 + now.getMinutes() * 0.5) + ' 50 50)');
+  // A session left open past midnight must not keep yesterday's calendar.
+  const dayKey = now.toDateString();
+  if (dayKey !== lastDayKey) { lastDayKey = dayKey; buildCalendar(); }
+}
+let lastDayKey = '';
+
+// Real current-month calendar for the desktop widget (built once per load).
+function buildCalendar() {
+  const grid = $('#mini-cal'); if (!grid) return;
+  const label = $('#cal-label');
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth();
+  if (label) label.textContent = now.toLocaleDateString([], { month: 'long', year: 'numeric' });
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  let html = '';
+  for (const d of ['S', 'M', 'T', 'W', 'T', 'F', 'S']) html += '<span class="dow">' + d + '</span>';
+  for (let i = 0; i < firstDay; i++) html += '<span></span>';
+  for (let d = 1; d <= daysInMonth; d++) html += '<span' + (d === now.getDate() ? ' class="today"' : '') + '>' + d + '</span>';
+  grid.innerHTML = html;
+}
+// Fire just past each minute boundary so the clock never shows a stale minute.
+function scheduleClock() {
+  const now = new Date();
+  const wait = (60 - now.getSeconds()) * 1000 - now.getMilliseconds() + 60;
+  setTimeout(() => { tickClock(); scheduleClock(); }, wait);
+}
+scheduleClock();
+tickClock();
+
+// Touch devices (single click handler decides)
+if (isCoarse) enterBtn.textContent = 'Open standard version';
+
+// Resize — use the stable (max-seen) viewport so phone URL-bar show/hide does
+// not jump the canvas; recompute aspect + compensated FOV from that size.
+function onResize() {
+  const { w, h } = stableViewport();
+  camera.aspect = w / h;
+  camera.fov = compensatedFov(camera.aspect);
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  renderer.setPixelRatio(pixelRatio);
+  if (state === 'os' || state === 'sitting' || state === 'standing') positionOSOnScreen();
+  requestRender();
+}
+addEventListener('resize', onResize);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
+
+for (const eventName of ['keyup', 'mousedown', 'mouseup', 'mousemove', 'wheel']) {   // keydown handled above; no duplicate listeners
+  // Only a locked (walking) camera needs a frame for mouse movement. A pointer
+  // drifting across an idle screen must not keep the GPU awake.
+  document.addEventListener(eventName, () => {
+    if (eventName !== 'mousemove' || state === 'walking') requestRender();
+  }, { passive: true });
+}
+// Alt-tab can swallow keyup: never keep walking on a blur.
+addEventListener('blur', () => { Object.keys(keys).forEach((k) => (keys[k] = false)); });
+
+// Loop
+const clock = new THREE.Clock();
+const FIXED_DT = 1 / 120;          // fixed movement step: same speed at any frame rate
+let moveAccumulator = 0;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  updateCameraTween(dt);
+
+  if (state === 'start' && !hasWalked) {
+    idleTime = Math.min(idleTime + dt, 30);          // park after 30 s, no endless rendering
+    if (idleTime < 30) {
+      idleEuler.set(Math.sin(idleTime * 0.7) * 0.004, Math.sin(idleTime * 0.43) * 0.009, 0);
+      camera.quaternion.copy(idleBaseQuat).multiply(idleQuat.setFromEuler(idleEuler));
+      camera.position.copy(idleBasePos);
+      camera.position.y += Math.sin(idleTime * 0.61) * 0.006;
+      needsRender = true;
+    }
+  }
+
+  if (state === 'walking') {
+    moveAccumulator = Math.min(moveAccumulator + dt, 0.1);
+    while (moveAccumulator >= FIXED_DT) { updateMovement(FIXED_DT); moveAccumulator -= FIXED_DT; }
+    updateInteraction();
+    // Movement changes the view every frame: keep rendering while keys are held
+    // (or while velocity is still damping out), otherwise the camera appears to stutter.
+    if (keys.f || keys.b || keys.l || keys.r || velocity.lengthSq() > 0.0001) needsRender = true;
+  }
+
+  const renderWhileTransitioning = cameraTween.active || bootAnimating || performance.now() - lastInputAt < 150;
+  if (!needsRender && !renderWhileTransitioning) return;
+
+  adaptResolution(dt);
+  logPerf(dt);
+  renderer.render(scene, camera);
+  needsRender = false;
+});

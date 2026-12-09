@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dinesh M — Step inside my room</title>
+  <meta name="description" content="A first-person room you can walk around in the browser, built with Three.js and Blender. Open the computer on the desk for a small original desktop with projects, notes, and contact." />
+  <meta name="theme-color" content="#241B4D" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Dinesh M — Step inside my room" />
+  <meta property="og:description" content="Walk around a small 3D room and use the computer on the desk. Three.js and Blender, baked lightmap, no plugins." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23100D1A'/%3E%3Ccircle cx='16' cy='14' r='6' fill='%23E88A5A'/%3E%3Cpath d='M6 25h20' stroke='%23C85A87' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=22" />
+  <link rel="stylesheet" href="css/os.css?v=19" />
+</head>
+<body>
+
+  <div id="scene-container"></div>
+
+  <div id="loading-screen">
+    <div class="loading-bar"><div id="loading-fill"></div></div>
+    <span id="loading-text">Loading room · 0%</span>
+  </div>
+
+  <!-- Small transparent start bar -->
+  <div id="start-screen" class="bottom-start hidden">
+    <span class="start-left"><strong id="start-name">Dinesh M</strong></span>
+    <span class="start-help">WASD move · Mouse look · E interact</span>
+    <span class="start-actions">
+      <a class="start-home" href="index.html">Site ↗</a>
+      <button id="enter-btn" class="mini-start-btn">Enter Room</button>
+    </span>
+  </div>
+
+  <!-- Pause: the guaranteed way back out of the room -->
+  <div id="pause-overlay" class="pause-overlay hidden">
+    <div class="pause-card" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <p class="pause-eyebrow">Room paused</p>
+      <h2 id="pause-title" class="pause-title">Where to?</h2>
+      <p id="pause-msg" class="pause-msg">Your cursor is free. Pick up where you left off, or head back to the page.</p>
+      <div class="pause-actions">
+        <button id="resume-btn" class="pause-btn" type="button">Resume walking</button>
+        <div class="pause-links">
+          <a class="pause-link" href="index.html">Back to website</a>
+          <button id="pause-standard" class="pause-link" type="button">Standard version</button>
+        </div>
+      </div>
+      <p class="pause-keys">WASD or arrows to move · mouse to look · <span class="key">E</span> at the desk</p>
+    </div>
+  </div>
+
+  <!-- HUD while walking -->
+  <div id="hud" class="hidden">
+    <div id="crosshair"></div>
+    <div id="prompt" class="hidden">Press <span class="key">E</span> to use the computer</div>
+    <span class="hud-esc">Esc pauses · then you can leave</span>
+  </div>
+
+  <!-- Original FableOS -->
+  <div id="os" class="hidden">
+    <div class="os-screen">
+      <div id="fable-boot" class="fable-boot" aria-live="polite">
+        <div class="firmware"><span>FableOS firmware 5.2</span><span>memory ok</span><span>storage ok</span><span>starting system</span></div>
+        <span class="boot-mark">F</span>
+        <span class="fable-spinner" aria-label="Loading"><span></span><span></span><span></span><span></span><span></span></span>
+      </div>
+
+      <div id="fable-shutdown" class="fable-shutdown hidden" aria-live="polite">
+        <span class="boot-mark">F</span>
+        <span>Shutting down</span>
+        <span class="fable-spinner" aria-label="Shutting down"><span></span><span></span><span></span><span></span><span></span></span>
+      </div>
+      <span id="power-led" class="power-led" aria-hidden="true"></span>
+
+      <section id="fable-lock" class="fable-lock hidden" aria-label="Lock screen">
+        <svg class="wallpaper" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="lock-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#241B4D"/><stop offset="0.45" stop-color="#6E3573"/>
+              <stop offset="0.72" stop-color="#C85A87"/><stop offset="1" stop-color="#E88A5A"/>
+            </linearGradient>
+          </defs>
+          <rect width="1280" height="800" fill="url(#lock-sky)"/>
+          <g fill="#FFFFFF">
+            <circle cx="120" cy="70" r="2" opacity="0.8"/><circle cx="300" cy="44" r="1.6" opacity="0.7"/><circle cx="470" cy="88" r="2" opacity="0.6"/>
+            <circle cx="640" cy="52" r="1.6" opacity="0.8"/><circle cx="820" cy="100" r="2" opacity="0.6"/><circle cx="1010" cy="58" r="1.6" opacity="0.7"/>
+            <circle cx="1150" cy="96" r="2" opacity="0.8"/><circle cx="210" cy="150" r="1.6" opacity="0.5"/><circle cx="560" cy="140" r="1.8" opacity="0.5"/>
+          </g>
+          <circle cx="560" cy="498" r="88" fill="#FFD9A0" opacity="0.16"/>
+          <circle cx="560" cy="498" r="52" fill="#FFD9A0" opacity="0.95"/>
+          <polygon fill="#4B3673" opacity="0.85" points="0,560 160,470 300,545 430,455 580,540 720,465 880,545 1020,460 1150,535 1280,475 1280,800 0,800"/>
+          <polygon fill="#332457" points="0,630 140,555 280,625 420,545 560,620 700,550 850,625 990,555 1120,620 1280,560 1280,800 0,800"/>
+          <polygon fill="#1D1533" points="0,715 180,652 340,708 520,648 700,702 880,652 1060,706 1280,662 1280,800 0,800"/>
+          <ellipse cx="560" cy="738" rx="130" ry="10" fill="#F2A65A" opacity="0.22"/>
+        </svg>
+        <div class="lock-clockblock">
+          <time id="lock-clock" class="lock-clock">00:00</time>
+          <span id="lock-date" class="lock-date"></span>
+        </div>
+        <div class="lock-user">
+          <span class="initials-circle" id="lock-initials">DM</span>
+          <strong id="lock-name">Dinesh M</strong>
+          <button id="lock-signin" class="lock-signin" type="button">Click to enter</button>
+        </div>
+      </section>
+
+      <section id="fable-desktop" class="fable-desktop hidden">
+        <main class="desktop">
+          <svg class="wallpaper" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="fable-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#241B4D"/><stop offset="0.45" stop-color="#6E3573"/>
+                <stop offset="0.72" stop-color="#C85A87"/><stop offset="1" stop-color="#E88A5A"/>
+              </linearGradient>
+            </defs>
+            <rect width="1280" height="800" fill="url(#fable-sky)"/>
+            <g fill="#FFFFFF">
+              <circle cx="120" cy="70" r="2" opacity="0.8"/><circle cx="300" cy="44" r="1.6" opacity="0.7"/><circle cx="470" cy="88" r="2" opacity="0.6"/>
+              <circle cx="640" cy="52" r="1.6" opacity="0.8"/><circle cx="820" cy="100" r="2" opacity="0.6"/><circle cx="1010" cy="58" r="1.6" opacity="0.7"/>
+              <circle cx="1150" cy="96" r="2" opacity="0.8"/><circle cx="210" cy="150" r="1.6" opacity="0.5"/><circle cx="560" cy="140" r="1.8" opacity="0.5"/>
+            </g>
+            <circle cx="560" cy="498" r="88" fill="#FFD9A0" opacity="0.16"/>
+            <circle cx="560" cy="498" r="52" fill="#FFD9A0" opacity="0.95"/>
+            <polygon fill="#4B3673" opacity="0.85" points="0,560 160,470 300,545 430,455 580,540 720,465 880,545 1020,460 1150,535 1280,475 1280,800 0,800"/>
+            <polygon fill="#332457" points="0,630 140,555 280,625 420,545 560,620 700,550 850,625 990,555 1120,620 1280,560 1280,800 0,800"/>
+            <polygon fill="#1D1533" points="0,715 180,652 340,708 520,648 700,702 880,652 1060,706 1280,662 1280,800 0,800"/>
+            <ellipse cx="560" cy="738" rx="130" ry="10" fill="#F2A65A" opacity="0.22"/>
+          </svg>
+          <div class="desktop-icons" role="group" aria-label="Desktop apps">
+            <button class="desktop-icon" data-open="about" type="button"><svg class="app-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>About</span></button>
+            <button class="desktop-icon" data-open="projects" type="button"><svg class="app-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4l2 2H19a1.5 1.5 0 0 1 1.5 1.5V17a1.5 1.5 0 0 1-1.5 1.5H4.5A1.5 1.5 0 0 1 3 17z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Projects</span></button>
+            <button class="desktop-icon" data-open="notes" type="button"><svg class="app-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3.5V8h4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 12h6M9 15.5h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Notes</span></button>
+            <button class="desktop-icon" data-open="contact" type="button"><svg class="app-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Contact</span></button>
+          </div>
+
+          <div class="clock-block" aria-hidden="true">
+            <div class="clock-time" id="desktop-clock">00:00</div>
+            <div class="clock-date" id="desktop-date"></div>
+            <div class="clock-sub">Chennai</div>
+          </div>
+
+          <div class="widgets">
+            <button class="desktop-icon tile wide now-tile" data-open="now" type="button">
+              <span class="now-label">Now</span>
+              <span class="now-text">Looking for a remote internship.</span>
+            </button>
+            <div class="tile wide">
+              <div class="cal-head" id="cal-label"></div>
+              <div class="cal-grid" id="mini-cal"></div>
+            </div>
+          </div>
+        </main>
+
+        <section id="app-panel" class="app-panel" data-app="" aria-live="polite">
+          <header class="app-title-bar"><span class="app-title"></span><button id="app-close" class="app-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16"><line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="1.5"/><line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="1.5"/></svg></button></header>
+          <div class="app-body"></div>
+        </section>
+
+        <nav class="fable-taskbar" aria-label="FableOS">
+          <button id="menu-button" class="menu-button" type="button"><span class="f-mark" aria-hidden="true">F</span>FableOS</button>
+          <span class="pinned-apps"><button class="pinned" data-open="about"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>About</button><button class="pinned" data-open="projects"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4l2 2H19a1.5 1.5 0 0 1 1.5 1.5V17a1.5 1.5 0 0 1-1.5 1.5H4.5A1.5 1.5 0 0 1 3 17z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Projects</button><button class="pinned" data-open="now"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3l2.6 5.3 5.4.8-3.9 3.8.9 5.4-4.9-2.6-4.9 2.6.9-5.4-3.9-3.8 5.4-.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Now</button><button class="pinned" data-open="contact"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Contact</button></span>
+          <span class="taskbar-right"><span class="sys-icon" title="Wifi"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><span class="sys-icon" title="Volume"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9v6h4l5 4V5L8 9zM17 8a5 5 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span><time id="os-clock">00:00</time><span id="lock-date-short"></span><button id="os-exit" class="power-button" aria-label="Shut down" title="Shut down"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3v9M7 6a8 8 0 1 0 10 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></span>
+        </nav>
+
+        <section id="fable-menu" class="fable-menu hidden">
+          <input id="menu-search" type="search" placeholder="Search apps" aria-label="Search apps" />
+          <div id="menu-apps"><button data-open="about">About</button><button data-open="projects">Projects</button><button data-open="now">Now</button><button data-open="contact">Contact</button><button data-open="notes">Notes</button></div>
+          <footer><span id="menu-name">Dinesh M</span><a class="menu-site" href="index.html">Website ↗</a><button id="menu-shutdown" type="button">Shut down</button></footer>
+        </section>
+      </section>
+    </div>
+  </div>
+
+  <!-- Standard fallback portfolio -->
+  <div id="fallback" class="hidden">
+    <div class="fallback-inner">
+      <button id="fallback-close" class="btn ghost small">← Back to 3D room</button>
+      <a class="btn ghost small" href="index.html">Full website</a>
+      <h1>Dinesh M</h1>
+      <p>CS graduate (2026). Based in Chennai.</p>
+      <h2>About</h2>
+      <p>I build local-first tools for study, accessibility, and focus — small web apps and games that keep your data on the device.</p>
+      <h2>Projects</h2>
+      <ul>
+        <li><strong><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/splitguard">splitguard</a></strong>: find data leakage in scikit-learn datasets. Python.</li>
+        <li><strong><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/exam-reminder-ai">exam-reminder-ai</a></strong>: turn notes and PDFs into exam questions and a revision schedule.</li>
+        <li><strong><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/RegainPlus">RegainPlus</a></strong>: offline-first focus and life-tracking app for Android and iOS.</li>
+        <li><strong><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/asl-sign-language">asl-sign-language</a></strong>: real-time ASL fingerspelling recognition from a webcam.</li>
+      </ul>
+      <h2>Open source</h2>
+      <ul>
+        <li><strong><a target="_blank" rel="noopener noreferrer" href="https://github.com/FROWNINGdev/orm-lens/pull/435">FROWNINGdev/orm-lens #435</a></strong>: scan models nested below a models folder. Merged.</li>
+        <li><strong><a target="_blank" rel="noopener noreferrer" href="https://github.com/trustgraph-ai/trustgraph/pull/1260">trustgraph-ai/trustgraph #1260</a></strong>: decode UCHAR escapes in N-Triples IRIs. Merged.</li>
+        <li><strong><a target="_blank" rel="noopener noreferrer" href="https://github.com/userFRM/egui-charts/pull/4527">userFRM/egui-charts #4527</a></strong>: respect CSV export options. Merged.</li>
+        <li><strong><a target="_blank" rel="noopener noreferrer" href="https://github.com/spf13/cobra/pull/2587">spf13/cobra #2587</a></strong>: re-run the bash completion request under sudo. Open.</li>
+        <li><strong><a target="_blank" rel="noopener noreferrer" href="https://github.com/deedglass/deedglass/pull/165">deedglass/deedglass #165</a></strong>: cap open connections with a settings key. Open.</li>
+      </ul>
+      <h2>Now</h2>
+      <p>Building this room, and looking for a remote software or open-source internship.</p>
+      <h2>Contact</h2>
+      <p>
+        <a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds">GitHub</a> ·
+        <a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/dinesh-m-cs/">LinkedIn</a>
+      </p>
+    </div>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="js/main.js?v=21"></script>
+</body>
+</html>
