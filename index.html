@@ -40,7 +40,7 @@
       --ink-soft: #12151A;
       --paper: #E8E0D2;
       --paper-muted: #AAA398;
-      --violet: #7755FF;
+      --violet: #6B3FE7;
       --line-w: rgba(232,224,210,0.14);
       --line-w-strong: rgba(232,224,210,0.28);
       /* legacy aliases (rest of page keeps working; recolored in later passes) */
@@ -74,7 +74,7 @@
     /* fixed workshop backdrop: violet light + 24px technical grid (<=4% opacity) */
     .bg-stack { position: fixed; inset: 0; z-index: -2; pointer-events: none;
       background:
-        radial-gradient(900px circle at 68% 22%, rgba(119,85,255,0.13), transparent 62%),
+        radial-gradient(900px circle at 68% 22%, rgba(107,63,231,0.16), transparent 62%),
         var(--ink-bg); }
     .bg-grid { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .04;
       background-image:
@@ -152,8 +152,19 @@
     nav.links a.nav-room svg { color: var(--violet); }
 
     /* hero — Living Workshop opening scene */
-    .hero { position: relative; isolation: isolate; min-height: 92svh; max-height: 1100px;
+    .hero { position: relative; isolation: isolate; min-height: 100svh;
       padding: clamp(36px, 5vw, 72px) 0 clamp(40px, 5vw, 72px); display: flex; flex-direction: column; justify-content: center; }
+    .hero-bg { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
+    .hero-bg img, .hero-bg video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-bg::after { content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(11,13,16,.72) 0%, rgba(11,13,16,.58) 45%, rgba(11,13,16,.82) 100%); }
+    .status-pill { display: inline-flex; align-items: baseline; gap: 8px; margin-top: clamp(20px, 3vw, 32px);
+      border: 1px solid var(--line-w-strong); border-radius: 999px; padding: 7px 16px;
+      font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); width: fit-content; }
+    .status-pill b { color: var(--violet); font-weight: 500; }
+    .hero-readout { position: absolute; left: max(var(--pad), 4vw); bottom: 22px; z-index: 2;
+      font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); line-height: 1.9; }
+    .hero-readout b { color: var(--paper); font-weight: 500; }
     .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
       background-image:
         linear-gradient(rgba(232,224,210,0.05) 1px, transparent 1px),
@@ -177,7 +188,7 @@
     @keyframes hero-meta-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     @keyframes hero-line-draw { to { background-size: 100% 1px; } }
     .hero-title { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; line-height: 0.82;
-      font-size: clamp(76px, 12vw, 188px); margin-top: clamp(24px, 3.6vw, 40px); text-wrap: balance; will-change: transform; text-transform: uppercase; }
+      font-size: clamp(56px, 12vw, 180px); margin-top: clamp(24px, 3.6vw, 40px); text-wrap: balance; will-change: transform; text-transform: uppercase; }
     .hero-role { margin-top: 14px; color: var(--violet); }
     .hero-grid { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
       gap: clamp(32px, 5vw, 72px); align-items: start; margin-top: clamp(28px, 4vw, 48px); }
@@ -209,9 +220,10 @@
     .hero-links a:hover { color: var(--violet); border-bottom-color: var(--violet); }
     .hero-links .arrow { color: var(--violet); font-size: 14px; }
     .hero-links a.room-target { border: 1px solid var(--violet); border-radius: 999px; padding: 10px 18px; align-items: center; }
-    .hero-links a.room-target:hover { background: rgba(119,85,255,.12); }
+    .hero-links a.room-target:hover { background: rgba(107,63,231,.14); }
     .hero-links a.room-target .arrow { transform: none; }
     .target-icon svg { display: block; }
+    .hero-links .magnet { will-change: transform; }
     .proof-row { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 26px; padding-top: 16px;
       border-top: 1px solid var(--line-soft); font-family: var(--mono); font-size: 13px;
       letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -265,6 +277,13 @@
     .feature-media { position: relative; margin-bottom: clamp(32px, 5vw, 64px); border-radius: 12px; overflow: hidden;
       border: 1px solid rgba(23,20,14,.18); aspect-ratio: 16 / 9; background: #17140E; }
     .feature-media img, .feature-media video { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .hotspot { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; z-index: 3; }
+    .hotspot::before { content: ""; position: absolute; inset: 11px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 0 5px rgba(107,63,231,.35); }
+    .hotspot .hot-label { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%) translateY(4px);
+      white-space: nowrap; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--paper); background: rgba(11,13,16,.82); border: 1px solid var(--line-w-strong); border-radius: 999px;
+      padding: 6px 12px; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+    .hotspot:hover .hot-label, .hotspot:focus-visible .hot-label, .hotspot:focus .hot-label { opacity: 1; transform: translateX(-50%) translateY(0); }
     .feature-chip-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
     .feature-chip { font-family: var(--mono); font-size: 13px; letter-spacing: .06em; text-transform: uppercase;
       border: 1px solid rgba(23,20,14,.35); border-radius: 999px; padding: 6px 14px; color: var(--paper-ink); }
@@ -294,7 +313,7 @@
     .sec-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 16px;
       border-bottom: 1px solid var(--line); margin-bottom: clamp(28px, 4vw, 44px); }
     .sec-index { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; color: var(--amber); }
-    .sec-title { font-family: var(--serif); font-size: clamp(36px, 3.2vw, 60px); letter-spacing: -0.02em; line-height: 1.05; font-weight: 700; color: var(--ink); }
+    .sec-title { font-family: var(--serif); font-size: clamp(36px, 3.4vw, 64px); letter-spacing: -0.02em; line-height: 1.05; font-weight: 700; color: var(--ink); }
     .sec-rule { flex: 1; height: 1px; background: var(--line-soft); align-self: center; }
     .sec-note { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-align: right; }
     .spec-row, .pr-repo, .pr-status { transition: transform .35s var(--ease), color .2s ease; }
@@ -311,12 +330,15 @@
     .plate-proj.flip > * { direction: ltr; }
     .plate-proj:last-of-type { margin-bottom: 0; }
     .proj-visual { border: 1px solid var(--line); border-radius: 12px; aspect-ratio: 16 / 10; overflow: hidden; position: relative; }
+    .media-soon { position: absolute; right: 12px; bottom: 12px; z-index: 2; font-family: var(--mono); font-size: 11px;
+      letter-spacing: .1em; text-transform: uppercase; color: var(--paper); background: rgba(11,13,16,.72);
+      border: 1px solid var(--line-w-strong); border-radius: 999px; padding: 5px 12px; }
     .proj-visual svg { width: 100%; height: 100%; display: block; transition: transform .2s ease; }
     .proj-visual img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .2s ease; }
     .plate-proj:hover .proj-visual svg { transform: scale(1.03); }
     .plate-proj { transition: transform .2s ease; }
     .plate-proj:hover { transform: translateY(-4px); }
-    .proj-name { font-family: var(--serif); font-size: clamp(26px, 2.2vw, 38px); font-weight: 700;
+    .proj-name { font-family: var(--serif); font-size: clamp(28px, 2.4vw, 42px); font-weight: 700;
       letter-spacing: -0.02em; line-height: 1.08; margin-top: 8px; }
     .outcome { margin-top: 14px; font-size: clamp(16px, 1.15vw, 19px); line-height: 1.55; color: var(--body); max-width: 62ch; }
     .built { margin-top: 10px; font-size: clamp(15px, 1.05vw, 17.5px); line-height: 1.6; color: var(--muted); max-width: 64ch; }
@@ -327,6 +349,10 @@
     .proj-meta a:hover { color: var(--amber); border-color: var(--amber); }
     /* upstream cards: repo line, contribution, badge pinned right; whole card is the link */
     .upstream { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; border-top: 0; }
+    .oss-board { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; margin-bottom: clamp(28px, 4vw, 48px); }
+    .oss-big { font-family: var(--serif); font-size: clamp(64px, 8vw, 120px); line-height: .9; color: var(--ink); }
+    .oss-big small { display: block; margin-top: 10px; font-family: var(--mono); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .oss-note { color: var(--muted); font-size: 17px; line-height: 1.7; max-width: 52ch; padding-top: 14px; }
     .pr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 6px;
       min-height: 72px; padding: 20px; border: 1px solid var(--line); border-radius: 10px;
       text-decoration: none; transition: transform .2s ease, border-color .2s ease; }
@@ -337,7 +363,7 @@
     .pr-desc { font-size: 15px; line-height: 1.55; color: var(--muted); grid-column: 1 / -1; grid-row: 2; }
     .pr-status { font-size: 13px; font-family: var(--mono); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
       grid-column: 2; grid-row: 1; justify-self: end; border: 1px solid currentColor; border-radius: 999px; padding: 4px 11px; }
-    @media (max-width: 1100px) { .upstream { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 1100px) { .upstream { grid-template-columns: minmax(0, 1fr); } .oss-board { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 760px) {
       .plate-proj { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-bottom: 40px; }
       .plate-proj.flip { direction: ltr; }
@@ -376,6 +402,17 @@
     /* upstream cards (rules above) */
     .pr-status.merged { color: var(--amber); }
     .pr-status.open { color: var(--berry); }
+
+    /* stack marquee: slow signal band, pauses on hover */
+    .stack-marquee { overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+      padding: 14px 0; margin-bottom: clamp(28px, 4vw, 44px); }
+    .stack-track { display: flex; gap: 48px; width: max-content; white-space: nowrap; will-change: transform;
+      animation: stack-scroll 38s linear infinite; }
+    .stack-marquee:hover .stack-track { animation-play-state: paused; }
+    .stack-track span { font-family: var(--mono); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .stack-track b { color: var(--violet); font-weight: 500; }
+    @keyframes stack-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    @media (prefers-reduced-motion: reduce) { .stack-track { animation: none; } }
 
     /* stack table */
     .spec-table { border-top: 1px solid var(--line); }
@@ -441,15 +478,33 @@
     @media (prefers-reduced-motion: reduce) { .proof-track { animation: none; } }
 
     /* workshop reveal system: masked rises + drawn lines (IO-driven, no bounce) */
-    .js .rv { transition: opacity .6s var(--ease), transform .6s var(--ease); transition-delay: var(--d, 0ms); }
-    .js .rv:not(.in) { opacity: 0; transform: translateY(16px); }
+    .js .rv { transition: opacity .65s var(--ease), transform .65s var(--ease), filter .65s var(--ease); transition-delay: var(--d, 0ms); }
+    .js .rv:not(.in) { opacity: 0; transform: translateY(24px); filter: blur(4px); }
     .js .rv[data-dir="left"]:not(.in) { transform: translateX(-24px); }
     .js .rv[data-dir="right"]:not(.in) { transform: translateX(24px); }
     .js .rv[data-dir="scale"]:not(.in) { transform: translateY(12px) scale(.98); }
-    .js .rv.in.lets { transition: opacity .6s var(--ease) var(--d, 0ms); }
+    .js .rv.in.lets { transition: opacity .65s var(--ease) var(--d, 0ms); }
+    @media (prefers-reduced-motion: reduce) {
+      .js .rv { transition: none !important; filter: none !important; }
+      .grain { display: none; }
+    }
     .mask-line { display: block; overflow: hidden; }
     .mask-line > span { display: block; transform: translateY(110%); transition: transform .65s var(--ease); }
     .js .rv.in .mask-line > span, .mask-line.in > span { transform: none; }
+
+    /* custom cursor: native cursor stays visible; a small lag-free dot marks
+       interactive targets and grows with a label. Fine pointers only, no loop. */
+    .cursor-dot { position: fixed; left: 0; top: 0; z-index: 120; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--violet); pointer-events: none; opacity: 0; will-change: transform;
+      transition: width .2s ease, height .2s ease, margin .2s ease, background-color .2s ease; }
+    .cursor-dot .cursor-label { position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%);
+      font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--paper); background: rgba(11,13,16,.85); border: 1px solid var(--line-w-strong);
+      border-radius: 999px; padding: 4px 10px; white-space: nowrap; opacity: 0; transition: opacity .2s ease; }
+    .cursor-dot.big { width: 44px; height: 44px; margin: 0; background: rgba(107,63,231,.25);
+      border: 1px solid var(--violet); }
+    .cursor-dot.big .cursor-label { opacity: 1; }
+    @media (pointer: coarse), (prefers-reduced-motion: reduce) { .cursor-dot { display: none; } }
 
     @media (max-width: 1080px) {
       .hero-grid, .feature-grid { grid-template-columns: minmax(0, 1fr); gap: clamp(32px, 5vw, 48px); }
@@ -473,9 +528,8 @@
     @media (max-width: 620px) {
       nav.links a:nth-child(3), nav.links a:nth-child(4) { display: none; } /* Stack, About: first to drop, only once links actually stop fitting (~620px) */
       .hero-meta { gap: 6px 20px; }
-      .hero-meta span:last-child { display: none; }   /* annotations reduce to two on phone */
-      .hero-title { line-height: 0.92; }
       .inspect { max-width: none; }
+      .hero-readout { display: none; }
       .hero-links { flex-direction: column; align-items: flex-start; }
       .plate { transform: none; }
       .plate-top, .plate-bottom { font-size: 9.5px; letter-spacing: 0.08em; gap: 8px; }
@@ -522,6 +576,7 @@
   </div>
   <div class="bg-stack" aria-hidden="true"></div>
   <div class="bg-grid" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"><span class="cursor-label" id="cursorLabel"></span></div>
   <div id="progress" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
   <div class="sheet" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -542,12 +597,14 @@
 
   <main id="top" tabindex="-1">
     <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-bg" aria-hidden="true"><img src="assets/room-poster.jpg" alt="" width="1600" height="900"></div>
       <div class="wrap">
         <div class="hero-meta mono">
           <span>Portfolio / 2026</span>
           <span>Chennai, IN · 13.08°N 80.27°E · <time id="hero-clock">--:--</time> IST</span>
         </div>
 
+        <p class="status-pill"><b>Creative developer</b> · Chennai · Open to hackathons</p>
         <p class="hero-role mono">Creative Developer / 3D Web</p>
         <h1 id="hero-title" class="hero-title ch-bounce">Dinesh M</h1>
 
@@ -563,8 +620,8 @@
             </dl>
 
             <div class="hero-links">
-              <a href="#projects">Explore the work</a>
-              <a class="room-target" href="room.html"><span class="target-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg></span>Enter the 3D room</a>
+              <a href="#projects" class="magnet" data-cursor="view">Explore the work</a>
+              <a class="room-target magnet" data-cursor="enter" href="room.html"><span class="target-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg></span>Enter the 3D room</a>
             </div>
 
             <div class="proof-row" aria-label="Proof">
@@ -584,6 +641,11 @@
           </figure>
         </div>
       </div>
+      <div class="hero-readout" aria-hidden="true">
+        <div><b>Three.js</b> · movement</div>
+        <div><b>Blender</b> · baked lightmap</div>
+        <div><b>FableOS</b> · in-monitor desktop</div>
+      </div>
     </section>
 
     <div class="proof-strip" aria-label="Proof">
@@ -597,6 +659,9 @@
       <div class="wrap">
         <figure class="feature-media">
           <img src="assets/room-poster.jpg" alt="The interactive 3D room: desk, monitor, lamp and wall art in warm baked light" width="1600" height="900" loading="lazy">
+          <span class="hotspot" style="left:58%;top:62%" tabindex="0" aria-label="Walkable space — WASD and mouse to move"><span class="hot-label">Walkable space</span></span>
+          <span class="hotspot" style="left:66%;top:44%" tabindex="0" aria-label="FableOS monitor — press E at the desk to boot"><span class="hot-label">FableOS monitor</span></span>
+          <span class="hotspot" style="left:74%;top:38%" tabindex="0" aria-label="Baked lighting — one Blender lightmap, zero real-time lights"><span class="hot-label">Baked lighting</span></span>
         </figure>
         <div class="feature-grid">
         <div class="feature-copy">
@@ -609,7 +674,7 @@
             <span class="feature-chip">FableOS monitor</span>
             <span class="feature-chip">Browser performance</span>
           </div>
-          <a class="ink-link" href="room.html"><span class="arrow">↗</span>Enter the room</a>
+          <a class="ink-link magnet" data-cursor="enter" href="room.html"><span class="arrow">↗</span>Enter the room</a>
         </div>
         <div class="stats">
           <div class="stat"><span class="n">0</span><span class="cap">Real-time lights. The room uses one baked Blender lightmap, so it runs smoothly in the browser.</span></div>
@@ -637,7 +702,7 @@
         <div class="chapters">
 
         <article class="plate-proj">
-          <div class="proj-visual"><svg viewBox="0 0 260 163" preserveAspectRatio="xMidYMid slice" width="260" height="163" loading="lazy" aria-hidden="true">
+          <div class="proj-visual"><span class="media-soon">Media coming soon</span><svg viewBox="0 0 260 163" preserveAspectRatio="xMidYMid slice" width="260" height="163" loading="lazy" aria-hidden="true">
             <rect width="260" height="163" fill="#241B4D"/>
             <rect x="20" y="34" width="96" height="104" rx="6" fill="none" stroke="#F1EDE4" stroke-width="2" opacity="0.9"/>
             <rect x="144" y="34" width="96" height="104" rx="6" fill="none" stroke="#F1EDE4" stroke-width="2" opacity="0.9"/>
@@ -670,7 +735,7 @@
         </article>
 
         <article class="plate-proj flip">
-          <div class="proj-visual"><svg viewBox="0 0 260 163" preserveAspectRatio="xMidYMid slice" width="260" height="163" loading="lazy" aria-hidden="true">
+          <div class="proj-visual"><span class="media-soon">Media coming soon</span><svg viewBox="0 0 260 163" preserveAspectRatio="xMidYMid slice" width="260" height="163" loading="lazy" aria-hidden="true">
             <rect width="260" height="163" fill="#3A2B12"/>
             <rect x="62" y="12" width="136" height="139" rx="6" fill="#F7F5EF"/>
             <g stroke="#B9B4A6" stroke-width="5" stroke-linecap="round">
@@ -701,7 +766,7 @@
         </article>
 
         <article class="plate-proj">
-          <div class="proj-visual"><svg viewBox="0 0 260 163" preserveAspectRatio="xMidYMid slice" width="260" height="163" loading="lazy" aria-hidden="true">
+          <div class="proj-visual"><span class="media-soon">Media coming soon</span><svg viewBox="0 0 260 163" preserveAspectRatio="xMidYMid slice" width="260" height="163" loading="lazy" aria-hidden="true">
             <rect width="260" height="163" fill="#5C1A3B"/>
             <rect x="86" y="8" width="88" height="147" rx="15" fill="none" stroke="#F1EDE4" stroke-width="3"/>
             <line x1="112" y1="23" x2="148" y2="23" stroke="#F1EDE4" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
@@ -733,7 +798,7 @@
         </article>
 
         <article class="plate-proj flip">
-          <div class="proj-visual"><svg viewBox="0 0 260 163" preserveAspectRatio="xMidYMid slice" width="260" height="163" loading="lazy" aria-hidden="true">
+          <div class="proj-visual"><span class="media-soon">Media coming soon</span><svg viewBox="0 0 260 163" preserveAspectRatio="xMidYMid slice" width="260" height="163" loading="lazy" aria-hidden="true">
             <rect width="260" height="163" fill="#123528"/>
             <g fill="none" stroke="#F1EDE4" stroke-width="5" stroke-linecap="round" opacity="0.55">
               <path d="M18 32v-14h14"/><path d="M242 32v-14h-14"/>
@@ -795,6 +860,10 @@
           <span class="sec-rule" aria-hidden="true"></span>
           <span class="sec-note">3 merged / 2 open</span>
         </div>
+        <div class="oss-board">
+          <div class="oss-big">3<small>Merged upstream PRs</small></div>
+          <p class="oss-note">Real contributions to other people's codebases — the fastest way to learn how production software is reviewed, merged, and maintained.</p>
+        </div>
         <div class="upstream">
           <a class="pr" target="_blank" rel="noopener noreferrer" href="https://github.com/FROWNINGdev/orm-lens/pull/435">
             <span class="pr-repo">FROWNINGdev/orm-lens<span class="pr-num">#435</span></span>
@@ -830,6 +899,11 @@
           <h2 id="skills-title" class="sec-title">Stack</h2>
           <span class="sec-rule" aria-hidden="true"></span>
           <span class="sec-note">Stack I have built with</span>
+        </div>
+        <div class="stack-marquee" aria-hidden="true">
+          <div class="stack-track" id="stackTrack">
+            <span><b>Build</b> · JavaScript · TypeScript · Python · Go · Kotlin</span><span><b>Spatial</b> · Three.js · WebGL · Blender</span><span><b>Intelligence</b> · MediaPipe · ONNX · OCR</span><span><b>Ship</b> · Git · GitHub Pages · Responsive UI</span>
+          </div>
         </div>
         <dl class="spec-table">
           <div class="spec-row"><dt>Languages</dt><dd>Python · JavaScript · TypeScript · Go · Kotlin</dd></div>
@@ -937,6 +1011,10 @@
       /* proof strip: duplicate content for a seamless -50% loop */
       const proofTrack = document.getElementById('proofTrack');
       if (proofTrack) proofTrack.innerHTML += proofTrack.innerHTML;
+
+      /* stack marquee: duplicate content for a seamless -50% loop */
+      const stackTrack = document.getElementById('stackTrack');
+      if (stackTrack) stackTrack.innerHTML += stackTrack.innerHTML;
 
       /* inspection light: the glow inside the room window follows the pointer (<=8px shift) */
       const inspectEl = document.querySelector('.inspect-frame');
@@ -1077,6 +1155,38 @@
               }
             });
           }
+          /* magnetic CTAs: lean toward the pointer, spring back on leave */
+          document.querySelectorAll('.magnet').forEach((el) => {
+            let rect = null;
+            el.addEventListener('pointerenter', () => { rect = el.getBoundingClientRect(); });
+            el.addEventListener('pointermove', (e) => {
+              if (!rect) rect = el.getBoundingClientRect();
+              const x = ((e.clientX - rect.left) / rect.width - .5) * 12;
+              const y = ((e.clientY - rect.top) / rect.height - .5) * 8;
+              el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+            });
+            el.addEventListener('pointerleave', () => { el.style.transform = ''; rect = null; });
+          });
+
+          /* custom cursor dot: positioned directly on pointermove (event-driven, no loop).
+             Native cursor stays visible; dot grows + labels over [data-cursor] targets. */
+          const cursorDot = document.getElementById('cursorDot');
+          const cursorLabel = document.getElementById('cursorLabel');
+          if (cursorDot) {
+            addEventListener('pointermove', (e) => {
+              cursorDot.style.opacity = '1';
+              cursorDot.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0) translate(-50%,-50%)';
+              const t = e.target.closest && e.target.closest('[data-cursor]');
+              if (t) {
+                cursorDot.classList.add('big');
+                if (cursorLabel) cursorLabel.textContent = t.dataset.cursor;
+              } else {
+                cursorDot.classList.remove('big');
+              }
+            }, { passive: true });
+            addEventListener('pointerleave', () => { cursorDot.style.opacity = '0'; });
+          }
+
           document.querySelectorAll('.hero-links a, .ink-link, .nav-room, .foot-end a').forEach((el) => {
             let rect = null;
             el.addEventListener('pointerenter', () => { rect = el.getBoundingClientRect(); });
