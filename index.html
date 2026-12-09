@@ -360,8 +360,10 @@
     .pr:hover { border-color: var(--line); transform: translateY(-4px); }
     .pr:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
     .pr-repo { font-size: 17px; font-weight: 600; letter-spacing: 0; color: var(--ink); grid-column: 1; grid-row: 1; }
+    .pr-title { font-family: var(--sans); font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--ink);
+      grid-column: 1 / -1; grid-row: 2; margin: 2px 0 0; }
     .pr-num { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-left: 10px; font-weight: 400; }
-    .pr-desc { font-size: 15px; line-height: 1.55; color: var(--muted); grid-column: 1 / -1; grid-row: 2; }
+    .pr-desc { font-size: 15px; line-height: 1.55; color: var(--muted); grid-column: 1 / -1; grid-row: 3; }
     .pr-status { font-size: 13px; font-family: var(--mono); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
       grid-column: 2; grid-row: 1; justify-self: end; border: 1px solid currentColor; border-radius: 999px; padding: 4px 11px; }
     @media (max-width: 1100px) { .upstream { grid-template-columns: minmax(0, 1fr); } .oss-board { grid-template-columns: minmax(0, 1fr); } }
@@ -522,7 +524,7 @@
       .about-note { display: flex; gap: 18px; flex-wrap: wrap; line-height: 1; }
       .about-note p + p::before { content: "/"; margin-right: 18px; color: var(--line); }
       .pr { grid-template-columns: minmax(0, 1fr) auto; }
-      .pr-desc { grid-column: 1 / -1; grid-row: 2; }
+      .pr-desc { grid-column: 1 / -1; grid-row: auto; }
       .pr-status { grid-column: 2; grid-row: 1; justify-self: end; } /* explicit placement: sparse auto-flow dropped it to row 3 */
       .tb { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
@@ -852,23 +854,23 @@
           <div class="oss-big">3<small>Merged upstream PRs</small></div>
           <p class="oss-note">Real contributions to other people's codebases — the fastest way to learn how production software is reviewed, merged, and maintained.</p>
         </div>
-        <!-- PR title + link from Dinesh: orm-lens #435 -->
-        <!-- PR title + link from Dinesh: trustgraph #1260 -->
-        <!-- PR title + link from Dinesh: egui-charts #4527 -->
-        <!-- Email: not present in repo — add mailto here when Dinesh provides one. Contact today: GitHub + LinkedIn (footer). -->
+        <!-- Email: not present in repo or public profile — add mailto here when Dinesh provides one. Contact today: GitHub + LinkedIn (footer). -->
         <div class="upstream">
           <a class="pr" target="_blank" rel="noopener noreferrer" href="https://github.com/FROWNINGdev/orm-lens/pull/435">
             <span class="pr-repo">FROWNINGdev/orm-lens<span class="pr-num">#435</span></span>
+            <h3 class="pr-title">fix(parser): scan models nested below a models folder</h3>
             <span class="pr-desc">Scans models nested below a models folder instead of only the top level.</span>
             <span class="pr-status merged">Merged</span>
           </a>
           <a class="pr" target="_blank" rel="noopener noreferrer" href="https://github.com/trustgraph-ai/trustgraph/pull/1260">
             <span class="pr-repo">trustgraph-ai/trustgraph<span class="pr-num">#1260</span></span>
+            <h3 class="pr-title">fix(cli): decode UCHAR escapes in N-Triples IRIs</h3>
             <span class="pr-desc">Decodes UCHAR escapes in N-Triples IRIs in the CLI.</span>
             <span class="pr-status merged">Merged</span>
           </a>
           <a class="pr" target="_blank" rel="noopener noreferrer" href="https://github.com/userFRM/egui-charts/pull/4527">
             <span class="pr-repo">userFRM/egui-charts<span class="pr-num">#4527</span></span>
+            <h3 class="pr-title">fix(terminal): respect CSV export data options from the export dialog</h3>
             <span class="pr-desc">Respects the CSV export dialog options when exporting from the terminal.</span>
             <span class="pr-status merged">Merged</span>
           </a>
