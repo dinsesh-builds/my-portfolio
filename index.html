@@ -69,6 +69,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     @view-transition { navigation: auto; }
     html { scroll-behavior: smooth; }
+    html.lenis-on { scroll-behavior: auto; }
     body {
       background: var(--ink-bg); color: var(--ink);
       font: 400 17px/1.65 var(--sans);
@@ -954,6 +955,32 @@
 
       const finePointer = matchMedia('(pointer: fine)').matches;
       const intro = document.getElementById('intro');
+
+      /* Lenis smooth scroll (darkwindow/lenis technique): fine pointers only,
+         never under reduced-motion. Native anchors rerouted through it.
+         Loaded lazily so a CDN failure leaves native scroll untouched. */
+      let lenis = null;
+      if (finePointer && !reduced) {
+        import('https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js').then((m) => {
+          const LenisCtor = m.default || m.Lenis;
+          if (!LenisCtor) return;
+          lenis = new LenisCtor({ lerp: 0.09, wheelMultiplier: 1 });
+          document.documentElement.classList.add('lenis-on');
+          const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
+          requestAnimationFrame(raf);
+          document.querySelectorAll('a[href^="#"]').forEach((a) => {
+            a.addEventListener('click', (e) => {
+              const id = a.getAttribute('href');
+              if (!id || id === '#') return;
+              const target = document.querySelector(id);
+              if (!target) return;
+              e.preventDefault();
+              lenis.scrollTo(target, { offset: -76, duration: 1.2 });
+              history.replaceState(null, '', id);
+            });
+          });
+        }).catch(() => { /* CDN unreachable: native scroll already works */ });
+      }
       /* live IST clock in the hero annotations, updated once per minute */
       const heroClock = document.getElementById('hero-clock');
       const tickHeroClock = () => {
