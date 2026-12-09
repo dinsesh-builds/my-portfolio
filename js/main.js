@@ -30,6 +30,15 @@ const touchStick   = $('#touch-stick');
 const touchKnob    = $('#touch-knob');
 const touchInteract= $('#touch-interact');
 const touchPause   = $('#touch-pause');
+const secretCounter= $('#secret-counter');
+const secretToast  = $('#secret-toast');
+const secretToastText = $('#secret-toast-text');
+const secretNoteEls= [...document.querySelectorAll('.secret-note')];
+const optToggle    = $('#opt-toggle');
+const optPanel     = $('#room-options');
+const optSound     = $('#opt-sound');
+const optQuality   = $('#opt-quality');
+const optStuck     = $('#opt-stuck');
 
 let state = 'loading';    // loading | start | walking | paused | os | fallback
 let nearComputer = false;
@@ -101,7 +110,9 @@ const _initials = NAME.trim().split(/\s+/).map(s => s[0] || '').join('').slice(0
 
 const perf = { frames: 0, elapsed: 0 };
 let lastAdaptAt = 0;
+let qualityOverride = null;   // null = auto (adaptive), 'low' | 'high' from options
 function adaptResolution(dt) {
+  if (qualityOverride) return;   // user pinned quality in options
   perf.frames++;
   perf.elapsed += dt;
   if (perf.elapsed < 1.5) return;
@@ -456,6 +467,7 @@ function showPause(message) {
   state = 'paused';
   Object.keys(keys).forEach((k) => (keys[k] = false));   // never keep walking behind the card
   resetStick();
+  if (ambOn && ambNodes) ambNodes.ctx.suspend();   // ambience pauses with the game
   hud.classList.add('hidden');
   startScreen.classList.add('hidden');
   if (message && pauseMsg) pauseMsg.textContent = message;
@@ -464,6 +476,112 @@ function showPause(message) {
 }
 function hidePause() {
   pauseOverlay?.classList.add('hidden');
+}
+
+/* --- Secret notes: 3 DOM notes projected from fixed world spots.
+   They brighten near screen-centre; press E (or tap Use computer) to collect.
+   All note text is also reachable in the standard version (accessibility). --- */
+const SECRETS = [
+  { pos: new THREE.Vector3(0.32, 1.05, 2.30), found: false, text: 'Note 1 — The desk setup: one baked lightmap does all the lighting. Zero real-time lights, zero shadow maps.' },
+  { pos: new THREE.Vector3(-2.78, 0.85, 1.20), found: false, text: 'Note 2 — The bed is the room\'s second workstation: late ideas get written here first.' },
+  { pos: new THREE.Vector3(2.80, 1.20, 2.55), found: false, text: 'Note 3 — FableOS is hand-written HTML/CSS. No framework, no brand marks — every pixel drawn for this room.' }
+];
+let secretsFound = 0;
+let secretToastTimer = null;
+const _secretV = new THREE.Vector3();
+function showSecretToast(html) {
+  if (!secretToast || !secretToastText) return;
+  secretToastText.innerHTML = html;
+  secretToast.classList.remove('hidden');
+  if (secretToastTimer) clearTimeout(secretToastTimer);
+  secretToastTimer = setTimeout(() => secretToast.classList.add('hidden'), 5200);
+}
+function collectSecret(i) {
+  const s = SECRETS[i];
+  if (!s || s.found) return;
+  s.found = true;
+  secretsFound += 1;
+  secretNoteEls[i]?.classList.add('found');
+  if (secretCounter) {
+    secretCounter.textContent = 'Notes found · ' + secretsFound + '/3';
+    secretCounter.classList.remove('hidden');
+  }
+  if (secretsFound >= 3) {
+    showSecretToast('<b>All 3 notes found.</b> Code word: <b>WORKSHOP</b> — thanks for exploring. ' + s.text);
+  } else {
+    showSecretToast(s.text);
+  }
+  requestRender();
+}
+/* Called every frame while walking: project notes, light the nearest, collect on E handled by keydown */
+function updateSecrets() {
+  if (state !== 'walking') return;
+  let nearest = -1, nearestD = Infinity;
+  SECRETS.forEach((s, i) => {
+    const el = secretNoteEls[i];
+    if (!el || s.found) return;
+    _secretV.copy(s.pos).project(camera);
+    const behind = _secretV.z > 1;
+    const x = (_secretV.x * 0.5 + 0.5) * viewW;
+    const y = (-_secretV.y * 0.5 + 0.5) * viewH;
+    el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+    el.style.opacity = behind ? '0' : '';
+    const dx = _secretV.x, dy = _secretV.y;   // NDC distance from centre
+    const d = Math.hypot(dx, dy);
+    const lit = !behind && d < 0.45;
+    el.classList.toggle('lit', lit);
+    if (lit && d < nearestD) { nearestD = d; nearest = i; }
+  });
+  window.__secretNear = nearest;
+}
+
+/* --- Ambience: generated room tone + soft rain noise (WebAudio, off by default).
+   Created only on user toggle; suspended when toggled off or paused. --- */
+let ambCtx = null, ambNodes = null, ambOn = false;
+function buildAmbience() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  const ctx = new AC();
+  const master = ctx.createGain();
+  master.gain.value = 0;
+  master.connect(ctx.destination);
+  // room tone: lowpassed brown-ish noise hum
+  const len = ctx.sampleRate * 2;
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; data[i] = last * 3.2; }
+  const hum = ctx.createBufferSource(); hum.buffer = buf; hum.loop = true;
+  const humFilter = ctx.createBiquadFilter(); humFilter.type = 'lowpass'; humFilter.frequency.value = 240;
+  const humGain = ctx.createGain(); humGain.gain.value = 0.5;
+  hum.connect(humFilter).connect(humGain).connect(master);
+  // rain: filtered white noise, gentle
+  const rbuf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const rdata = rbuf.getChannelData(0);
+  for (let i = 0; i < len; i++) rdata[i] = Math.random() * 2 - 1;
+  const rain = ctx.createBufferSource(); rain.buffer = rbuf; rain.loop = true;
+  const rainFilter = ctx.createBiquadFilter(); rainFilter.type = 'bandpass'; rainFilter.frequency.value = 1400; rainFilter.Q.value = 0.4;
+  const rainGain = ctx.createGain(); rainGain.gain.value = 0.07;
+  rain.connect(rainFilter).connect(rainGain).connect(master);
+  // lamp hum: faint 120Hz sine
+  const osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.value = 120;
+  const oscGain = ctx.createGain(); oscGain.gain.value = 0.012;
+  osc.connect(oscGain).connect(master);
+  hum.start(); rain.start(); osc.start();
+  return { ctx, master };
+}
+function setAmbience(on) {
+  ambOn = on;
+  if (optSound) {
+    optSound.setAttribute('aria-pressed', on ? 'true' : 'false');
+    optSound.textContent = on ? 'Ambience · on' : 'Ambience · off';
+  }
+  if (!ambNodes) ambNodes = buildAmbience();
+  if (!ambNodes) return;
+  const { ctx, master } = ambNodes;
+  if (ctx.state === 'suspended' && on) ctx.resume();
+  master.gain.linearRampToValueAtTime(on ? 0.5 : 0, ctx.currentTime + 0.6);
+  if (!on) setTimeout(() => { if (!ambOn && ctx.state === 'running') ctx.suspend(); }, 700);
 }
 
 function beginWalking() {
@@ -773,7 +891,10 @@ document.addEventListener('keydown', (e) => {
     if (e.code === 'KeyS' || e.code === 'ArrowDown')  keys.b = true;
     if (e.code === 'KeyA' || e.code === 'ArrowLeft')  keys.l = true;
     if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.r = true;
-    if (e.code === 'KeyE' && nearComputer) openOS();
+    if (e.code === 'KeyE') {
+      if (window.__secretNear >= 0 && window.__secretNear !== undefined) collectSecret(window.__secretNear);
+      else if (nearComputer) openOS();
+    }
   } else if ((state === 'os' || state === 'sitting') && e.code === 'Escape') {
     const menu = $('#fable-menu');
     if (menu && !menu.classList.contains('hidden')) { menu.classList.add('hidden'); return; }
@@ -910,6 +1031,36 @@ function scheduleClock() {
 scheduleClock();
 tickClock();
 
+/* Room options: ambience toggle, quality pin, stuck-reset to entry pose */
+optToggle?.addEventListener('click', () => {
+  const opening = optPanel.classList.contains('hidden');
+  optPanel.classList.toggle('hidden', !opening);
+  optToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+});
+optSound?.addEventListener('click', () => setAmbience(!ambOn));
+optQuality?.addEventListener('click', () => {
+  if (qualityOverride === 'high') {
+    qualityOverride = 'low';
+    pixelRatio = 0.75;
+    optQuality.textContent = 'Quality · low';
+  } else {
+    qualityOverride = 'high';
+    pixelRatio = Math.min(devicePixelRatio, pixelRatioCap);
+    optQuality.textContent = 'Quality · high';
+  }
+  renderer.setPixelRatio(pixelRatio);
+  requestRender();
+});
+optStuck?.addEventListener('click', () => {
+  if (state !== 'walking') return;
+  playerObject.position.copy(idleBasePos);
+  playerObject.quaternion.copy(idleBaseQuat);
+  velocity.set(0, 0, 0);
+  Object.keys(keys).forEach((k) => (keys[k] = false));
+  resetStick();
+  requestRender();
+});
+
 /* Touch controls — coarse pointers only.
    Joystick (left): drives the same keys object as WASD, so collision/camera
    code is untouched. Drag-look (canvas): rotates the camera by hand.
@@ -1035,6 +1186,7 @@ renderer.setAnimationLoop(() => {
     moveAccumulator = Math.min(moveAccumulator + dt, 0.1);
     while (moveAccumulator >= FIXED_DT) { updateMovement(FIXED_DT); moveAccumulator -= FIXED_DT; }
     updateInteraction();
+    updateSecrets();
     // Movement changes the view every frame: keep rendering while keys are held
     // (or while velocity is still damping out), otherwise the camera appears to stutter.
     if (keys.f || keys.b || keys.l || keys.r || velocity.lengthSq() > 0.0001) needsRender = true;

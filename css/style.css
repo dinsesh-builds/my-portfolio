@@ -190,6 +190,33 @@ a { color: var(--accent); }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
+/* Secret notes + options (DOM only, projected from world positions by JS) */
+#secret-counter { position: absolute; left: 50%; top: 58px; transform: translateX(-50%);
+  font-size: 12.5px; letter-spacing: 0.04em; color: rgba(241,237,228,0.75);
+  background: rgba(12,10,20,0.42); border: 1px solid rgba(241,237,228,0.14);
+  border-radius: 999px; padding: 6px 13px; pointer-events: none; }
+.secret-note { position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px;
+  display: grid; place-items: center; font-size: 13px; color: #17140E;
+  background: #E8D9A8; border-radius: 3px; box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+  opacity: 0.12; pointer-events: none; will-change: transform, opacity; }
+.secret-note.lit { opacity: 1; }
+.secret-note.found { display: none; }
+#secret-toast { position: absolute; left: 50%; bottom: 26%; transform: translateX(-50%);
+  max-width: min(520px, 88vw); text-align: center; color: var(--ink); background: rgba(236,233,225,0.97);
+  border: 1px solid var(--ink); border-radius: 12px; padding: 14px 20px; font-size: 15px; line-height: 1.55;
+  animation: secret-toast-in .3s cubic-bezier(.16,1,.3,1) both; pointer-events: none; }
+@keyframes secret-toast-in { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+#secret-toast b { color: var(--berry); }
+#opt-toggle { position: absolute; right: 16px; top: 16px; pointer-events: auto; cursor: pointer;
+  border: 1px solid rgba(241,237,228,0.35); background: rgba(12,10,20,0.5); color: #F1EDE4;
+  border-radius: 999px; padding: 8px 16px; font: 600 13px/1 var(--font); }
+#room-options { position: absolute; right: 16px; top: 58px; display: flex; flex-direction: column; gap: 8px; }
+#room-options button { pointer-events: auto; cursor: pointer; text-align: left;
+  border: 1px solid rgba(241,237,228,0.35); background: rgba(12,10,20,0.62); color: #F1EDE4;
+  border-radius: 10px; padding: 9px 14px; font: 500 13px/1 var(--font); }
+#room-options button:hover { background: rgba(12,10,20,0.85); }
+#room-options button[aria-pressed="true"] { border-color: var(--accent-light); color: var(--accent-light); }
+
 /* Touch controls (shown only while walking on touch devices).
    #hud is pointer-events:none, so the touch layer re-enables them. */
 #touch-ui { position: absolute; inset: 0; pointer-events: none; }

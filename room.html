@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=23" />
+  <link rel="stylesheet" href="css/style.css?v=24" />
   <link rel="stylesheet" href="css/os.css?v=20" />
 </head>
 <body>
@@ -57,6 +57,27 @@
     <div id="crosshair"></div>
     <div id="prompt" class="hidden">Press <span class="key">E</span> to use the computer</div>
     <span class="hud-esc">Esc pauses · then you can leave</span>
+    <span id="secret-counter" class="hidden" aria-live="polite">Notes found · 0/3</span>
+
+    <!-- secret notes: DOM elements projected from fixed world spots, revealed by proximity -->
+    <div id="secret-notes" aria-hidden="true">
+      <span class="secret-note" data-secret="0">✎</span>
+      <span class="secret-note" data-secret="1">✎</span>
+      <span class="secret-note" data-secret="2">✎</span>
+    </div>
+
+    <!-- secret collection toast -->
+    <div id="secret-toast" class="hidden" role="status">
+      <span id="secret-toast-text"></span>
+    </div>
+
+    <!-- options: ambience sound (off by default) + quality + stuck-reset -->
+    <div id="room-options" class="hidden">
+      <button id="opt-sound" type="button" aria-pressed="false">Ambience · off</button>
+      <button id="opt-quality" type="button">Quality · high</button>
+      <button id="opt-stuck" type="button">I'm stuck</button>
+    </div>
+    <button id="opt-toggle" type="button" aria-expanded="false" aria-controls="room-options">Options</button>
 
     <!-- touch controls: joystick + interact + pause, shown only in touch mode -->
     <div id="touch-ui" class="hidden">
@@ -223,6 +244,6 @@
     }
   }
   </script>
-  <script type="module" src="js/main.js?v=23"></script>
+  <script type="module" src="js/main.js?v=24"></script>
 </body>
 </html>
