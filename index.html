@@ -186,6 +186,10 @@
     .hero-links a:hover .arrow { transform: translateX(5px); }
     .hero-links a:hover { color: var(--amber); border-bottom-color: var(--amber); }
     .hero-links .arrow { color: var(--amber); font-size: 14px; }
+    .proof-row { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 26px; padding-top: 16px;
+      border-top: 1px solid var(--line-soft); font-family: var(--mono); font-size: 13px;
+      letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .proof-row b { color: var(--amber); font-weight: 500; }
 
     /* paper plate: the room plan */
     .plate-frame { animation: plate-in .95s var(--ease) .45s both; }
@@ -232,10 +236,17 @@
       pointer-events: none; user-select: none; will-change: transform; }
     .feature-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
       gap: clamp(36px, 6vw, 88px); align-items: start; }
+    .feature-media { position: relative; margin-bottom: clamp(32px, 5vw, 64px); border-radius: 12px; overflow: hidden;
+      border: 1px solid rgba(23,20,14,.18); aspect-ratio: 16 / 9; background: #17140E; }
+    .feature-media img, .feature-media video { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .feature-chip-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .feature-chip { font-family: var(--mono); font-size: 13px; letter-spacing: .06em; text-transform: uppercase;
+      border: 1px solid rgba(23,20,14,.35); border-radius: 999px; padding: 6px 14px; color: var(--paper-ink); }
+    .feature .ink-link { font-size: 13px; }
     .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
     .feature .kicker { color: #6B6355; } /* 5.12:1 on paper; #7A6F5C was 4.26:1, under AA for 11px text */
     .feature h2 { font-family: var(--serif); font-size: clamp(38px, 5vw, 64px); line-height: 1.02;
-      font-weight: 600; letter-spacing: -0.025em; margin-top: 16px; color: var(--paper-ink); }
+      font-weight: 700; letter-spacing: -0.025em; margin-top: 16px; color: var(--paper-ink); }
     .feature-p { margin-top: 20px; font-size: 17px; line-height: 1.7; color: #3E3A32; max-width: 52ch; }
     .ink-link { display: inline-flex; align-items: baseline; gap: 10px; margin-top: 28px; padding-bottom: 6px;
       border-bottom: 1px solid var(--paper-line); text-decoration: none; color: var(--paper-ink);
@@ -257,7 +268,7 @@
     .sec-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 16px;
       border-bottom: 1px solid var(--line); margin-bottom: clamp(28px, 4vw, 44px); }
     .sec-index { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; color: var(--amber); }
-    .sec-title { font-family: var(--serif); font-size: clamp(32px, 3.2vw, 56px); letter-spacing: -0.02em; line-height: 1.05; font-weight: 700; color: var(--ink); }
+    .sec-title { font-family: var(--serif); font-size: clamp(36px, 3.2vw, 60px); letter-spacing: -0.02em; line-height: 1.05; font-weight: 700; color: var(--ink); }
     .sec-rule { flex: 1; height: 1px; background: var(--line-soft); align-self: center; }
     .sec-note { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-align: right; }
     .spec-row, .pr-repo, .pr-status { transition: transform .35s var(--ease), color .2s ease; }
@@ -279,7 +290,7 @@
     .plate-proj:hover .proj-visual svg { transform: scale(1.03); }
     .plate-proj { transition: transform .2s ease; }
     .plate-proj:hover { transform: translateY(-4px); }
-    .proj-name { font-family: var(--serif); font-size: clamp(24px, 2.2vw, 36px); font-weight: 700;
+    .proj-name { font-family: var(--serif); font-size: clamp(26px, 2.2vw, 38px); font-weight: 700;
       letter-spacing: -0.02em; line-height: 1.08; margin-top: 8px; }
     .outcome { margin-top: 14px; font-size: clamp(16px, 1.15vw, 19px); line-height: 1.55; color: var(--body); max-width: 62ch; }
     .built { margin-top: 10px; font-size: clamp(15px, 1.05vw, 17.5px); line-height: 1.6; color: var(--muted); max-width: 64ch; }
@@ -494,6 +505,13 @@
               <a href="#projects"><span class="arrow">→</span>See the work</a>
               <a href="room.html"><span class="arrow">↗</span>Enter the room</a>
             </div>
+
+            <div class="proof-row" aria-label="Proof">
+              <span><b>5</b> shipped projects</span>
+              <span><b>3</b> merged open-source PRs</span>
+              <span>Interactive 3D room</span>
+              <span><span class="amber">Open</span> to internships / hackathons</span>
+            </div>
           </div>
 
           <div class="plate-frame">
@@ -569,17 +587,28 @@
 
     <section class="feature" id="room" aria-labelledby="room-title">
       <span class="feature-mark" aria-hidden="true">ROOM</span>
-      <div class="wrap feature-grid">
+      <div class="wrap">
+        <figure class="feature-media">
+          <img src="assets/room-poster.jpg" alt="The interactive 3D room: desk, monitor, lamp and wall art in warm baked light" width="591" height="464" loading="lazy">
+        </figure>
+        <div class="feature-grid">
         <div class="feature-copy">
-          <p class="kicker">Plate 00 / The room</p>
+          <p class="kicker">Interactive 3D Portfolio Room</p>
           <h2 id="room-title" class="ch-bounce">Walk into the room.</h2>
           <p class="feature-p">The room is a first-person space you can move through. WASD and mouse to walk, E at the desk to sit down, and the computer boots into FableOS, an original desktop with a live clock, a calendar, and my projects. Shut it down and you stand back up.</p>
+          <div class="feature-chip-row">
+            <span class="feature-chip">Blender lightmap</span>
+            <span class="feature-chip">Three.js movement</span>
+            <span class="feature-chip">FableOS monitor</span>
+            <span class="feature-chip">Browser performance</span>
+          </div>
           <a class="ink-link" href="room.html"><span class="arrow">↗</span>Enter the room</a>
         </div>
         <div class="stats">
           <div class="stat"><span class="n">0</span><span class="cap">Real-time lights. The room uses one baked Blender lightmap, so it runs smoothly in the browser.</span></div>
           <div class="stat"><span class="n">5</span><span class="cap">Furniture collisions, so you slide along the desk instead of through it.</span></div>
           <div class="stat"><span class="n">1</span><span class="cap">Original desktop inside the monitor: boot, lock screen, apps, shutdown.</span></div>
+        </div>
         </div>
       </div>
     </section>
