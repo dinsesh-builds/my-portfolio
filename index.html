@@ -330,7 +330,24 @@
     .plate-proj.flip { direction: rtl; }
     .plate-proj.flip > * { direction: ltr; }
     .plate-proj:last-of-type { margin-bottom: 0; }
-    .proj-visual { border: 1px solid var(--line); border-radius: 12px; aspect-ratio: 16 / 10; overflow: hidden; position: relative; }
+    .proj-visual { border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; aspect-ratio: 16 / 10; overflow: hidden; position: relative; background: var(--ink-soft); }
+    .proj-visual picture, .proj-visual img.real-shot { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .proj-visual img.real-shot { object-fit: cover; }
+    .project-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; text-align: center; padding: 20px; border-top: 2px solid var(--acc, var(--violet));
+      background:
+        linear-gradient(rgba(232,224,210,.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(232,224,210,.05) 1px, transparent 1px),
+        radial-gradient(420px circle at 70% 30%, color-mix(in srgb, var(--acc, #6B3FE7) 16%, transparent), transparent 70%),
+        var(--ink-soft);
+      background-size: 24px 24px, 24px 24px, auto, auto; }
+    .project-placeholder .ph-name { font-family: var(--mono); font-size: clamp(20px, 2.4vw, 30px); font-weight: 500;
+      letter-spacing: .04em; text-transform: uppercase; color: var(--paper); }
+    .project-placeholder .ph-stat { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); max-width: 42ch; }
+    .project-placeholder .ph-soon { position: absolute; right: 12px; bottom: 12px; font-family: var(--mono); font-size: 10.5px;
+      letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line-w-strong);
+      border-radius: 999px; padding: 4px 11px; }
+    .proj-visual.has-shot .project-placeholder { display: none; }
     .media-soon { position: absolute; right: 12px; bottom: 12px; z-index: 2; font-family: var(--mono); font-size: 11px;
       letter-spacing: .1em; text-transform: uppercase; color: var(--paper); background: rgba(11,13,16,.72);
       border: 1px solid var(--line-w-strong); border-radius: 999px; padding: 5px 12px; }
@@ -705,25 +722,14 @@
         <div class="chapters">
 
         <article class="plate-proj">
-          <div class="proj-visual"><svg viewBox="0 0 260 163" preserveAspectRatio="xMidYMid slice" width="260" height="163" loading="lazy" aria-hidden="true">
-            <rect width="260" height="163" fill="#241B4D"/>
-            <rect x="20" y="34" width="96" height="104" rx="6" fill="none" stroke="#F1EDE4" stroke-width="2" opacity="0.9"/>
-            <rect x="144" y="34" width="96" height="104" rx="6" fill="none" stroke="#F1EDE4" stroke-width="2" opacity="0.9"/>
-            <g class="drift" fill="#F1EDE4" opacity="0.4">
-              <rect x="30" y="46" width="76" height="10" rx="2"/><rect x="30" y="64" width="76" height="10" rx="2"/>
-              <rect x="30" y="118" width="76" height="10" rx="2"/>
-              <rect x="154" y="46" width="76" height="10" rx="2"/><rect x="154" y="64" width="76" height="10" rx="2"/>
-              <rect x="154" y="118" width="76" height="10" rx="2"/>
-            </g>
-            <g fill="#E88A5A">
-              <rect x="30" y="82" width="76" height="10" rx="2"/><rect x="30" y="100" width="76" height="10" rx="2"/>
-              <rect x="154" y="82" width="76" height="10" rx="2"/><rect x="154" y="100" width="76" height="10" rx="2"/>
-            </g>
-            <line class="dashmove" x1="130" y1="26" x2="130" y2="146" stroke="#C85A87" stroke-width="2" stroke-dasharray="5 5" opacity="0.9"/>
-            <g class="breathe" stroke="#C85A87" stroke-width="2" stroke-dasharray="4 4">
-              <line x1="106" y1="87" x2="154" y2="87"/><line x1="106" y1="105" x2="154" y2="105"/>
-            </g>
-          </svg></div>
+          <div class="proj-visual" style="--acc:#6B3FE7">
+            <picture><source srcset="assets/splitguard.png" type="image/png" onerror="this.parentElement.style.display='none'"><img class="real-shot" src="assets/splitguard.png" alt="SplitGuard leakage report output" width="800" height="500" loading="lazy" onerror="this.style.display='none'" onload="this.closest('.proj-visual').classList.add('has-shot')"></picture>
+            <div class="project-placeholder" aria-hidden="true">
+              <span class="ph-name">SplitGuard</span>
+              <span class="ph-stat">scikit-learn · NumPy · leakage detection</span>
+              <span class="ph-soon">screenshot incoming</span>
+            </div>
+          </div>
           <div class="proj-body">
             <p class="proj-index">P-01</p>
             <h3 class="proj-name ch-bounce"><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/splitguard">SplitGuard</a></h3>
@@ -738,23 +744,14 @@
         </article>
 
         <article class="plate-proj flip">
-          <div class="proj-visual"><svg viewBox="0 0 260 163" preserveAspectRatio="xMidYMid slice" width="260" height="163" loading="lazy" aria-hidden="true">
-            <rect width="260" height="163" fill="#3A2B12"/>
-            <rect x="62" y="12" width="136" height="139" rx="6" fill="#F7F5EF"/>
-            <g stroke="#B9B4A6" stroke-width="5" stroke-linecap="round">
-              <line x1="78" y1="34" x2="182" y2="34"/><line x1="78" y1="50" x2="182" y2="50"/>
-              <line x1="78" y1="66" x2="158" y2="66"/>
-            </g>
-            <rect x="76" y="80" width="108" height="38" rx="6" fill="#C85A87" opacity="0.14"/>
-            <g stroke="#C85A87" stroke-width="4" stroke-linecap="round">
-              <line x1="88" y1="92" x2="172" y2="92"/><line x1="88" y1="106" x2="140" y2="106"/>
-            </g>
-            <g class="breathe" fill="none" stroke="#C85A87" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M86 132l6 6 11-12"/><path d="M120 132l6 6 11-12"/><path d="M154 132l6 6 11-12"/>
-            </g>
-            <g class="pulse-dot"><circle cx="196" cy="122" r="18" fill="#C85A87"/>
-            <path d="M188 122l6 7 12-14" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>
-          </svg></div>
+          <div class="proj-visual" style="--acc:#3F7FE7">
+            <picture><source srcset="assets/exam-ai.png" type="image/png" onerror="this.parentElement.style.display='none'"><img class="real-shot" src="assets/exam-ai.png" alt="Exam Reminder AI generated schedule" width="800" height="500" loading="lazy" onerror="this.style.display='none'" onload="this.closest('.proj-visual').classList.add('has-shot')"></picture>
+            <div class="project-placeholder" aria-hidden="true">
+              <span class="ph-name">Exam Reminder AI</span>
+              <span class="ph-stat">PDF → structured questions · offline fallback</span>
+              <span class="ph-soon">screenshot incoming</span>
+            </div>
+          </div>
           <div class="proj-body">
             <p class="proj-index">P-02</p>
             <h3 class="proj-name ch-bounce"><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/exam-reminder-ai">Exam Reminder AI</a></h3>
@@ -769,24 +766,14 @@
         </article>
 
         <article class="plate-proj">
-          <div class="proj-visual"><svg viewBox="0 0 260 163" preserveAspectRatio="xMidYMid slice" width="260" height="163" loading="lazy" aria-hidden="true">
-            <rect width="260" height="163" fill="#5C1A3B"/>
-            <rect x="86" y="8" width="88" height="147" rx="15" fill="none" stroke="#F1EDE4" stroke-width="3"/>
-            <line x1="112" y1="23" x2="148" y2="23" stroke="#F1EDE4" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
-            <circle cx="130" cy="62" r="21" fill="none" stroke="#F1EDE4" stroke-width="5" opacity="0.22"/>
-            <g class="spin-slow"><circle cx="130" cy="62" r="21" fill="none" stroke="#E88A5A" stroke-width="5" stroke-linecap="round"
-                    stroke-dasharray="92 40"/></g>
-            <g>
-              <circle cx="104" cy="100" r="3" fill="#E88A5A"/><line x1="114" y1="100" x2="166" y2="100" stroke="#F1EDE4" stroke-width="4" stroke-linecap="round" opacity="0.42"/>
-              <circle cx="104" cy="114" r="3" fill="#E88A5A"/><line x1="114" y1="114" x2="158" y2="114" stroke="#F1EDE4" stroke-width="4" stroke-linecap="round" opacity="0.42"/>
-              <circle cx="104" cy="128" r="3" fill="#F1EDE4" opacity="0.45"/><line x1="114" y1="128" x2="164" y2="128" stroke="#F1EDE4" stroke-width="4" stroke-linecap="round" opacity="0.3"/>
-            </g>
-            <g>
-              <circle cx="102" cy="143" r="2.6" fill="#E88A5A"/><circle cx="115" cy="143" r="2.6" fill="#E88A5A"/>
-              <circle cx="128" cy="143" r="2.6" fill="#E88A5A"/><circle cx="141" cy="143" r="2.6" fill="#F1EDE4" opacity="0.35"/>
-              <circle cx="154" cy="143" r="2.6" fill="#F1EDE4" opacity="0.35"/>
-            </g>
-          </svg></div>
+          <div class="proj-visual" style="--acc:#3FE7A0">
+            <picture><source srcset="assets/regainplus.png" type="image/png" onerror="this.parentElement.style.display='none'"><img class="real-shot" src="assets/regainplus.png" alt="RegainPlus app screen" width="800" height="500" loading="lazy" onerror="this.style.display='none'" onload="this.closest('.proj-visual').classList.add('has-shot')"></picture>
+            <div class="project-placeholder" aria-hidden="true">
+              <span class="ph-name">RegainPlus</span>
+              <span class="ph-stat">Android + iOS · habit tracking</span>
+              <span class="ph-soon">screenshot incoming</span>
+            </div>
+          </div>
           <div class="proj-body">
             <p class="proj-index">P-03</p>
             <h3 class="proj-name ch-bounce"><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/RegainPlus">RegainPlus</a></h3>
@@ -801,31 +788,14 @@
         </article>
 
         <article class="plate-proj flip">
-          <div class="proj-visual"><svg viewBox="0 0 260 163" preserveAspectRatio="xMidYMid slice" width="260" height="163" loading="lazy" aria-hidden="true">
-            <rect width="260" height="163" fill="#123528"/>
-            <g fill="none" stroke="#F1EDE4" stroke-width="5" stroke-linecap="round" opacity="0.55">
-              <path d="M18 32v-14h14"/><path d="M242 32v-14h-14"/>
-              <path d="M18 131v14h14"/><path d="M242 131v14h-14"/>
-            </g>
-            <path d="M112 106L130 104L148 106L164 114L130 150Z" fill="#F1EDE4" opacity="0.09" stroke="#F1EDE4" stroke-width="2.2" stroke-linejoin="round"/>
-            <g class="wave" stroke="#F1EDE4" stroke-width="2.4" stroke-linecap="round">
-              <path d="M130 150L108 134"/>
-              <path d="M108 134L98 114L93 96L91 82"/>
-              <path d="M112 106L110 78L109 58L108 42"/>
-              <path d="M130 104L130 74L130 52L130 36"/>
-              <path d="M148 106L150 78L152 58L153 44"/>
-              <path d="M164 114L170 92L174 76L176 64"/>
-            </g>
-            <g class="wiggle" fill="#E88A5A">
-              <circle cx="130" cy="150" r="4"/>
-              <circle cx="112" cy="106" r="3.4"/><circle cx="130" cy="104" r="3.4"/><circle cx="148" cy="106" r="3.4"/><circle cx="164" cy="114" r="3.4"/>
-              <circle cx="108" cy="134" r="3"/><circle cx="98" cy="114" r="3"/><circle cx="93" cy="96" r="3"/><circle cx="91" cy="82" r="3"/>
-              <circle cx="110" cy="78" r="3"/><circle cx="109" cy="58" r="3"/><circle cx="108" cy="42" r="3"/>
-              <circle cx="130" cy="74" r="3"/><circle cx="130" cy="52" r="3"/><circle cx="130" cy="36" r="3"/>
-              <circle cx="150" cy="78" r="3"/><circle cx="152" cy="58" r="3"/><circle cx="153" cy="44" r="3"/>
-              <circle cx="170" cy="92" r="3"/><circle cx="174" cy="76" r="3"/><circle cx="176" cy="64" r="3"/>
-            </g>
-          </svg></div>
+          <div class="proj-visual" style="--acc:#E7843F">
+            <picture><source srcset="assets/asl.gif" type="image/gif" onerror="this.parentElement.style.display='none'"><img class="real-shot" src="assets/asl.gif" alt="ASL webcam recognition demo" width="800" height="500" loading="lazy" onerror="this.style.display='none'" onload="this.closest('.proj-visual').classList.add('has-shot')"></picture>
+            <div class="project-placeholder" aria-hidden="true">
+              <span class="ph-name">ASL Sign Language</span>
+              <span class="ph-stat">MediaPipe · ONNX · real-time webcam</span>
+              <span class="ph-soon">screenshot incoming</span>
+            </div>
+          </div>
           <div class="proj-body">
             <p class="proj-index">P-04</p>
             <h3 class="proj-name ch-bounce"><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/asl-sign-language">ASL Sign Language Recognition</a></h3>
