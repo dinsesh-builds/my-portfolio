@@ -601,6 +601,7 @@ function positionOSOnScreen() {
   os.style.top = minY + 'px';
   os.style.width = (maxX - minX) + 'px';
   os.style.height = (maxY - minY) + 'px';
+  os.style.setProperty('--u', Math.max(0.9, Math.min(1.4, (maxX - minX) / 1000)).toFixed(3));
   os.style.transform = 'none';
   os.style.transformOrigin = '0 0';
   os.style.overflow = 'hidden';
@@ -796,21 +797,39 @@ const APPS = {
 };
 const appPanel = $('#app-panel');
 
+const APP_ICONS = {
+  about: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+  projects: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+  now: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3l2.6 5.3 5.4.8-3.9 3.8.9 5.4-4.9-2.6-4.9 2.6.9-5.4-3.9-3.8 5.4-.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+  contact: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+  notes: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3.5V8h4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 12h6M9 15.5h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+};
+let appCloseTimer = null;
 function openApp(name) {
   const app = APPS[name];
   if (!app || !appPanel) return;
   // opening another app replaces the current panel; only one app panel visible
+  if (appCloseTimer) { clearTimeout(appCloseTimer); appCloseTimer = null; }
+  appPanel.classList.remove('closing');
   appPanel.dataset.app = name;
-  appPanel.querySelector('.app-title').textContent = app.title;
+  appPanel.querySelector('.app-title').innerHTML = (APP_ICONS[name] || '') + '<span></span>';
+  appPanel.querySelector('.app-title span').textContent = app.title;
   appPanel.querySelector('.app-body').innerHTML = app.body;
   appPanel.classList.add('open');
   updateDock(name);
   requestRender();
 }
-// single panel only
+// single panel only; close animates out over 140ms, then hides
 function closeApp() {
   if (!appPanel) return;
-  appPanel.classList.remove('open');
+  if (appCloseTimer) { clearTimeout(appCloseTimer); appCloseTimer = null; }
+  if (appPanel.classList.contains('open')) {
+    appPanel.classList.add('closing');
+    appCloseTimer = setTimeout(() => {
+      appPanel.classList.remove('open', 'closing');
+      appCloseTimer = null;
+    }, 140);
+  }
   appPanel.dataset.app = '';
   updateDock('');
   requestRender();
