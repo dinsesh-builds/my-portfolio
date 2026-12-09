@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- Contact email: csdinesh1062006@gmail.com -->
+<script type="application/json" id="site-config">{"EMAIL": "csdinesh1062006@gmail.com"}</script>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -221,9 +221,10 @@
     .hero-links a.room-target .arrow { transform: none; }
     .target-icon svg { display: block; }
     .hero-links .magnet { will-change: transform; }
-    .proof-row { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 26px; padding-top: 16px;
+    .proof-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; padding-top: 16px;
       border-top: 1px solid var(--line-soft); font-family: var(--mono); font-size: 13px;
-      letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+      letter-spacing: .06em; text-transform: uppercase; color: var(--muted); list-style: none; }
+    .proof-row li { border: 1px solid rgba(255,255,255,0.08); border-radius: 999px; padding: 6px 12px; }
     .proof-row b { color: var(--amber); font-weight: 500; }
 
     /* paper plate: the room plan (kept for .plate-frame animation hooks) */
@@ -416,7 +417,7 @@
     @keyframes wave { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
     .fig { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px;
       font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-    .proj-index { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--muted); }
+    .proj-index { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: var(--muted); }
     .proj-name a { text-decoration: none; transition: color .2s ease; }
     .plate-proj:hover .proj-name a { color: var(--amber); }
     .built b { color: var(--ink); font-weight: 600; }
@@ -643,7 +644,7 @@
           <span>Chennai, IN · 13.08°N 80.27°E · <time id="hero-clock">--:--</time> IST</span>
         </div>
 
-        <p class="status-pill"><b>Creative developer</b> · Chennai · Open to hackathons</p>
+        <p class="status-pill"><b>Creative developer</b> · Chennai</p>
         <p class="hero-role mono">Creative Developer / 3D Web</p>
         <h1 id="hero-title" class="hero-title ch-bounce">Dinesh M</h1>
 
@@ -663,12 +664,12 @@
               <a class="room-target magnet" data-cursor="enter" href="room.html"><span class="target-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg></span>Enter the 3D room</a>
             </div>
 
-            <div class="proof-row" aria-label="Proof">
-              <span><b>5</b> shipped projects</span>
-              <span><b>3</b> merged open-source PRs</span>
-              <span>Interactive 3D room</span>
-              <span><span class="amber">Open</span> to internships / hackathons</span>
-            </div>
+            <ul class="proof-row" aria-label="Proof">
+              <li><b>5</b> shipped projects</li>
+              <li><b>3</b> merged open-source PRs</li>
+              <li>Interactive 3D room</li>
+              <li><span class="amber">Open</span> to internships / hackathons</li>
+            </ul>
           </div>
 
           <figure class="inspect" aria-label="Interactive room preview">

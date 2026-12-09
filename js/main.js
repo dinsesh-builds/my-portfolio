@@ -32,6 +32,7 @@ const touchInteract= $('#touch-interact');
 const minimapPlayer= $('#minimap-player');
 const touchPause   = $('#touch-pause');
 const secretCounter= $('#secret-counter');
+const secretHint   = $('#secret-hint');
 const secretToast  = $('#secret-toast');
 const secretToastText = $('#secret-toast-text');
 const secretNoteEls= [...document.querySelectorAll('.secret-note')];
@@ -506,6 +507,7 @@ function collectSecret(i) {
   if (secretCounter) {
     secretCounter.textContent = 'Notes found · ' + secretsFound + '/3';
     secretCounter.classList.remove('hidden');
+    secretHint?.classList.remove('hidden');
   }
   if (secretsFound >= 3) {
     showSecretToast('<b>All 3 notes found.</b> Code word: <b>WORKSHOP</b> — thanks for exploring. ' + s.text);
