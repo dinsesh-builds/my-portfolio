@@ -36,25 +36,28 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      /* Living Workshop tokens */
-      --ink-bg: #0B0D10;
-      --ink-soft: #12151A;
+      /* Living Workshop tokens — palette taken from the room (lamp amber on warm ink).
+         Violet #6B3FE7 is reserved for FableOS references only. */
+      --ink-bg: #14110F;
+      --ink-soft: #1C1815;
       --paper: #E8E0D2;
       --paper-muted: #AAA398;
-      --violet: #6B3FE7;
+      --violet: #6B3FE7; /* FableOS only */
+      --accent: #E8A45C; /* lamp amber */
+      --accent-2: #9FB4CC; /* cool moonlight */
       --line-w: rgba(232,224,210,0.14);
       --line-w-strong: rgba(232,224,210,0.28);
       /* legacy aliases (rest of page keeps working; recolored in later passes) */
-      --bg: #0B0D10;
+      --bg: #14110F;
       --ink: #E8E0D2;
-      --body: #C9C2B4;
-      --muted: #AAA398;
+      --body: #CFC8BC;
+      --muted: #B0A696;
       --line: rgba(232,224,210,0.14);
       --line-soft: rgba(232,224,210,0.07);
       --paper-ink: #17140E;
       --paper-muted: #5E594E;
       --paper-line: rgba(23,20,14,0.16);
-      --amber: #7755FF;
+      --amber: #E8A45C;
       --berry: #C45A85;
       --serif: "Instrument Serif", Georgia, serif;
       --sans: "Manrope", system-ui, sans-serif;
@@ -75,7 +78,7 @@
     /* fixed workshop backdrop: violet light + 24px technical grid (<=4% opacity) */
     .bg-stack { position: fixed; inset: 0; z-index: -2; pointer-events: none;
       background:
-        radial-gradient(900px circle at 68% 22%, rgba(107,63,231,0.16), transparent 62%),
+        radial-gradient(900px circle at 68% 22%, rgba(232,164,92,0.10), transparent 62%),
         var(--ink-bg); }
     .bg-grid { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .04;
       background-image:
@@ -109,16 +112,14 @@
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
       background-size: 160px 160px; }
 
-    #progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 70; pointer-events: none;
-      background: linear-gradient(90deg, var(--amber), var(--berry));
-      transform: scaleX(0); transform-origin: 0 50%; }
+    /* scroll progress bar removed in the motion diet */
 
     /* opening sequence: the sheet is drawn in, then the curtain splits */
     html.intro-lock { overflow: hidden; }
     .intro { display: none; }
     .js .intro { display: grid; place-items: center; position: fixed; inset: 0; z-index: 100;
       animation: intro-failsafe .5s ease 3.6s forwards; }
-    .intro-panel { position: absolute; left: 0; right: 0; height: 50.5%; background: #0B0D10;
+    .intro-panel { position: absolute; left: 0; right: 0; height: 50.5%; background: #14110F;
       transition: transform .85s var(--ease); will-change: transform; }
     .intro-panel.top { top: 0; border-bottom: 1px solid var(--line-soft); }
     .intro-panel.bottom { bottom: 0; }
@@ -143,14 +144,14 @@
     header.site.scrolled { border-bottom-color: var(--line-w-strong); }
     .nav-inner { height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
     .brand { display: inline-flex; align-items: center; gap: 11px; font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; color: var(--ink); white-space: nowrap; }
-    .brand .reg { color: var(--violet); }
+    .brand .reg { color: var(--accent); }
     .brand-mark { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line-w-strong); border-radius: 50%;
-      font-family: var(--mono); font-size: 11px; letter-spacing: .04em; color: var(--violet); }
+      font-family: var(--mono); font-size: 11px; letter-spacing: .04em; color: var(--accent); }
     nav.links { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 30px); font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; }
     nav.links a { text-decoration: none; color: var(--muted); padding: 6px 0; border-bottom: 1px solid transparent; transition: color .2s ease, border-color .2s ease, transform .35s var(--ease); }
-    nav.links a:hover { color: var(--ink); border-bottom-color: var(--violet); }
+    nav.links a:hover { color: var(--ink); border-bottom-color: var(--accent); }
     nav.links a.nav-room { color: var(--ink); border-bottom-color: var(--line-w-strong); display: inline-flex; align-items: center; gap: 7px; }
-    nav.links a.nav-room svg { color: var(--violet); }
+    nav.links a.nav-room svg { color: var(--accent); }
 
     /* hero — Living Workshop opening scene */
     .hero { position: relative; isolation: isolate; min-height: 100svh;
@@ -162,17 +163,11 @@
     .status-pill { display: inline-flex; align-items: baseline; gap: 8px; margin-top: clamp(20px, 3vw, 32px);
       border: 1px solid var(--line-w-strong); border-radius: 999px; padding: 7px 16px;
       font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); width: fit-content; }
-    .status-pill b { color: var(--violet); font-weight: 500; }
+    .status-pill b { color: var(--accent); font-weight: 500; }
     .hero-readout { position: absolute; left: max(var(--pad), 4vw); bottom: 22px; z-index: 2;
       font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); line-height: 1.9; }
     .hero-readout b { color: var(--paper); font-weight: 500; }
-    .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-      background-image:
-        linear-gradient(rgba(232,224,210,0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(232,224,210,0.05) 1px, transparent 1px);
-      background-size: 56px 56px;
-      -webkit-mask-image: radial-gradient(540px circle at var(--mx, 72%) var(--my, 34%), #000 0%, transparent 72%);
-      mask-image: radial-gradient(540px circle at var(--mx, 72%) var(--my, 34%), #000 0%, transparent 72%); }
+    /* mouse-reactive grid mask removed in the motion diet */
     .hero-title .ch { display: inline-block; opacity: 0; transform: translateY(.16em) rotate(3deg);
       animation: ch-in .85s var(--ease) forwards; animation-delay: calc(160ms + var(--i, 0) * 55ms); }
     .js:not(.ready) .hero-title .ch, .js:not(.ready) .plate-frame,
@@ -184,13 +179,13 @@
     .hero-meta { display: flex; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap;
       padding-bottom: 18px; border-bottom: 1px solid var(--line-w); color: var(--muted); }
     .js:not(.ready) .hero-meta, .js:not(.ready) .hero-grid { animation-play-state: paused; }
-    .hero-meta { animation: hero-meta-in .7s var(--ease) .1s both; background-image: linear-gradient(var(--violet), var(--berry));
+    .hero-meta { animation: hero-meta-in .7s var(--ease) .1s both; background-image: linear-gradient(var(--accent), var(--berry));
       background-size: 0% 1px; background-position: 0 100%; background-repeat: no-repeat; animation: hero-meta-in .7s var(--ease) .1s both, hero-line-draw 1.4s var(--ease) .35s forwards; }
     @keyframes hero-meta-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     @keyframes hero-line-draw { to { background-size: 100% 1px; } }
     .hero-title { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; line-height: 0.82;
       font-size: clamp(56px, 12vw, 180px); margin-top: clamp(24px, 3.6vw, 40px); text-wrap: balance; will-change: transform; text-transform: uppercase; }
-    .hero-role { margin-top: 14px; color: var(--violet); }
+    .hero-role { margin-top: 14px; color: var(--accent); }
     .hero-grid { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
       gap: clamp(32px, 5vw, 72px); align-items: start; margin-top: clamp(28px, 4vw, 48px); }
     .hero-copy > * { opacity: 0; transform: translateY(18px); animation: hero-rise .8s var(--ease) forwards; }
@@ -218,10 +213,10 @@
       transition: color .2s ease, border-color .2s ease, transform .35s var(--ease); }
     .hero-links a .arrow { transition: transform .35s var(--ease); }
     .hero-links a:hover .arrow { transform: translateX(5px); }
-    .hero-links a:hover { color: var(--violet); border-bottom-color: var(--violet); }
-    .hero-links .arrow { color: var(--violet); font-size: 14px; }
-    .hero-links a.room-target { border: 1px solid var(--violet); border-radius: 999px; padding: 10px 18px; align-items: center; }
-    .hero-links a.room-target:hover { background: rgba(107,63,231,.14); }
+    .hero-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+    .hero-links .arrow { color: var(--accent); font-size: 14px; }
+    .hero-links a.room-target { border: 1px solid var(--accent); border-radius: 999px; padding: 10px 18px; align-items: center; }
+    .hero-links a.room-target:hover { background: rgba(232,164,92,.14); }
     .hero-links a.room-target .arrow { transform: none; }
     .target-icon svg { display: block; }
     .hero-links .magnet { will-change: transform; }
@@ -279,7 +274,7 @@
       border: 1px solid rgba(23,20,14,.18); aspect-ratio: 16 / 9; background: #17140E; }
     .feature-media img, .feature-media video { width: 100%; height: 100%; display: block; object-fit: cover; }
     .hotspot { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; z-index: 3; }
-    .hotspot::before { content: ""; position: absolute; inset: 11px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 0 5px rgba(107,63,231,.35); }
+    .hotspot::before { content: ""; position: absolute; inset: 11px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px rgba(232,164,92,.35); }
     .hotspot .hot-label { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%) translateY(4px);
       white-space: nowrap; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
       color: var(--paper); background: rgba(11,13,16,.82); border: 1px solid var(--line-w-strong); border-radius: 999px;
@@ -430,7 +425,7 @@
       animation: stack-scroll 38s linear infinite; }
     .stack-marquee:hover .stack-track { animation-play-state: paused; }
     .stack-track span { font-family: var(--mono); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-    .stack-track b { color: var(--violet); font-weight: 500; }
+    .stack-track b { color: var(--accent-2); font-weight: 500; }
     @keyframes stack-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
     @media (prefers-reduced-motion: reduce) { .stack-track { animation: none; } }
 
@@ -478,7 +473,7 @@
     .inspect-frame img, .inspect-frame video { width: 100%; height: 100%; display: block; object-fit: cover; aspect-ratio: 16 / 10; }
     .inspect-frame::after { content: ""; position: absolute; inset: 0; pointer-events: none;
       background: radial-gradient(320px circle at var(--ix, 50%) var(--iy, 40%), rgba(232,224,210,.14), transparent 70%); }
-    .inspect i { position: absolute; width: 14px; height: 14px; border: 1px solid var(--violet); z-index: 2; }
+    .inspect i { position: absolute; width: 14px; height: 14px; border: 1px solid var(--accent); z-index: 2; }
     .inspect i:nth-child(1) { left: -7px; top: -7px; border-right: 0; border-bottom: 0; }
     .inspect i:nth-child(2) { right: -7px; top: -7px; border-left: 0; border-bottom: 0; }
     .inspect i:nth-child(3) { left: -7px; bottom: -7px; border-right: 0; border-top: 0; }
@@ -492,7 +487,7 @@
       animation: proof-scroll 36s linear infinite; }
     .proof-strip:hover .proof-track { animation-play-state: paused; }
     .proof-track span { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-    .proof-track b { color: var(--violet); font-weight: 500; }
+    .proof-track b { color: var(--accent); font-weight: 500; }
     .proof-track { animation-name: proof-scroll; }
     @keyframes proof-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
     @media (prefers-reduced-motion: reduce) { .proof-track { animation: none; } }
@@ -515,14 +510,14 @@
     /* custom cursor: native cursor stays visible; a small lag-free dot marks
        interactive targets and grows with a label. Fine pointers only, no loop. */
     .cursor-dot { position: fixed; left: 0; top: 0; z-index: 120; width: 8px; height: 8px; border-radius: 50%;
-      background: var(--violet); pointer-events: none; opacity: 0; will-change: transform;
+      background: var(--accent); pointer-events: none; opacity: 0; will-change: transform;
       transition: width .2s ease, height .2s ease, margin .2s ease, background-color .2s ease; }
     .cursor-dot .cursor-label { position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%);
       font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
       color: var(--paper); background: rgba(11,13,16,.85); border: 1px solid var(--line-w-strong);
       border-radius: 999px; padding: 4px 10px; white-space: nowrap; opacity: 0; transition: opacity .2s ease; }
-    .cursor-dot.big { width: 44px; height: 44px; margin: 0; background: rgba(107,63,231,.25);
-      border: 1px solid var(--violet); }
+    .cursor-dot.big { width: 44px; height: 44px; margin: 0; background: rgba(232,164,92,.18);
+      border: 1px solid var(--accent); }
     .cursor-dot.big .cursor-label { opacity: 1; }
     @media (pointer: coarse), (prefers-reduced-motion: reduce) { .cursor-dot { display: none; } }
 
@@ -597,7 +592,7 @@
   <div class="bg-stack" aria-hidden="true"></div>
   <div class="bg-grid" aria-hidden="true"></div>
   <div class="cursor-dot" id="cursorDot" aria-hidden="true"><span class="cursor-label" id="cursorLabel"></span></div>
-  <div id="progress" aria-hidden="true"></div>
+
   <div class="grain" aria-hidden="true"></div>
   <div class="sheet" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
@@ -925,7 +920,7 @@
     (() => {
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const site = document.querySelector('header.site');
-      const bar = document.getElementById('progress');
+
       const featureSection = document.getElementById('room');
       const featureMark = document.querySelector('.feature-mark');
       const heroTitleEl = document.querySelector('.hero-title');
@@ -936,9 +931,6 @@
         if (ticking) return;
         ticking = true;
         requestAnimationFrame(() => {
-          const max = document.documentElement.scrollHeight - innerHeight;
-          const p = max > 0 ? Math.min(1, scrollY / max) : 0;
-          if (bar) bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
           if (site) site.classList.toggle('scrolled', scrollY > 8);
           if (featureSection && featureMark && !reduced) {
             const r = featureSection.getBoundingClientRect();
@@ -1064,14 +1056,18 @@
         splitText(document.querySelector('#about-title'));
         document.querySelectorAll('.proj-name.ch-bounce').forEach(splitLinks);
 
+        /* intro plays once per session, <=500ms (motion diet) */
+        let seenIntro = false;
+        try { seenIntro = sessionStorage.getItem('ws-intro') === '1'; } catch (e) {}
+        if (seenIntro) { finishIntro(true); }
         const introBarEl = document.getElementById('introBar');
         const introPctEl = document.getElementById('introPct');
         let introStopped = false;
-        const skipIntro = () => { introStopped = true; finishIntro(false); };
+        const skipIntro = () => { introStopped = true; try { sessionStorage.setItem('ws-intro', '1'); } catch (e) {} finishIntro(false); };
         const t0 = performance.now();
         const introStep = (now) => {
-          if (introStopped) return;
-          const t = Math.min(1, (now - t0) / 1150);
+          if (introStopped || seenIntro) return;
+          const t = Math.min(1, (now - t0) / 450);
           const e = 1 - Math.pow(1 - t, 3);
           if (introBarEl) introBarEl.style.transform = 'scaleX(' + e.toFixed(3) + ')';
           if (introPctEl) introPctEl.textContent = String(Math.round(e * 100)).padStart(2, '0');
@@ -1081,45 +1077,10 @@
         requestAnimationFrame(introStep);
         if (intro) intro.addEventListener('pointerdown', skipIntro);
         addEventListener('keydown', skipIntro, { once: true });
-        setTimeout(skipIntro, 2600);
+        setTimeout(skipIntro, 1200);
 
         if (finePointer) {
-          /* normal OS cursor restored; plate parallax below still runs on fine pointers */
-          const heroEl = document.querySelector('.hero');
-          const plateEl = document.querySelector('.plate');
-          let heroRect = null;
-          addEventListener('scroll', () => { heroRect = null; }, { passive: true });
-          if (heroEl) {
-            let heroTicking = false;
-            let lastX = 0, lastY = 0;
-            heroEl.addEventListener('pointerenter', () => { heroRect = heroEl.getBoundingClientRect(); });
-            heroEl.addEventListener('pointermove', (e) => {
-              lastX = e.clientX; lastY = e.clientY;
-              if (heroTicking) return;
-              heroTicking = true;
-              requestAnimationFrame(() => {
-                heroTicking = false;
-                if (!heroRect) heroRect = heroEl.getBoundingClientRect();
-                const px = (lastX - heroRect.left) / heroRect.width;
-                const py = (lastY - heroRect.top) / heroRect.height;
-                heroEl.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
-                heroEl.style.setProperty('--my', (py * 100).toFixed(1) + '%');
-                if (plateEl) {
-                  plateEl.style.setProperty('--px', ((px - .5) * 12).toFixed(1) + 'px');
-                  plateEl.style.setProperty('--py', ((py - .5) * 8).toFixed(1) + 'px');
-                  plateEl.style.setProperty('--tilt', (-1.1 + (px - .5) * 1.4).toFixed(2) + 'deg');
-                }
-              });
-            }, { passive: true });
-            heroEl.addEventListener('pointerleave', () => {
-              heroRect = null;
-              if (plateEl) {
-                plateEl.style.setProperty('--px', '0px');
-                plateEl.style.setProperty('--py', '0px');
-                plateEl.style.setProperty('--tilt', '-1.1deg');
-              }
-            });
-          }
+          /* mouse-reactive hero grid mask removed (motion diet); magnetic CTAs + cursor below remain */
           /* magnetic CTAs: lean toward the pointer, spring back on leave */
           document.querySelectorAll('.magnet').forEach((el) => {
             let rect = null;
