@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- REPLACE WITH REAL EMAIL: set EMAIL below once Dinesh provides one; mailto link renders only when set -->
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -931,6 +932,7 @@
       <dl class="tb">
         <div class="tb-cell"><dt>GitHub</dt><dd><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds">dinsesh-builds</a></dd></div>
         <div class="tb-cell"><dt>LinkedIn</dt><dd><a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/dinesh-m-cs/">dinesh-m-cs</a></dd></div>
+        <div class="tb-cell"><dt>Email</dt><dd>On request — GitHub / LinkedIn</dd></div>
         <div class="tb-cell"><dt>Location</dt><dd>Chennai, India</dd></div>
         <div class="tb-cell"><dt>Status</dt><dd><span class="amber">Open to work</span></dd></div>
         <div class="tb-cell"><dt>Drawn by</dt><dd>Dinesh M</dd></div>
@@ -1253,6 +1255,14 @@
       requestAnimationFrame(revealVisible);
       setTimeout(revealVisible, 500);
       setTimeout(revealVisible, 1500);
+      // Safety net: 3s after load, reveal everything still hidden (crawlers/no-scroll never get stuck invisible)
+      addEventListener('load', () => setTimeout(() => {
+        targets.forEach((el) => {
+          if (el.classList.contains('in')) return;
+          el.classList.add('in');
+          if (el.classList.contains('stats')) animateStats();
+        });
+      }, 3000));
     })();
   </script>
 </body>
