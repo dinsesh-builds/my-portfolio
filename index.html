@@ -69,7 +69,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     @view-transition { navigation: auto; }
     html { scroll-behavior: smooth; }
-    html.lenis-on { scroll-behavior: auto; }
+    html.lenis-on, html.lenis { scroll-behavior: auto; }
     body {
       background: var(--ink-bg); color: var(--ink);
       font: 400 17px/1.65 var(--sans);
@@ -344,6 +344,29 @@
       letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line-w-strong);
       border-radius: 999px; padding: 4px 11px; }
     .proj-visual.has-shot .project-placeholder { display: none; }
+    /* animated demos inside placeholder panels (transform/opacity only) */
+    .ph-demo { width: min(78%, 340px); height: auto; margin-bottom: 4px; }
+    .demo-left { animation: demo-split-l 3.4s ease-in-out infinite; }
+    .demo-right { animation: demo-split-r 3.4s ease-in-out infinite; }
+    @keyframes demo-split-l { 0%,18% { transform: translateX(0); } 45%,80% { transform: translateX(-16px); } 100% { transform: translateX(0); } }
+    @keyframes demo-split-r { 0%,18% { transform: translateX(0); } 45%,80% { transform: translateX(16px); } 100% { transform: translateX(0); } }
+    .demo-notice { animation: demo-notice 3.6s ease-in-out infinite; transform-origin: 91px 62px; }
+    @keyframes demo-notice { 0%,22% { transform: rotate(-4deg) translateY(4px); opacity: .65; } 55%,85% { transform: rotate(0) translateY(0); opacity: 1; } 100% { transform: rotate(-4deg) translateY(4px); opacity: .65; } }
+    .demo-timeline { animation: demo-timeline 3.6s ease-in-out infinite; }
+    @keyframes demo-timeline { 0%,30% { opacity: .25; } 60%,88% { opacity: 1; } 100% { opacity: .25; } }
+    .demo-arrow { animation: demo-arrow 3.6s ease-in-out infinite; }
+    @keyframes demo-arrow { 0%,30% { opacity: .3; } 55%,85% { opacity: 1; } 100% { opacity: .3; } }
+    .demo-android { animation: demo-phone-a 4.4s ease-in-out infinite; }
+    .demo-ios { animation: demo-phone-b 4.4s ease-in-out infinite; }
+    @keyframes demo-phone-a { 0%,38% { opacity: 1; } 50%,100% { opacity: .35; } }
+    @keyframes demo-phone-b { 0%,38% { opacity: .35; } 50%,92% { opacity: 1; } 100% { opacity: .35; } }
+    .demo-handwave { animation: demo-wave 4.8s ease-in-out infinite; transform-origin: 155px 70px; }
+    @keyframes demo-wave { 0%,100% { transform: rotate(0deg); } 28% { transform: rotate(-7deg); } 55% { transform: rotate(3deg); } 78% { transform: rotate(0deg); } }
+    .demo-letter { animation: demo-letter 4.8s ease-in-out infinite; }
+    @keyframes demo-letter { 0%,62% { opacity: 0; transform: translateY(6px); } 75%,92% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .demo-left, .demo-right, .demo-notice, .demo-timeline, .demo-arrow, .demo-android, .demo-ios, .demo-handwave, .demo-letter { animation: none !important; }
+    }
     .media-soon { position: absolute; right: 12px; bottom: 12px; z-index: 2; font-family: var(--mono); font-size: 11px;
       letter-spacing: .1em; text-transform: uppercase; color: var(--paper); background: rgba(11,13,16,.72);
       border: 1px solid var(--line-w-strong); border-radius: 999px; padding: 5px 12px; }
@@ -721,6 +744,11 @@
           <div class="proj-visual" style="--acc:#6B3FE7">
             <picture><source srcset="assets/splitguard.png" type="image/png" onerror="this.parentElement.style.display='none'"><img class="real-shot" src="assets/splitguard.png" alt="SplitGuard leakage report output" width="800" height="500" loading="lazy" onerror="this.style.display='none'" onload="this.closest('.proj-visual').classList.add('has-shot')"></picture>
             <div class="project-placeholder" aria-hidden="true">
+              <svg class="ph-demo" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <g class="demo-left"><rect x="30" y="18" width="110" height="12" rx="3" fill="rgba(232,224,210,.75)"/><rect x="30" y="38" width="110" height="12" rx="3" fill="rgba(232,224,210,.45)"/><rect x="30" y="58" width="110" height="12" rx="3" fill="#6B3FE7"/><rect x="30" y="78" width="110" height="12" rx="3" fill="rgba(232,224,210,.45)"/></g>
+                <g class="demo-right"><rect x="180" y="18" width="110" height="12" rx="3" fill="rgba(232,224,210,.75)"/><rect x="180" y="38" width="110" height="12" rx="3" fill="rgba(232,224,210,.45)"/><rect x="180" y="58" width="110" height="12" rx="3" fill="rgba(232,224,210,.45)"/><rect x="180" y="78" width="110" height="12" rx="3" fill="rgba(232,224,210,.75)"/></g>
+                <line class="demo-leak" x1="160" y1="10" x2="160" y2="98" stroke="#6B3FE7" stroke-width="2" stroke-dasharray="5 5"/>
+              </svg>
               <span class="ph-name">SplitGuard</span>
               <span class="ph-stat">scikit-learn · NumPy · leakage detection</span>
               <span class="ph-soon">preview</span>
@@ -743,6 +771,11 @@
           <div class="proj-visual" style="--acc:#3F7FE7">
             <picture><source srcset="assets/exam-ai.png" type="image/png" onerror="this.parentElement.style.display='none'"><img class="real-shot" src="assets/exam-ai.png" alt="Exam Reminder AI generated schedule" width="800" height="500" loading="lazy" onerror="this.style.display='none'" onload="this.closest('.proj-visual').classList.add('has-shot')"></picture>
             <div class="project-placeholder" aria-hidden="true">
+              <svg class="ph-demo" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <g class="demo-notice"><rect x="36" y="30" width="110" height="64" rx="4" fill="none" stroke="#8FA3BD" stroke-width="2"/><line x1="48" y1="46" x2="134" y2="46" stroke="#8FA3BD" stroke-width="3" stroke-linecap="round"/><line x1="48" y1="60" x2="120" y2="60" stroke="#8FA3BD" stroke-width="3" stroke-linecap="round"/><line x1="48" y1="74" x2="128" y2="74" stroke="#8FA3BD" stroke-width="3" stroke-linecap="round"/></g>
+                <path class="demo-arrow" d="M158 62h26m0 0-8-8m8 8-8 8" fill="none" stroke="#3F7FE7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <g class="demo-timeline"><line x1="196" y1="62" x2="296" y2="62" stroke="#3F7FE7" stroke-width="2.5" stroke-linecap="round"/><circle cx="206" cy="62" r="6" fill="#3F7FE7"/><circle cx="246" cy="62" r="6" fill="#3F7FE7"/><circle cx="286" cy="62" r="6" fill="none" stroke="#3F7FE7" stroke-width="2.5"/><rect x="192" y="80" width="28" height="7" rx="3.5" fill="rgba(232,224,210,.6)"/><rect x="232" y="80" width="28" height="7" rx="3.5" fill="rgba(232,224,210,.6)"/><rect x="272" y="80" width="28" height="7" rx="3.5" fill="rgba(232,224,210,.6)"/></g>
+              </svg>
               <span class="ph-name">Exam Reminder AI</span>
               <span class="ph-stat">PDF → structured questions · offline fallback</span>
               <span class="ph-soon">preview</span>
@@ -765,6 +798,10 @@
           <div class="proj-visual" style="--acc:#3FE7A0">
             <picture><source srcset="assets/regainplus.png" type="image/png" onerror="this.parentElement.style.display='none'"><img class="real-shot" src="assets/regainplus.png" alt="RegainPlus app screen" width="800" height="500" loading="lazy" onerror="this.style.display='none'" onload="this.closest('.proj-visual').classList.add('has-shot')"></picture>
             <div class="project-placeholder" aria-hidden="true">
+              <svg class="ph-demo" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <g class="demo-phone demo-android"><rect x="76" y="14" width="52" height="96" rx="9" fill="none" stroke="#3FE7A0" stroke-width="2.5"/><circle cx="102" cy="44" r="11" fill="none" stroke="#3FE7A0" stroke-width="2.5" stroke-dasharray="48 22" transform="rotate(-90 102 44)"/><line x1="88" y1="72" x2="116" y2="72" stroke="#3FE7A0" stroke-width="3" stroke-linecap="round"/><line x1="88" y1="84" x2="110" y2="84" stroke="#3FE7A0" stroke-width="3" stroke-linecap="round" opacity=".6"/></g>
+                <g class="demo-phone demo-ios"><rect x="196" y="14" width="52" height="96" rx="13" fill="none" stroke="#E8E0D2" stroke-width="2.5"/><circle cx="222" cy="44" r="11" fill="none" stroke="#E8E0D2" stroke-width="2.5" stroke-dasharray="48 22" transform="rotate(-90 222 44)"/><line x1="208" y1="72" x2="236" y2="72" stroke="#E8E0D2" stroke-width="3" stroke-linecap="round"/><line x1="208" y1="84" x2="230" y2="84" stroke="#E8E0D2" stroke-width="3" stroke-linecap="round" opacity=".6"/></g>
+              </svg>
               <span class="ph-name">RegainPlus</span>
               <span class="ph-stat">Android + iOS · habit tracking</span>
               <span class="ph-soon">preview</span>
@@ -787,6 +824,13 @@
           <div class="proj-visual" style="--acc:#E7843F">
             <picture><source srcset="assets/asl.gif" type="image/gif" onerror="this.parentElement.style.display='none'"><img class="real-shot" src="assets/asl.gif" alt="ASL webcam recognition demo" width="800" height="500" loading="lazy" onerror="this.style.display='none'" onload="this.closest('.proj-visual').classList.add('has-shot')"></picture>
             <div class="project-placeholder" aria-hidden="true">
+              <svg class="ph-demo" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <g class="demo-handwave">
+                  <g stroke="#E7843F" stroke-width="2.2" fill="none" stroke-linecap="round"><path class="demo-bone" d="M150 96V58"/><path class="demo-bone" d="M150 58 132 34"/><path class="demo-bone" d="M150 58l6-30"/><path class="demo-bone" d="M150 58l20-24"/><path class="demo-bone" d="M150 58l30-10"/></g>
+                  <g fill="#E7843F"><circle class="demo-joint" cx="150" cy="96" r="4"/><circle class="demo-joint" cx="150" cy="58" r="4"/><circle class="demo-joint" cx="132" cy="34" r="3.5"/><circle class="demo-joint" cx="156" cy="28" r="3.5"/><circle class="demo-joint" cx="170" cy="34" r="3.5"/><circle class="demo-joint" cx="180" cy="48" r="3.5"/></g>
+                </g>
+                <text class="demo-letter" x="232" y="88" text-anchor="middle" font-size="44" font-family="IBM Plex Mono, monospace" fill="#E7843F">K</text>
+              </svg>
               <span class="ph-name">ASL Sign Language</span>
               <span class="ph-stat">MediaPipe · ONNX · real-time webcam</span>
               <span class="ph-soon">preview</span>
@@ -956,30 +1000,25 @@
       const finePointer = matchMedia('(pointer: fine)').matches;
       const intro = document.getElementById('intro');
 
-      /* Lenis smooth scroll (darkwindow/lenis technique): fine pointers only,
-         never under reduced-motion. Native anchors rerouted through it.
-         Loaded lazily so a CDN failure leaves native scroll untouched. */
-      let lenis = null;
+      /* Lenis smooth scroll — official pattern (darkroomengineering/lenis):
+         classic script tag, autoRaf loop, built-in anchors with nav offset.
+         Fine pointers only; Lenis itself honors prefers-reduced-motion.
+         If the CDN is unreachable, native scroll already works. */
       if (finePointer && !reduced) {
-        import('https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js').then((m) => {
-          const LenisCtor = m.default || m.Lenis;
-          if (!LenisCtor) return;
-          lenis = new LenisCtor({ lerp: 0.09, wheelMultiplier: 1 });
-          document.documentElement.classList.add('lenis-on');
-          const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
-          requestAnimationFrame(raf);
-          document.querySelectorAll('a[href^="#"]').forEach((a) => {
-            a.addEventListener('click', (e) => {
-              const id = a.getAttribute('href');
-              if (!id || id === '#') return;
-              const target = document.querySelector(id);
-              if (!target) return;
-              e.preventDefault();
-              lenis.scrollTo(target, { offset: -76, duration: 1.2 });
-              history.replaceState(null, '', id);
-            });
+        const s = document.createElement('script');
+        s.src = 'https://unpkg.com/lenis@1.3.30/dist/lenis.min.js';
+        s.onload = () => {
+          if (typeof Lenis === 'undefined') return;
+          window.__lenis = new Lenis({
+            autoRaf: true,
+            anchors: { offset: -76 },
+            lerp: 0.09,
+            respectReducedMotion: true
           });
-        }).catch(() => { /* CDN unreachable: native scroll already works */ });
+          document.documentElement.classList.add('lenis-on');
+        };
+        s.onerror = () => { /* offline/CDN blocked: native scroll untouched */ };
+        document.head.appendChild(s);
       }
       /* live IST clock in the hero annotations, updated once per minute */
       const heroClock = document.getElementById('hero-clock');

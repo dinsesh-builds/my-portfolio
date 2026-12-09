@@ -190,6 +190,12 @@ a { color: var(--accent); }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
+/* Minimap (player dot projected from world XZ each frame) */
+#minimap { position: absolute; left: 16px; bottom: 16px; width: 120px; height: 92px;
+  background: rgba(12,10,20,0.45); border: 1px solid rgba(241,237,228,0.18); border-radius: 8px;
+  pointer-events: none; }
+#minimap-player { will-change: transform; }
+
 /* Secret notes + options (DOM only, projected from world positions by JS) */
 #secret-counter { position: absolute; left: 50%; top: 58px; transform: translateX(-50%);
   font-size: 12.5px; letter-spacing: 0.04em; color: rgba(241,237,228,0.75);

@@ -29,6 +29,7 @@ const touchUI      = $('#touch-ui');
 const touchStick   = $('#touch-stick');
 const touchKnob    = $('#touch-knob');
 const touchInteract= $('#touch-interact');
+const minimapPlayer= $('#minimap-player');
 const touchPause   = $('#touch-pause');
 const secretCounter= $('#secret-counter');
 const secretToast  = $('#secret-toast');
@@ -1187,6 +1188,15 @@ renderer.setAnimationLoop(() => {
     while (moveAccumulator >= FIXED_DT) { updateMovement(FIXED_DT); moveAccumulator -= FIXED_DT; }
     updateInteraction();
     updateSecrets();
+    /* minimap: world XZ (+X right, +Z down) -> plan coords, heading wedge from camera dir */
+    if (minimapPlayer) {
+      const p = playerObject.position;
+      const mx = 6 + ((p.x + 3.53) / 7.06) * 108;
+      const mz = 6 + ((p.z + 2.42) / 5.26) * 80;   // full walkable Z span (bounds.minZ -2.42 .. bed/cupboard wall 2.84)
+      camera.getWorldDirection(look);
+      const ang = Math.atan2(look.x, -look.z) * 180 / Math.PI;
+      minimapPlayer.setAttribute('transform', 'translate(' + mx.toFixed(1) + ' ' + mz.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')');
+    }
     // Movement changes the view every frame: keep rendering while keys are held
     // (or while velocity is still damping out), otherwise the camera appears to stutter.
     if (keys.f || keys.b || keys.l || keys.r || velocity.lengthSq() > 0.0001) needsRender = true;
