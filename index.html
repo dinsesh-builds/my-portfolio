@@ -363,7 +363,7 @@
       border-radius: 999px; padding: 4px 11px; }
     .proj-visual.has-shot .project-placeholder { display: none; }
     /* animated demos inside placeholder panels (transform/opacity only) */
-    .ph-demo { width: min(78%, 340px); height: auto; margin-bottom: 4px; }
+    .ph-demo { width: min(88%, 392px); height: auto; margin-bottom: 4px; }
     .demo-left { animation: demo-split-l 3.4s ease-in-out infinite; }
     .demo-right { animation: demo-split-r 3.4s ease-in-out infinite; }
     @keyframes demo-split-l { 0%,18% { transform: translateX(0); } 45%,80% { transform: translateX(-16px); } 100% { transform: translateX(0); } }
@@ -759,9 +759,26 @@
             <picture><source srcset="assets/splitguard.png" type="image/png" onerror="this.parentElement.style.display='none'"><img class="real-shot" src="assets/splitguard.png" alt="SplitGuard leakage report output" width="800" height="500" loading="lazy" onerror="this.style.display='none'" onload="this.closest('.proj-visual').classList.add('has-shot')"></picture>
             <div class="project-placeholder" aria-hidden="true">
               <svg class="ph-demo" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-                <g class="demo-left"><rect x="30" y="18" width="110" height="12" rx="3" fill="rgba(232,224,210,.75)"/><rect x="30" y="38" width="110" height="12" rx="3" fill="rgba(232,224,210,.45)"/><rect x="30" y="58" width="110" height="12" rx="3" fill="#C9A24B"/><rect x="30" y="78" width="110" height="12" rx="3" fill="rgba(232,224,210,.45)"/></g>
-                <g class="demo-right"><rect x="180" y="18" width="110" height="12" rx="3" fill="rgba(232,224,210,.75)"/><rect x="180" y="38" width="110" height="12" rx="3" fill="rgba(232,224,210,.45)"/><rect x="180" y="58" width="110" height="12" rx="3" fill="rgba(232,224,210,.45)"/><rect x="180" y="78" width="110" height="12" rx="3" fill="rgba(232,224,210,.75)"/></g>
-                <line class="demo-leak" x1="160" y1="10" x2="160" y2="98" stroke="#C9A24B" stroke-width="2" stroke-dasharray="5 5"/>
+                <g class="demo-left">
+                  <rect x="22" y="14" width="122" height="92" rx="6" fill="rgba(232,223,207,.05)" stroke="rgba(232,223,207,.35)" stroke-width="1.5"/>
+                  <rect x="22" y="14" width="122" height="16" rx="6" fill="rgba(232,223,207,.10)"/>
+                  <text x="32" y="26" font-family="IBM Plex Mono, monospace" font-size="9" fill="#A79B85">train</text>
+                  <rect x="32" y="38" width="102" height="10" rx="2" fill="rgba(232,223,207,.55)"/>
+                  <rect x="32" y="54" width="102" height="10" rx="2" fill="rgba(232,223,207,.35)"/>
+                  <rect x="32" y="70" width="102" height="10" rx="2" fill="#C9A24B"/>
+                  <rect x="32" y="86" width="102" height="10" rx="2" fill="rgba(232,223,207,.35)"/>
+                </g>
+                <g class="demo-right">
+                  <rect x="176" y="14" width="122" height="92" rx="6" fill="rgba(232,223,207,.05)" stroke="rgba(232,223,207,.35)" stroke-width="1.5"/>
+                  <rect x="176" y="14" width="122" height="16" rx="6" fill="rgba(232,223,207,.10)"/>
+                  <text x="186" y="26" font-family="IBM Plex Mono, monospace" font-size="9" fill="#A79B85">test</text>
+                  <rect x="186" y="38" width="102" height="10" rx="2" fill="rgba(232,223,207,.55)"/>
+                  <rect x="186" y="54" width="102" height="10" rx="2" fill="rgba(232,223,207,.35)"/>
+                  <rect x="186" y="70" width="102" height="10" rx="2" fill="#C9A24B"/>
+                  <rect x="186" y="86" width="102" height="10" rx="2" fill="rgba(232,223,207,.55)"/>
+                </g>
+                <line class="demo-leak dashmove" x1="144" y1="75" x2="176" y2="75" stroke="#C9A24B" stroke-width="2" stroke-dasharray="5 5"/>
+                <path d="M160 66v-5M160 84v5M151 75h-5M169 75h5" stroke="#C9A24B" stroke-width="1.6" stroke-linecap="round"/>
               </svg>
               <span class="ph-name">SplitGuard</span>
               <span class="ph-stat">scikit-learn · NumPy · leakage detection</span>
@@ -785,9 +802,34 @@
             <picture><source srcset="assets/exam-ai.png" type="image/png" onerror="this.parentElement.style.display='none'"><img class="real-shot" src="assets/exam-ai.png" alt="Exam Reminder AI generated schedule" width="800" height="500" loading="lazy" onerror="this.style.display='none'" onload="this.closest('.proj-visual').classList.add('has-shot')"></picture>
             <div class="project-placeholder" aria-hidden="true">
               <svg class="ph-demo" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-                <g class="demo-notice"><rect x="36" y="30" width="110" height="64" rx="4" fill="none" stroke="#A79B85" stroke-width="2"/><line x1="48" y1="46" x2="134" y2="46" stroke="#A79B85" stroke-width="3" stroke-linecap="round"/><line x1="48" y1="60" x2="120" y2="60" stroke="#A79B85" stroke-width="3" stroke-linecap="round"/><line x1="48" y1="74" x2="128" y2="74" stroke="#A79B85" stroke-width="3" stroke-linecap="round"/></g>
-                <path class="demo-arrow" d="M158 62h26m0 0-8-8m8 8-8 8" fill="none" stroke="#C06A3C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                <g class="demo-timeline"><line x1="196" y1="62" x2="296" y2="62" stroke="#C06A3C" stroke-width="2.5" stroke-linecap="round"/><circle cx="206" cy="62" r="6" fill="#C06A3C"/><circle cx="246" cy="62" r="6" fill="#C06A3C"/><circle cx="286" cy="62" r="6" fill="none" stroke="#C06A3C" stroke-width="2.5"/><rect x="192" y="80" width="28" height="7" rx="3.5" fill="rgba(232,224,210,.6)"/><rect x="232" y="80" width="28" height="7" rx="3.5" fill="rgba(232,224,210,.6)"/><rect x="272" y="80" width="28" height="7" rx="3.5" fill="rgba(232,224,210,.6)"/></g>
+                <g class="demo-notice">
+                  <rect x="30" y="24" width="104" height="76" rx="6" fill="rgba(232,223,207,.04)" stroke="#A79B85" stroke-width="2"/>
+                  <path d="M118 24l16 16h-16z" fill="rgba(232,223,207,.12)" stroke="#A79B85" stroke-width="1.5"/>
+                  <line x1="42" y1="44" x2="122" y2="44" stroke="#C06A3C" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="42" y1="58" x2="116" y2="58" stroke="#A79B85" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="42" y1="70" x2="106" y2="70" stroke="#A79B85" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+                  <circle cx="54" cy="88" r="7" fill="none" stroke="#C06A3C" stroke-width="1.8"/>
+                  <text x="54" y="92" text-anchor="middle" font-size="11" font-family="IBM Plex Mono, monospace" fill="#C06A3C">?</text>
+                  <circle cx="122" cy="88" r="2.5" fill="#A79B85"/><circle cx="112" cy="88" r="2.5" fill="#A79B85" opacity=".6"/>
+                </g>
+                <path class="demo-arrow" d="M146 62h30m0 0-8-8m8 8-8 8" fill="none" stroke="#C06A3C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <g class="demo-timeline">
+                  <line x1="196" y1="68" x2="296" y2="68" stroke="#C06A3C" stroke-width="2.5" stroke-linecap="round"/>
+                  <line x1="206" y1="68" x2="206" y2="48" stroke="#C06A3C" stroke-width="1.6"/>
+                  <line x1="246" y1="68" x2="246" y2="48" stroke="#C06A3C" stroke-width="1.6"/>
+                  <line x1="286" y1="68" x2="286" y2="48" stroke="#C06A3C" stroke-width="1.6" stroke-dasharray="3 3"/>
+                  <rect x="194" y="40" width="24" height="7" rx="3.5" fill="rgba(232,223,207,.6)"/>
+                  <rect x="234" y="40" width="24" height="7" rx="3.5" fill="rgba(232,223,207,.6)"/>
+                  <rect x="274" y="40" width="24" height="7" rx="3.5" fill="none" stroke="#C06A3C" stroke-width="1.4"/>
+                  <circle cx="206" cy="68" r="7" fill="#C06A3C"/>
+                  <path d="M202.5 68.5l2.5 2.5 4.5-5.5" fill="none" stroke="#171209" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="246" cy="68" r="7" fill="#C06A3C"/>
+                  <path d="M242.5 68.5l2.5 2.5 4.5-5.5" fill="none" stroke="#171209" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="286" cy="68" r="7" fill="none" stroke="#C06A3C" stroke-width="2.5"/>
+                  <rect x="192" y="84" width="28" height="7" rx="3.5" fill="rgba(232,223,207,.6)"/>
+                  <rect x="232" y="84" width="28" height="7" rx="3.5" fill="rgba(232,223,207,.6)"/>
+                  <rect x="272" y="84" width="28" height="7" rx="3.5" fill="rgba(232,223,207,.6)"/>
+                </g>
               </svg>
               <span class="ph-name">Exam Reminder AI</span>
               <span class="ph-stat">PDF → structured questions · offline fallback</span>
@@ -811,8 +853,26 @@
             <picture><source srcset="assets/regainplus.png" type="image/png" onerror="this.parentElement.style.display='none'"><img class="real-shot" src="assets/regainplus.png" alt="RegainPlus app screen" width="800" height="500" loading="lazy" onerror="this.style.display='none'" onload="this.closest('.proj-visual').classList.add('has-shot')"></picture>
             <div class="project-placeholder" aria-hidden="true">
               <svg class="ph-demo" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-                <g class="demo-phone demo-android"><rect x="76" y="14" width="52" height="96" rx="9" fill="none" stroke="#E8DFCF" stroke-width="2.5"/><circle cx="102" cy="44" r="11" fill="none" stroke="#E8DFCF" stroke-width="2.5" stroke-dasharray="48 22" transform="rotate(-90 102 44)"/><line x1="88" y1="72" x2="116" y2="72" stroke="#E8DFCF" stroke-width="3" stroke-linecap="round"/><line x1="88" y1="84" x2="110" y2="84" stroke="#E8DFCF" stroke-width="3" stroke-linecap="round" opacity=".6"/></g>
-                <g class="demo-phone demo-ios"><rect x="196" y="14" width="52" height="96" rx="13" fill="none" stroke="#E8DFCF" stroke-width="2.5"/><circle cx="222" cy="44" r="11" fill="none" stroke="#E8DFCF" stroke-width="2.5" stroke-dasharray="48 22" transform="rotate(-90 222 44)"/><line x1="208" y1="72" x2="236" y2="72" stroke="#E8DFCF" stroke-width="3" stroke-linecap="round"/><line x1="208" y1="84" x2="230" y2="84" stroke="#E8DFCF" stroke-width="3" stroke-linecap="round" opacity=".6"/></g>
+                <g class="demo-phone demo-android">
+                  <rect x="76" y="14" width="52" height="96" rx="9" fill="rgba(232,223,207,.04)" stroke="#E8DFCF" stroke-width="2.5"/>
+                  <rect x="83" y="21" width="38" height="82" rx="6" fill="rgba(232,223,207,.05)"/>
+                  <line x1="88" y1="28" x2="116" y2="28" stroke="#E8DFCF" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+                  <circle cx="102" cy="46" r="11" fill="none" stroke="#E8DFCF" stroke-width="2.5" stroke-dasharray="48 22" transform="rotate(-90 102 46)"/>
+                  <circle cx="102" cy="46" r="2.5" fill="#E8DFCF"/>
+                  <line x1="88" y1="68" x2="116" y2="68" stroke="#E8DFCF" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="88" y1="78" x2="108" y2="78" stroke="#E8DFCF" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+                  <circle cx="90" cy="92" r="2.6" fill="#E8DFCF"/><circle cx="99" cy="92" r="2.6" fill="#E8DFCF"/><circle cx="108" cy="92" r="2.6" fill="#E8DFCF"/><circle cx="117" cy="92" r="2.6" fill="none" stroke="#E8DFCF" stroke-width="1.4"/>
+                </g>
+                <g class="demo-phone demo-ios">
+                  <rect x="196" y="14" width="52" height="96" rx="13" fill="rgba(232,223,207,.04)" stroke="#E8DFCF" stroke-width="2.5"/>
+                  <rect x="203" y="21" width="38" height="82" rx="9" fill="rgba(232,223,207,.05)"/>
+                  <rect x="211" y="24" width="22" height="6" rx="3" fill="#E8DFCF" opacity=".65"/>
+                  <circle cx="222" cy="48" r="11" fill="none" stroke="#E8DFCF" stroke-width="2.5" stroke-dasharray="48 22" transform="rotate(-90 222 48)"/>
+                  <circle cx="222" cy="48" r="2.5" fill="#E8DFCF"/>
+                  <line x1="208" y1="70" x2="236" y2="70" stroke="#E8DFCF" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="208" y1="80" x2="228" y2="80" stroke="#E8DFCF" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+                  <circle cx="210" cy="94" r="2.6" fill="#E8DFCF"/><circle cx="219" cy="94" r="2.6" fill="#E8DFCF"/><circle cx="228" cy="94" r="2.6" fill="none" stroke="#E8DFCF" stroke-width="1.4"/><circle cx="237" cy="94" r="2.6" fill="none" stroke="#E8DFCF" stroke-width="1.4"/>
+                </g>
               </svg>
               <span class="ph-name">RegainPlus</span>
               <span class="ph-stat">Android + iOS · habit tracking</span>
@@ -836,11 +896,36 @@
             <picture><source srcset="assets/asl.gif" type="image/gif" onerror="this.parentElement.style.display='none'"><img class="real-shot" src="assets/asl.gif" alt="ASL webcam recognition demo" width="800" height="500" loading="lazy" onerror="this.style.display='none'" onload="this.closest('.proj-visual').classList.add('has-shot')"></picture>
             <div class="project-placeholder" aria-hidden="true">
               <svg class="ph-demo" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <rect x="104" y="16" width="102" height="96" rx="6" fill="none" stroke="#A8843C" stroke-width="1.4" stroke-dasharray="5 5" opacity=".55"/>
+                <path d="M104 28v-8h10M196 20h10v8M206 100v8h-10M114 108h-10v-8" fill="none" stroke="#A8843C" stroke-width="2.4" stroke-linecap="square"/>
                 <g class="demo-handwave">
-                  <g stroke="#A8843C" stroke-width="2.2" fill="none" stroke-linecap="round"><path class="demo-bone" d="M150 96V58"/><path class="demo-bone" d="M150 58 132 34"/><path class="demo-bone" d="M150 58l6-30"/><path class="demo-bone" d="M150 58l20-24"/><path class="demo-bone" d="M150 58l30-10"/></g>
-                  <g fill="#A8843C"><circle class="demo-joint" cx="150" cy="96" r="4"/><circle class="demo-joint" cx="150" cy="58" r="4"/><circle class="demo-joint" cx="132" cy="34" r="3.5"/><circle class="demo-joint" cx="156" cy="28" r="3.5"/><circle class="demo-joint" cx="170" cy="34" r="3.5"/><circle class="demo-joint" cx="180" cy="48" r="3.5"/></g>
+                  <g stroke="#A8843C" stroke-width="2.2" fill="none" stroke-linecap="round">
+                    <path class="demo-bone" d="M150 98V58"/>
+                    <path class="demo-bone" d="M150 58 140 44 132 34"/>
+                    <path class="demo-bone" d="M150 58 153 42 156 28"/>
+                    <path class="demo-bone" d="M150 58 161 45 170 34"/>
+                    <path class="demo-bone" d="M150 58 166 52 180 48"/>
+                    <path d="M136 98c2-16 2-26 4-40M164 98c-1-15 0-28 3-42" opacity=".55"/>
+                  </g>
+                  <path d="M136 104h28" stroke="#A8843C" stroke-width="2.2" stroke-linecap="round"/>
+                  <g fill="#A8843C">
+                    <circle class="demo-joint" cx="150" cy="98" r="4"/>
+                    <circle class="demo-joint" cx="150" cy="58" r="4"/>
+                    <circle class="demo-joint" cx="140" cy="44" r="3"/>
+                    <circle class="demo-joint" cx="132" cy="34" r="3.5"/>
+                    <circle class="demo-joint" cx="153" cy="42" r="3"/>
+                    <circle class="demo-joint" cx="156" cy="28" r="3.5"/>
+                    <circle class="demo-joint" cx="161" cy="45" r="3"/>
+                    <circle class="demo-joint" cx="170" cy="34" r="3.5"/>
+                    <circle class="demo-joint" cx="166" cy="52" r="3"/>
+                    <circle class="demo-joint" cx="180" cy="48" r="3.5"/>
+                  </g>
+                  <g fill="none" stroke="#A8843C" stroke-width="1.3" opacity=".65">
+                    <circle cx="132" cy="34" r="6.5"/><circle cx="156" cy="28" r="6.5"/><circle cx="170" cy="34" r="6.5"/><circle cx="180" cy="48" r="6.5"/>
+                  </g>
                 </g>
-                <text class="demo-letter" x="232" y="88" text-anchor="middle" font-size="44" font-family="IBM Plex Mono, monospace" fill="#A8843C">K</text>
+                <circle cx="252" cy="64" r="32" fill="#A8843C" opacity=".12"/>
+                <text class="demo-letter" x="252" y="80" text-anchor="middle" font-size="46" font-family="IBM Plex Mono, monospace" fill="#A8843C">K</text>
               </svg>
               <span class="ph-name">ASL Sign Language</span>
               <span class="ph-stat">MediaPipe · ONNX · real-time webcam</span>
