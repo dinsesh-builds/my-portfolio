@@ -64,7 +64,6 @@
       --mono: "IBM Plex Mono", ui-monospace, monospace;
       --max: 1600px;
       --pad: clamp(24px, 4vw, 48px);
-      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     @view-transition { navigation: auto; }
@@ -72,7 +71,7 @@
     html.lenis-on, html.lenis { scroll-behavior: auto; }
     body {
       background: var(--ink-bg); color: var(--ink);
-      font: 400 17px/1.65 var(--sans);
+      font: 400 var(--fs-body, 17px)/var(--lh-body, 1.55) var(--sans);
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
@@ -191,8 +190,8 @@
       background-size: 0% 1px; background-position: 0 100%; background-repeat: no-repeat; animation: hero-meta-in .7s var(--ease) .1s both, hero-line-draw 1.4s var(--ease) .35s forwards; }
     @keyframes hero-meta-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     @keyframes hero-line-draw { to { background-size: 100% 1px; } }
-    .hero-title { position: relative; font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; line-height: 0.82;
-      font-size: clamp(56px, 12vw, 180px); margin-top: clamp(24px, 3.6vw, 40px); text-wrap: balance; will-change: transform; text-transform: uppercase; }
+    .hero-title { position: relative; font-family: var(--serif); font-weight: 400; letter-spacing: var(--track-tight); line-height: var(--lh-hero);
+      font-size: var(--fs-hero); margin-top: clamp(24px, 3.6vw, 40px); text-wrap: balance; will-change: transform; text-transform: uppercase; }
     .hero-title::after { content: ""; position: absolute; left: 2px; bottom: -14px; height: 2px; width: min(560px, 92%);
       background: linear-gradient(90deg, var(--accent), rgba(201,162,75,0)); }
     .hero-role { margin-top: 14px; color: var(--accent); }
@@ -301,8 +300,8 @@
     .feature .ink-link { font-size: 13px; }
     .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
     .feature .kicker { color: #7A5F26; }
-    .feature h2 { font-family: var(--serif); font-size: clamp(38px, 5vw, 64px); line-height: 1.02;
-      font-weight: 700; letter-spacing: -0.025em; margin-top: 16px; color: #17140E; }
+    .feature h2 { font-family: var(--serif); font-size: var(--fs-display); line-height: var(--lh-display);
+      font-weight: 400; letter-spacing: var(--track-display); margin-top: 16px; color: #17140E; }
     .feature-p { margin-top: 20px; font-size: 17px; line-height: 1.7; color: #3E3A32; max-width: 52ch; }
     .ink-link { display: inline-flex; align-items: baseline; gap: 10px; margin-top: 28px; padding-bottom: 6px;
       border-bottom: 1px solid var(--line-w-strong); text-decoration: none; color: var(--ink);
@@ -327,7 +326,7 @@
       border: 1px solid var(--line-w-strong); border-radius: 3px; padding: 4px 9px; background: rgba(201,162,75,.06); align-self: center; }
     .sec-head::before, .sec-head::after { content: "+"; position: absolute; top: -15px; font-family: var(--mono); font-size: 14px; line-height: 1; color: var(--amber); }
     .sec-head::before { left: -3px; } .sec-head::after { right: -3px; }
-    .sec-title { font-family: var(--serif); font-size: clamp(36px, 3.4vw, 64px); letter-spacing: -0.02em; line-height: 1.05; font-weight: 700; color: var(--ink); }
+    .sec-title { font-family: var(--serif); font-size: var(--fs-display); letter-spacing: var(--track-display); line-height: var(--lh-display); font-weight: 400; color: var(--ink); }
     .sec-rule { flex: 1; height: 1px; background: var(--line-soft); align-self: center; }
     .sec-note { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-align: right; }
     .spec-row, .pr-repo, .pr-status { transition: transform .35s var(--ease), color .2s ease; }
@@ -393,8 +392,8 @@
     .plate-proj:hover .proj-visual svg { transform: scale(1.03); }
     .plate-proj { transition: transform .2s ease; }
     .plate-proj:hover { transform: translateY(-4px); }
-    .proj-name { font-family: var(--serif); font-size: clamp(28px, 2.4vw, 42px); font-weight: 700;
-      letter-spacing: -0.02em; line-height: 1.08; margin-top: 8px; }
+    .proj-name { font-family: var(--sans); font-size: var(--fs-title); font-weight: 600;
+      letter-spacing: -0.01em; line-height: 1.15; margin-top: 8px; }
     .outcome { margin-top: 14px; font-size: clamp(16px, 1.15vw, 19px); line-height: 1.55; color: var(--body); max-width: 62ch; }
     .built { margin-top: 10px; font-size: clamp(15px, 1.05vw, 17.5px); line-height: 1.6; color: var(--muted); max-width: 64ch; }
     .proj-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 18px;
@@ -489,7 +488,7 @@
 
     /* footer: drawing title block */
     footer.site { border-top: 1px solid var(--line); padding: clamp(56px, 7vw, 96px) 0 28px; }
-    .lets { position: relative; font-family: var(--serif); font-size: clamp(52px, 9vw, 118px); line-height: 0.94; font-weight: 600; letter-spacing: -0.03em; margin-top: 16px; }
+    .lets { position: relative; font-family: var(--serif); font-size: clamp(56px, 9vw, 120px); line-height: 0.94; font-weight: 400; letter-spacing: var(--track-display); margin-top: 16px; }
     .lets::after { content: ""; position: absolute; left: 0; bottom: -14px; height: 2px; width: 100%;
       background: linear-gradient(90deg, var(--amber), var(--berry));
       transform: scaleX(0); transform-origin: left; transition: transform .9s var(--ease); }
@@ -643,8 +642,11 @@
       .js .rv:not(.in) { opacity: 1; transform: none; }
     }
   </style>
+  <link rel="stylesheet" href="css/motion.css?v=1" />
 </head>
 <body>
+  <div id="scrollProgress" aria-hidden="true"></div>
+  <div id="secNumeral" aria-hidden="true">§ 01 — HOMEPAGE</div>
   <a class="skip" href="#top">Skip to content</a>
   <div class="intro" id="intro" aria-hidden="true">
     <div class="intro-panel top"></div>
@@ -692,7 +694,7 @@
             
 
             <div class="hero-links">
-              <a class="room-target magnet" data-cursor="enter" href="room.html"><span class="target-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg></span>Walk into the room</a>
+              <a class="room-target magnet" data-magnetic data-cursor="enter" href="room.html"><span class="target-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg></span>Walk into the room</a>
               <a href="#projects" class="magnet" data-cursor="view">View projects</a>
             </div>
 
@@ -1072,6 +1074,7 @@
       const featureMark = document.querySelector('.feature-mark');
       const heroTitleEl = document.querySelector('.hero-title');
       const letsEl = document.querySelector('.lets');
+      const progressEl = document.getElementById('scrollProgress');
 
       let ticking = false;
       const onScroll = () => {
@@ -1079,6 +1082,7 @@
         ticking = true;
         requestAnimationFrame(() => {
           if (site) site.classList.toggle('scrolled', scrollY > 8);
+          if (progressEl) { const maxScroll = document.documentElement.scrollHeight - innerHeight; progressEl.style.width = (maxScroll > 0 ? (scrollY / maxScroll) * 100 : 0).toFixed(2) + '%'; }
           if (featureSection && featureMark && !reduced) {
             const r = featureSection.getBoundingClientRect();
             const fp = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height)));
@@ -1250,7 +1254,7 @@
         if (finePointer) {
           /* mouse-reactive hero grid mask removed (motion diet); magnetic CTAs + cursor below remain */
           /* magnetic CTAs: lean toward the pointer, spring back on leave */
-          document.querySelectorAll('.magnet').forEach((el) => {
+          document.querySelectorAll('.magnet:not([data-magnetic])').forEach((el) => {
             let rect = null;
             el.addEventListener('pointerenter', () => { rect = el.getBoundingClientRect(); });
             el.addEventListener('pointermove', (e) => {
@@ -1262,7 +1266,7 @@
             el.addEventListener('pointerleave', () => { el.style.transform = ''; rect = null; });
           });
 
-          document.querySelectorAll('.hero-links a, .ink-link, .nav-room, .foot-end a').forEach((el) => {
+          document.querySelectorAll('.hero-links a:not([data-magnetic]), .ink-link, .nav-room, .foot-end a').forEach((el) => {
             let rect = null;
             el.addEventListener('pointerenter', () => { rect = el.getBoundingClientRect(); });
             el.addEventListener('pointermove', (e) => {
@@ -1593,5 +1597,6 @@
 })();
 </script>
 <script src="js/cursor-trail.js" defer></script>
+<script src="js/motion.js" defer></script>
 </body>
 </html>

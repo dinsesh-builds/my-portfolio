@@ -1,57 +1,92 @@
-// Pixie-dust cursor trail: soft micro-sparks shed along the pointer path,
-// drifting down and twinkling out. No ribbon line. Homepage only.
+// Homepage cursor field: pixie-dust back layer + glow halo / comet / click ring front layer.
+// Velocity-mapped emission, damped emitter, pooled particles, stops dead when idle or hidden.
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(pointer: fine)').matches;
   if (reduce || !fine) return;
 
-  const cv = document.createElement('canvas');
-  cv.className = 'cursor-trail';
-  cv.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(cv);
-  const ctx = cv.getContext('2d');
+  const back = document.createElement('canvas');
+  back.className = 'cursor-trail';
+  back.setAttribute('aria-hidden', 'true');
+  const front = document.createElement('canvas');
+  front.className = 'cursor-front';
+  front.setAttribute('aria-hidden', 'true');
+  document.body.append(back, front);
+  const btx = back.getContext('2d');
+  const ftx = front.getContext('2d');
 
   let W = 0, H = 0;
   function resize() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight;
-    cv.width = W * dpr; cv.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (const cv of [back, front]) {
+      cv.width = W * dpr; cv.height = H * dpr;
+    }
+    btx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ftx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    btx.lineCap = 'round'; btx.lineJoin = 'round';
+    ftx.lineCap = 'round'; ftx.lineJoin = 'round';
   }
   resize();
   addEventListener('resize', resize, { passive: true });
 
-  // Pre-rendered soft sprites (gold + pale cream). Stamped additively.
-  function makeSprite(inner, mid) {
-    const c = document.createElement('canvas'); c.width = c.height = 64;
+  // Pre-rendered sprites (back dust + front halo), stamped additively — no shadowBlur.
+  function makeSprite(stops, size) {
+    const c = document.createElement('canvas'); c.width = c.height = size || 64;
     const g = c.getContext('2d');
-    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gr.addColorStop(0, inner);
-    gr.addColorStop(0.35, mid);
-    gr.addColorStop(1, 'rgba(201,162,75,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    const h = c.width / 2;
+    const gr = g.createRadialGradient(h, h, 0, h, h, h);
+    for (const [o, col] of stops) gr.addColorStop(o, col);
+    g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height);
     return c;
   }
   const SPRITES = [
-    makeSprite('rgba(255,240,205,1)', 'rgba(232,199,120,0.5)'),
-    makeSprite('rgba(238,230,210,1)', 'rgba(214,196,160,0.45)'),
-    makeSprite('rgba(255,214,140,1)', 'rgba(220,165,80,0.5)')
+    makeSprite([[0, 'rgba(255,240,205,1)'], [0.35, 'rgba(232,199,120,0.5)'], [1, 'rgba(201,162,75,0)']]),
+    makeSprite([[0, 'rgba(238,230,210,1)'], [0.35, 'rgba(214,196,160,0.45)'], [1, 'rgba(201,162,75,0)']]),
+    makeSprite([[0, 'rgba(255,214,140,1)'], [0.35, 'rgba(220,165,80,0.5)'], [1, 'rgba(201,162,75,0)']])
   ];
-  // Rust variants for cream sections (drawn source-over, no glow).
   const SPRITES_LIGHT = [
-    makeSprite('rgba(196,102,58,0.9)', 'rgba(196,102,58,0.4)'),
-    makeSprite('rgba(180,92,48,0.9)', 'rgba(180,92,48,0.4)')
+    makeSprite([[0, 'rgba(196,102,58,0.9)'], [0.35, 'rgba(196,102,58,0.4)'], [1, 'rgba(196,102,58,0)']]),
+    makeSprite([[0, 'rgba(180,92,48,0.9)'], [0.35, 'rgba(180,92,48,0.4)'], [1, 'rgba(180,92,48,0)']])
   ];
+  const HALO_DARK = makeSprite([[0, 'rgba(201,162,75,0.22)'], [0.5, 'rgba(201,162,75,0.08)'], [1, 'rgba(201,162,75,0)']], 128);
+  const HALO_LIGHT = makeSprite([[0, 'rgba(196,102,58,0.18)'], [0.5, 'rgba(196,102,58,0.07)'], [1, 'rgba(196,102,58,0)']], 128);
 
-  const STEP = 9;                    // px of emitter travel per spark
-  let px = -9999, py = -9999;        // raw pointer
-  let ex = -9999, ey = -9999;        // damped emitter
-  let pvx = 0, pvy = 0;              // smoothed pointer velocity px/s
-  let lastMoveT = 0, acc = 0;
+  const TONES = {
+    dark:  { core: '255,240,205', glow: '201,162,75', blend: 'lighter' },
+    light: { core: '180,92,48',   glow: '196,102,58',  blend: 'source-over' }
+  };
+
+  // cubic-bezier(0.22, 0.61, 0.36, 1) evaluated by Newton iteration (ring easing).
+  function cubicBezier(x1, y1, x2, y2) {
+    const sx = (t) => { const u = 1 - t; return 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t; };
+    const sy = (t) => { const u = 1 - t; return 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t; };
+    const dx = (t) => { const u = 1 - t; return 3 * u * u * x1 + 6 * u * t * (x2 - x1) + 3 * t * t * (1 - x2); };
+    return (x) => {
+      let t = x;
+      for (let i = 0; i < 4; i++) {
+        const err = sx(t) - x;
+        if (Math.abs(err) < 1e-4) break;
+        const d = dx(t);
+        if (Math.abs(d) < 1e-4) break;
+        t -= err / d;
+      }
+      return sy(Math.min(1, Math.max(0, t)));
+    };
+  }
+  const ringEase = cubicBezier(0.22, 0.61, 0.36, 1);
+
+  // ---- state ----
+  let px = -9999, py = -9999;            // raw pointer
+  let ex = -9999, ey = -9999;            // damped emitter (back layer)
+  let hx = -9999, hy = -9999;            // halo position (front layer, critically damped)
+  let pvx = 0, pvy = 0;                  // smoothed pointer velocity px/s
+  let lastMoveT = 0, emitAcc = 0;
   let onLight = false;
   let running = false, raf = null, lastFrame = 0;
-
-  const MAX_P = 240;
+  const samples = [];                    // comet trail: last 24 pointer samples {x,y,t}
+  const rings = [];                      // click rings {x,y,t0,light}
+  const MAX_P = 200;
   const parts = Array.from({ length: MAX_P }, () => ({ on: false }));
   let pi = 0;
 
@@ -59,32 +94,39 @@
 
   function spawn(x, y, burst) {
     const p = parts[pi]; pi = (pi + 1) % MAX_P;
-    const big = Math.random() < 0.2;
+    const ang = Math.random() * Math.PI * 2;
     p.on = true;
-    p.x = x + rand(-3, 3); p.y = y + rand(-3, 3);
+    p.x = x; p.y = y;
     if (burst) {
-      const a = Math.random() * Math.PI * 2;
-      const sp = rand(25, 110);
-      p.vx = Math.cos(a) * sp; p.vy = Math.sin(a) * sp;
-      p.max = rand(500, 950);
+      const sp = rand(30, 120);
+      p.vx = Math.cos(ang) * sp; p.vy = Math.sin(ang) * sp;
+      p.max = rand(450, 700);
+      p.size = rand(3, 7);
     } else {
-      // shed backward off the path, then let it settle and drift down (pixie dust)
-      p.vx = -pvx * 0.05 + rand(-11, 11);
-      p.vy = -pvy * 0.05 + rand(4, 15);
-      p.max = rand(1300, 2600);
+      p.vx = -pvx * 0.06 + rand(-12, 12);
+      p.vy = -pvy * 0.06 + rand(3, 13);
+      p.max = rand(450, 700);
+      p.size = rand(2.4, 8.4);         // core radius 0.4–1.4px, stamped ~6x for glow
     }
     p.life = 0;
-    p.size = big ? rand(9, 16) : rand(3, 7.5);
-    p.alpha = big ? rand(0.16, 0.34) : rand(0.3, 0.62);
     p.curlPh = rand(0, Math.PI * 2);
     p.tw = rand(1.2, 3.4);
+    p.buoy = rand(-3, 6);
+    p.alpha = rand(0.45, 0.9);
     p.sprite = onLight
       ? SPRITES_LIGHT[Math.random() < 0.5 ? 0 : 1]
       : (Math.random() < 0.15 ? SPRITES[2] : (Math.random() < 0.5 ? SPRITES[0] : SPRITES[1]));
   }
 
   function start() {
-    if (!running) { running = true; lastFrame = performance.now(); raf = requestAnimationFrame(frame); }
+    if (!running && !document.hidden) { running = true; lastFrame = performance.now(); raf = requestAnimationFrame(frame); }
+  }
+  function stopLoop() {
+    running = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = null;
+    btx.clearRect(0, 0, W, H);
+    ftx.clearRect(0, 0, W, H);
   }
 
   addEventListener('pointermove', (e) => {
@@ -97,7 +139,9 @@
       pvy = pvy * 0.6 + ((y - py) / dtMs * 1000) * 0.4;
     }
     px = x; py = y; lastMoveT = now;
-    if (ex < -9000) { ex = x; ey = y; }
+    if (ex < -9000) { ex = x; ey = y; hx = x; hy = y; }
+    samples.push({ x, y, t: now });
+    if (samples.length > 24) samples.shift();
     const zone = e.target.closest ? e.target.closest('[data-cursor-tone]') : null;
     onLight = !!(zone && zone.dataset.cursorTone === 'light');
     start();
@@ -106,49 +150,46 @@
   addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'mouse') return;
     for (let i = 0; i < 10; i++) spawn(e.clientX, e.clientY, true);
+    rings.push({ x: e.clientX, y: e.clientY, t0: performance.now(), light: onLight });
     start();
   }, { passive: true });
 
   document.addEventListener('mouseout', (e) => { if (!e.relatedTarget) { px = py = -9999; } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopLoop(); });
 
   function frame(now) {
     if (!running) return;
+    if (document.hidden) { stopLoop(); return; }
     const dt = Math.min((now - lastFrame) / 1000, 0.05); lastFrame = now;
-    ctx.clearRect(0, 0, W, H);
+    const tone = onLight ? TONES.light : TONES.dark;
 
-    // Damped emitter lags behind the pointer; emission spent by distance along its path.
+    // Velocity decays fast once the hand stops, so emission dies with the motion.
+    if (now - lastMoveT > 60) {
+      const dec = Math.exp(-8 * dt);
+      pvx *= dec; pvy *= dec;
+    }
+    const speed = Math.hypot(pvx, pvy);
+
+    // Damped emitter chases the pointer; emission is velocity-mapped (0 below 60px/s, 6/frame at 800+).
     if (px > -9000) {
-      const k = 1 - Math.exp(-16 * dt);
-      const prevEx = ex, prevEy = ey;
+      const k = 1 - Math.exp(-14 * dt);
       ex += (px - ex) * k;
       ey += (py - ey) * k;
-      const movedX = ex - prevEx, movedY = ey - prevEy;
-      const moved = Math.hypot(movedX, movedY);
-      if (moved > 1e-6) {
-        acc += moved;
-        let guard = 0;
-        while (acc >= STEP && guard++ < 12) {
-          acc -= STEP;
-          const t = Math.min(1, (guard * STEP) / moved);
-          spawn(prevEx + movedX * t, prevEy + movedY * t, false);
-        }
-        if (acc > STEP * 12) acc = STEP * 12;
+      hx += (px - hx) * 0.18;
+      hy += (py - hy) * 0.18;
+      if (speed >= 60) {
+        const f = Math.min(1, (speed - 60) / 740);
+        emitAcc += f * 6 * dt * 60;
+        let n = Math.min(6, Math.floor(emitAcc));
+        emitAcc -= Math.floor(emitAcc);
+        while (n-- > 0) spawn(ex + rand(-8, 8), ey + rand(-8, 8), false);
       }
     }
 
-    ctx.globalCompositeOperation = onLight ? 'source-over' : 'lighter';
+    // ---- back layer: pixie dust ----
+    btx.clearRect(0, 0, W, H);
+    btx.globalCompositeOperation = onLight ? 'source-over' : 'lighter';
     let alive = false;
-
-    // Faint halo at the emitter head — a breath of light, not a dot.
-    if (px > -9000) {
-      const hs = 20 + 4 * Math.sin(now * 0.006);
-      ctx.globalAlpha = onLight ? 0.10 : 0.16;
-      ctx.drawImage(SPRITES[0], ex - hs / 2, ey - hs / 2, hs, hs);
-      ctx.globalAlpha = 1;
-      alive = true;
-    }
-
-    // Sparks: coast, curl, slow sink, sine-envelope fade with twinkle.
     for (let i = 0; i < MAX_P; i++) {
       const p = parts[i];
       if (!p.on) continue;
@@ -158,19 +199,63 @@
       const damp = Math.max(0, 1 - 1.1 * dt);
       p.vx *= damp; p.vy *= damp;
       p.vx += Math.sin(now * 0.0013 + p.curlPh) * 14 * dt;
-      p.vy += Math.cos(now * 0.0011 + p.curlPh * 1.7) * 10 * dt + 3.5 * dt;   // gentle sink
+      p.vy += Math.cos(now * 0.0011 + p.curlPh * 1.7) * 10 * dt;
+      p.vy -= p.buoy * dt;
       p.x += p.vx * dt; p.y += p.vy * dt;
       const u = p.life / p.max;
       const env = Math.pow(Math.sin(Math.PI * Math.min(u, 1)), 1.3);
       const tw = 0.55 + 0.45 * Math.sin(now * 0.001 * p.tw + p.curlPh);
-      ctx.globalAlpha = Math.min(1, p.alpha * env * tw);
-      const size = p.size * (1 + 0.35 * u);
-      ctx.drawImage(p.sprite, p.x - size / 2, p.y - size / 2, size, size);
+      btx.globalAlpha = Math.min(1, p.alpha * env * tw);
+      btx.drawImage(p.sprite, p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
     }
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
+    btx.globalAlpha = 1;
+    btx.globalCompositeOperation = 'source-over';
 
-    if (alive) raf = requestAnimationFrame(frame);
-    else { running = false; ctx.clearRect(0, 0, W, H); }
+    // ---- front layer: halo, comet, click rings ----
+    ftx.clearRect(0, 0, W, H);
+    ftx.globalCompositeOperation = tone.blend;
+    if (px > -9000) {
+      ftx.globalAlpha = 1;
+      ftx.drawImage(onLight ? HALO_LIGHT : HALO_DARK, hx - 80, hy - 80, 160, 160);
+      // Halo alone does not keep the loop alive: at rest the field goes fully clear.
+    }
+    while (samples.length && now - samples[0].t > 260) samples.shift();
+    if (samples.length > 1) {
+      for (let i = 1; i < samples.length; i++) {
+        const p = samples[i], prev = samples[i - 1];
+        const f = Math.max(0, 1 - (now - p.t) / 260);
+        if (f <= 0) continue;
+        const sx = i === 1 ? prev.x : (prev.x + p.x) / 2;
+        const sy = i === 1 ? prev.y : (prev.y + p.y) / 2;
+        const last = i === samples.length - 1;
+        const exx = last ? p.x : (p.x + samples[i + 1].x) / 2;
+        const eyy = last ? p.y : (p.y + samples[i + 1].y) / 2;
+        ftx.beginPath();
+        ftx.moveTo(sx, sy);
+        if (last) ftx.lineTo(exx, eyy); else ftx.quadraticCurveTo(p.x, p.y, exx, eyy);
+        ftx.strokeStyle = 'rgba(' + tone.glow + ',' + (0.35 * f).toFixed(3) + ')';
+        ftx.lineWidth = 10 * f; ftx.stroke();
+        ftx.strokeStyle = 'rgba(' + tone.core + ',' + (0.9 * f).toFixed(3) + ')';
+        ftx.lineWidth = 1.6 * f; ftx.stroke();
+      }
+      alive = true;
+    }
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const r = rings[i];
+      const u = (now - r.t0) / 420;
+      if (u >= 1) { rings.splice(i, 1); continue; }
+      alive = true;
+      const rad = 180 * ringEase(u);
+      ftx.globalCompositeOperation = r.light ? 'source-over' : 'lighter';
+      ftx.beginPath(); ftx.arc(r.x, r.y, rad, 0, Math.PI * 2);
+      ftx.strokeStyle = r.light ? 'rgba(180,92,48,' + (0.5 * (1 - u)).toFixed(3) + ')' : 'rgba(255,240,205,' + (0.5 * (1 - u)).toFixed(3) + ')';
+      ftx.lineWidth = 1; ftx.stroke();
+    }
+    ftx.globalAlpha = 1;
+    ftx.globalCompositeOperation = 'source-over';
+
+    const haloMoving = px > -9000 && (Math.abs(px - hx) > 0.6 || Math.abs(py - hy) > 0.6);
+    if (alive || haloMoving) raf = requestAnimationFrame(frame);
+    else stopLoop();
   }
 })();

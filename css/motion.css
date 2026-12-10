@@ -1,0 +1,135 @@
+/* Design-system motion + type tokens (homepage only). Linked after the inline
+   stylesheet so token definitions here are the single source of truth. */
+:root {
+  --ease: cubic-bezier(.22,.61,.36,1);
+  --dur-micro: 120ms;
+  --dur-meso: 320ms;
+  --dur-macro: 720ms;
+  --dur-hero: 1400ms;
+  --fs-hero: clamp(72px, 10vw, 160px);
+  --fs-display: clamp(44px, 5vw, 88px);
+  --fs-title: 28px;
+  --fs-body: 17px;
+  --fs-label: 12px;
+  --track-tight: -0.03em;
+  --track-display: -0.02em;
+  --track-label: 0.14em;
+  --lh-hero: 0.95;
+  --lh-display: 1.0;
+  --lh-body: 1.55;
+}
+
+/* --- Type features: serif alternates/ligatures, tabular numerals on data --- */
+.hero-title, .sec-title, .feature h2, .lets, .oss-big, .about-head, .proj-name {
+  font-feature-settings: "ss01", "liga";
+}
+.mono, .stat .n, .oss-big, .pr-num, .tb-cell dd, .foot-end, .sec-index, .proj-index,
+.sec-note, .proof-row, .kicker, .sec-title, .spec-row dd, #secNumeral {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Nothing rendered below 12px on the homepage. */
+.mono, .brand-mark, nav.links, .proof-row, .hot-label, .kicker, .sec-index,
+.sec-note, .ph-soon, .spec-row dt, .tb-cell dt, .foot-end, .hero-scrollhint,
+.feature-touchnote {
+  font-size: 12px;
+}
+
+/* Status pill: small caps, label tracking. */
+.status-pill {
+  font-variant-caps: all-small-caps;
+  letter-spacing: var(--track-label);
+  text-transform: none;
+  animation: pill-in var(--dur-meso) var(--ease) .4s both;
+}
+@keyframes pill-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Mask reveals: section content wipes in via clip-path + blur settle --- */
+.js .rv {
+  transition: clip-path var(--dur-macro) var(--ease), filter var(--dur-macro) var(--ease),
+    opacity .65s var(--ease), transform .65s var(--ease);
+}
+.js .rv:not(.in) { clip-path: inset(0 0 100% 0); }
+.js .rv.in { clip-path: inset(0 0 0 0); }
+.reveal-mask {
+  clip-path: inset(0 0 100% 0);
+  filter: blur(4px);
+}
+.reveal-mask.in {
+  clip-path: inset(0 0 0 0);
+  filter: blur(0);
+  transition: clip-path var(--dur-macro) var(--ease), filter var(--dur-macro) var(--ease);
+}
+
+/* Hero display: 1.4s mask wipe on load; background slow-zoom settle. */
+.js .hero-title {
+  clip-path: inset(0 0 100% 0);
+  filter: blur(4px);
+  animation: hero-mask var(--dur-hero) var(--ease) .1s forwards;
+}
+@keyframes hero-mask {
+  to { clip-path: inset(0 0 0 0); filter: blur(0); }
+}
+.hero-bg img {
+  animation: hero-zoom 2400ms var(--ease) both;
+}
+@keyframes hero-zoom {
+  from { transform: scale(1.03); }
+  to { transform: scale(1); }
+}
+/* Scroll-linked hero background parallax (Chrome/Edge scroll-timeline only). */
+@supports (animation-timeline: scroll()) {
+  .hero-bg {
+    animation: hero-parallax linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 100vh;
+  }
+  @keyframes hero-parallax {
+    to { transform: translateY(-120px); }
+  }
+}
+
+/* --- Chrome: scroll progress bar + section numeral + dividers --- */
+#scrollProgress {
+  position: fixed; top: 0; left: 0; height: 2px; width: 0;
+  background: #C9A24B; z-index: 300;
+}
+#secNumeral {
+  position: fixed; top: 112px; right: 24px; z-index: 60;
+  font-family: var(--mono); font-size: 12px; letter-spacing: .14em; color: var(--muted);
+  transition: transform .35s var(--ease), opacity .35s var(--ease);
+}
+#secNumeral.bump { animation: numeral-bump var(--dur-meso) var(--ease); }
+@keyframes numeral-bump {
+  from { transform: translateY(6px); opacity: .35; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@media (max-width: 760px) { #secNumeral { display: none; } }
+@media (max-width: 620px) { .hero-title { font-size: clamp(48px, 15.5vw, 76px); } }
+
+.sec-divider { display: flex; justify-content: center; line-height: 0; padding: 0; }
+.sec-divider line { transition: stroke-dashoffset 900ms var(--ease); }
+.sec-divider.in line { stroke-dashoffset: 0 !important; }
+
+/* Cursor canvases: dust behind, comet+halo in front. */
+.cursor-trail { z-index: 9997; }
+.cursor-front { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; }
+
+/* Motion system durations on key interactive transitions. */
+.hero-links a, .feature-cta, .proj-meta a, .pr, .tb-cell a {
+  transition-duration: var(--dur-meso);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .rv:not(.in) { clip-path: none; }
+  .js .hero-title { animation: none; clip-path: none; filter: none; }
+  .status-pill { animation: none; }
+  .hero-bg img { animation: none; }
+  .hero-bg { animation: none !important; }
+  .reveal-mask { clip-path: none; filter: none; }
+  .sec-divider line { transition: none; stroke-dashoffset: 0 !important; }
+  #secNumeral.bump { animation: none; }
+}
