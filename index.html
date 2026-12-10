@@ -554,20 +554,7 @@
     .mask-line > span { display: block; transform: translateY(110%); transition: transform .65s var(--ease); }
     .js .rv.in .mask-line > span, .mask-line.in > span { transform: none; }
 
-    /* custom cursor: native cursor stays visible; a small lag-free dot marks
-       interactive targets and grows with a label. Fine pointers only, no loop. */
-    .cursor-dot { position: fixed; left: 0; top: 0; z-index: 9999; width: 8px; height: 8px; border-radius: 50%;
-      background: var(--accent); pointer-events: none; opacity: 0; will-change: transform;
-      transition: width .2s ease, height .2s ease, margin .2s ease, background-color .2s ease; }
-    .cursor-dot .cursor-label { position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%);
-      font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
-      color: var(--paper); background: rgba(14,11,8,.85); border: 1px solid var(--line-w-strong);
-      border-radius: 999px; padding: 4px 10px; white-space: nowrap; opacity: 0; transition: opacity .2s ease; }
-    .cursor-dot.big { width: 44px; height: 44px; margin: 0; background: rgba(201,162,75,.18);
-      border: 1px solid var(--accent); }
-    .cursor-dot.big .cursor-label { opacity: 1; }
     .cursor-trail { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9998; }
-    @media (pointer: coarse), (prefers-reduced-motion: reduce) { .cursor-dot { display: none; } }
 
     .hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
     .hero-scrollhint { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 2;
@@ -671,7 +658,6 @@
   </div>
   <div class="bg-stack" aria-hidden="true"></div>
   <div class="bg-grid" aria-hidden="true"></div>
-  <div class="cursor-dot" id="cursorDot" aria-hidden="true"><span class="cursor-label" id="cursorLabel"></span></div>
 
   <div class="grain" aria-hidden="true"></div>
   <div class="sheet" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -1181,25 +1167,6 @@
             });
             el.addEventListener('pointerleave', () => { el.style.transform = ''; rect = null; });
           });
-
-          /* custom cursor dot: positioned directly on pointermove (event-driven, no loop).
-             Native cursor stays visible; dot grows + labels over [data-cursor] targets. */
-          const cursorDot = document.getElementById('cursorDot');
-          const cursorLabel = document.getElementById('cursorLabel');
-          if (cursorDot) {
-            addEventListener('pointermove', (e) => {
-              cursorDot.style.opacity = '1';
-              cursorDot.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0) translate(-50%,-50%)';
-              const t = e.target.closest && e.target.closest('[data-cursor]');
-              if (t) {
-                cursorDot.classList.add('big');
-                if (cursorLabel) cursorLabel.textContent = t.dataset.cursor;
-              } else {
-                cursorDot.classList.remove('big');
-              }
-            }, { passive: true });
-            addEventListener('pointerleave', () => { cursorDot.style.opacity = '0'; });
-          }
 
           document.querySelectorAll('.hero-links a, .ink-link, .nav-room, .foot-end a').forEach((el) => {
             let rect = null;
