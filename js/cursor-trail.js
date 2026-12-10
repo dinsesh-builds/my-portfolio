@@ -17,6 +17,7 @@
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
   }
   resize();
   addEventListener('resize', resize, { passive: true });
@@ -89,22 +90,35 @@
     ctx.globalCompositeOperation = tone.blend;
     let alive = false;
 
-    // Line: oldest point first (head is the next write slot, i.e. the oldest)
-    let prev = null;
+    // Line: oldest point first (head is the next write slot, i.e. the oldest).
+    // Midpoint-quadratic smoothing: each segment curves through its point toward the
+    // midpoint shared with the next segment, so joins stay tangent-continuous (no sharp corners).
+    const vis = [];
     for (let k = 0; k < TRAIL; k++) {
       const p = pts[(head + k) % TRAIL];
       const age = now - p.t;
-      if (age > TRAIL_LIFE) { prev = null; continue; }
+      if (age > TRAIL_LIFE) continue;
+      vis.push({ x: p.x, y: p.y, f: 1 - age / TRAIL_LIFE });   // f: 1 = newest
+    }
+    if (vis.length > 1) {
       alive = true;
-      if (prev) {
-        const f = 1 - age / TRAIL_LIFE;           // 1 = newest
-        ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(p.x, p.y);
-        ctx.strokeStyle = `rgba(${tone.glow},${0.16 * f})`;
-        ctx.lineWidth = 7 * f; ctx.stroke();      // soft glow
-        ctx.strokeStyle = `rgba(${tone.core},${0.85 * f})`;
-        ctx.lineWidth = 0.4 + 1.4 * f; ctx.stroke(); // bright core
+      for (let i = 1; i < vis.length; i++) {
+        const p = vis[i];
+        const prevP = vis[i - 1];
+        const sx = i === 1 ? prevP.x : (prevP.x + p.x) / 2;
+        const sy = i === 1 ? prevP.y : (prevP.y + p.y) / 2;
+        const last = i === vis.length - 1;
+        const ex = last ? p.x : (p.x + vis[i + 1].x) / 2;
+        const ey = last ? p.y : (p.y + vis[i + 1].y) / 2;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        if (last) ctx.lineTo(ex, ey);
+        else ctx.quadraticCurveTo(p.x, p.y, ex, ey);
+        ctx.strokeStyle = `rgba(${tone.glow},${0.16 * p.f})`;
+        ctx.lineWidth = 7 * p.f; ctx.stroke();      // soft glow
+        ctx.strokeStyle = `rgba(${tone.core},${0.85 * p.f})`;
+        ctx.lineWidth = 0.4 + 1.4 * p.f; ctx.stroke(); // bright core
       }
-      prev = p;
     }
 
     // Sparks
