@@ -1354,45 +1354,20 @@
   var ctx = canvas.getContext('2d');
   var hero = canvas.parentElement;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var W = 0, H = 0, parts = [], running = false, raf = null, lastT = 0;
-  var mx = -9999, my = -9999;
+  var W = 0, H = 0, strands = [], sparks = [], nebulae = [], dust = [], running = false, raf = null, lastT = 0;
 
-  // Pre-rendered glow sprites (drawn with additive blending — no shadowBlur cost).
+  // Soft glow sprite for tendril heads (additive stencil, no shadowBlur cost).
   function makeGlowSprite() {
     var c = document.createElement('canvas'); c.width = c.height = 64;
     var g = c.getContext('2d');
     var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gr.addColorStop(0, 'rgba(255,244,214,1)');
-    gr.addColorStop(0.25, 'rgba(232,199,120,0.55)');
-    gr.addColorStop(0.6, 'rgba(201,162,75,0.16)');
+    gr.addColorStop(0, 'rgba(255,240,205,0.9)');
+    gr.addColorStop(0.3, 'rgba(232,199,120,0.35)');
     gr.addColorStop(1, 'rgba(201,162,75,0)');
     g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-    return c;
-  }
-  function makeSparkleSprite() {
-    var c = document.createElement('canvas'); c.width = c.height = 64;
-    var g = c.getContext('2d');
-    var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gr.addColorStop(0, 'rgba(255,246,219,0.85)');
-    gr.addColorStop(0.35, 'rgba(232,199,120,0.32)');
-    gr.addColorStop(1, 'rgba(201,162,75,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-    g.beginPath();
-    g.moveTo(32, 2);
-    g.quadraticCurveTo(35, 29, 62, 32);
-    g.quadraticCurveTo(35, 35, 32, 62);
-    g.quadraticCurveTo(29, 35, 2, 32);
-    g.quadraticCurveTo(29, 29, 32, 2);
-    g.closePath();
-    var sg = g.createLinearGradient(0, 0, 0, 64);
-    sg.addColorStop(0, 'rgba(255,250,230,0.95)');
-    sg.addColorStop(0.5, 'rgba(255,226,160,0.85)');
-    sg.addColorStop(1, 'rgba(232,199,120,0.7)');
-    g.fillStyle = sg; g.fill();
     return c;
   }
   var glowSprite = makeGlowSprite();
-  var sparkleSprite = makeSparkleSprite();
 
   function resize() {
     var r = hero.getBoundingClientRect();
@@ -1401,79 +1376,180 @@
     canvas.width = Math.max(1, Math.round(W * dpr));
     canvas.height = Math.max(1, Math.round(H * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
   }
-  function spawn(y) {
-    var depth = Math.random() * Math.random();   // most particles far/small, few near/bright
-    var spark = Math.random() < 0.10;
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  // ---- energy tendrils: wandering heads dragging tapering glowing trails ----
+  function newStrand(atEdge) {
+    var fromLeft = Math.random() < 0.5;
+    var x = atEdge ? (fromLeft ? -20 : W + 20) : rand(W * 0.08, W * 0.92);
+    var y = atEdge ? rand(H * 0.25, H * 0.95) : rand(H * 0.35, H * 0.95);
     return {
-      x: Math.random() * W, y: (y !== undefined ? y : Math.random() * H),
-      spark: spark, depth: depth,
-      r: spark ? 1.2 + Math.random() * 1.2 : 0.9 + Math.random() * 1.7,
-      speed: (6 + Math.random() * 8) * (0.55 + depth * 0.7),
-      swayAmp: 6 + Math.random() * 16, swaySpeed: 0.0004 + Math.random() * 0.0008,
-      phase: Math.random() * Math.PI * 2, tw: 0.6 + Math.random() * 2.2,
-      a: 0.35 + Math.random() * 0.5
+      x: x, y: y,
+      ang: fromLeft ? rand(-0.7, 0.2) : Math.PI + rand(-0.2, 0.7),
+      speed: rand(38, 84),
+      life: 0, max: rand(7, 13),
+      f1: rand(0.5, 1.1), f2: rand(0.9, 1.9),
+      p1: rand(0, 6.28), p2: rand(0, 6.28),
+      wob: rand(0.7, 1.3),
+      strength: rand(0.55, 1.35), f3: rand(0.6, 1.6), p3: rand(0, 6.28),
+      trail: []
     };
   }
-  function seed() {
-    parts = [];
-    var n = Math.min(W < 760 ? 70 : 220, Math.floor(W * H / 9000));
-    for (var i = 0; i < n; i++) parts.push(spawn());
+  function seedStrands() {
+    strands = [];
+    var n = W < 760 ? 4 : 6;
+    for (var i = 0; i < n; i++) {
+      var s = newStrand(false);
+      var warm = Math.floor(rand(150, 210));
+      for (var k = 0; k < warm; k++) stepStrand(s, 1 / 60, k * 16);
+      s.life = rand(0, s.max * 0.5);
+      strands.push(s);
+    }
   }
-  function draw(t, dt) {
-    ctx.clearRect(0, 0, W, H);
+  function stepStrand(s, dt, t) {
+    var steer = (Math.sin(t * 0.0006 * s.f1 + s.p1) + Math.sin(t * 0.0013 * s.f2 + s.p2) * 0.6) * s.wob;
+    s.ang += steer * dt * 1.5;
+    var surge = 0.75 + 0.45 * Math.sin(t * 0.0009 * s.f1 + s.p2);
+    s.x += Math.cos(s.ang) * s.speed * surge * dt;
+    s.y += Math.sin(s.ang) * s.speed * surge * dt - 4 * dt;
+    s.life += dt;
+    s.trail.unshift({ x: s.x, y: s.y });
+    if (s.trail.length > 190) s.trail.pop();
+  }
+
+  // ---- micro-sparks riding the currents ----
+  function seedSparks() {
+    sparks = [];
+    var n = W < 760 ? 70 : 140;
+    for (var i = 0; i < n; i++) sparks.push({ x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, r: 1, on: false });
+  }
+  var sparkIdx = 0;
+  function spawnSpark() {
+    if (!strands.length) return;
+    var s = strands[Math.floor(Math.random() * strands.length)];
+    if (s.trail.length < 4) return;
+    var pt = s.trail[Math.floor(Math.random() * Math.min(14, s.trail.length))];
+    var p = sparks[sparkIdx]; sparkIdx = (sparkIdx + 1) % sparks.length;
+    p.on = true;
+    p.x = pt.x + rand(-14, 14); p.y = pt.y + rand(-14, 14);
+    p.vx = rand(-6, 6); p.vy = rand(-14, -3);
+    p.max = rand(500, 1200); p.life = p.max;
+    p.r = rand(0.6, 1.6);
+  }
+
+  function seedAmbient() {
+    nebulae = [];
+    var nn = W < 760 ? 3 : 5;
+    for (var i = 0; i < nn; i++) nebulae.push({ x: rand(W * 0.1, W * 0.9), y: rand(H * 0.15, H * 0.85), r: rand(280, 540), a: rand(0.04, 0.09), ph: rand(0, 6.28) });
+    dust = [];
+    var nd = W < 760 ? 14 : 36;
+    for (var j = 0; j < nd; j++) dust.push({ x: Math.random() * W, y: Math.random() * H, vy: rand(3, 9), ph: rand(0, 6.28), tw: rand(0.5, 2), a: rand(0.2, 0.55), size: rand(0.7, 1.6) });
+  }
+  function drawAmbient(t, dt) {
     ctx.globalCompositeOperation = 'lighter';
-    for (var i = 0; i < parts.length; i++) {
-      var p = parts[i];
-      p.y -= p.speed * dt;
-      if (p.y < -30) { parts[i] = spawn(H + 24); continue; }
-      var tw = 0.65 + 0.35 * Math.sin(t * 0.001 * p.tw + p.phase);
-      var x = p.x + Math.sin(t * p.swaySpeed + p.phase) * p.swayAmp;
-      var y = p.y;
-      var dx = x - mx, dy = y - my, d2 = dx * dx + dy * dy;
-      if (d2 < 14400) {
-        var d = Math.sqrt(d2) || 1;
-        var push = (1 - d / 120) * 14;
-        x += dx / d * push; y += dy / d * push;
-      }
-      if (p.spark) {
-        var pulse = 0.6 + 0.4 * Math.pow(0.5 + 0.5 * Math.sin(t * 0.001 * p.tw * 1.4 + p.phase), 2);
-        var ss = p.r * 11 * pulse;
-        ctx.globalAlpha = Math.min(1, p.a * tw * (0.3 + pulse * 0.4));
-        ctx.drawImage(sparkleSprite, x - ss / 2, y - ss / 2, ss, ss);
-      } else {
-        var ds = p.r * 5.5 * (0.85 + 0.3 * tw);
-        ctx.globalAlpha = p.a * tw * 0.8;
-        ctx.drawImage(glowSprite, x - ds / 2, y - ds / 2, ds, ds);
-      }
+    for (var i = 0; i < nebulae.length; i++) {
+      var nb = nebulae[i];
+      var nx = nb.x + Math.sin(t * 0.0002 + nb.ph) * 34;
+      var ny = nb.y + Math.cos(t * 0.00016 + nb.ph) * 24;
+      ctx.globalAlpha = nb.a * (0.75 + 0.25 * Math.sin(t * 0.0007 + nb.ph));
+      ctx.drawImage(glowSprite, nx - nb.r / 2, ny - nb.r / 2, nb.r, nb.r);
+    }
+    for (var j = 0; j < dust.length; j++) {
+      var d = dust[j];
+      d.y -= d.vy * dt;
+      if (d.y < -8) { d.y = H + 8; d.x = Math.random() * W; }
+      var twd = 0.55 + 0.45 * Math.sin(t * 0.001 * d.tw + d.ph);
+      var dx2 = d.x + Math.sin(t * 0.0006 + d.ph) * 10;
+      ctx.globalAlpha = d.a * twd;
+      var ds = d.size * 6;
+      ctx.drawImage(glowSprite, dx2 - ds / 2, d.y - ds / 2, ds, ds);
     }
     ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  function drawStrand(s, t) {
+    var env = Math.sin(Math.PI * Math.min(s.life / s.max, 1));
+    env = Math.pow(Math.max(env, 0), 0.8) * (0.75 + 0.45 * Math.sin(t * 0.001 * s.f3 + s.p3)) * s.strength;
+    if (env <= 0.01 || s.trail.length < 6) return;
+    ctx.globalCompositeOperation = 'lighter';
+    var pts = [];
+    for (var k = 0; k < s.trail.length; k += 2) pts.push(s.trail[k]);
+    var n = pts.length;
+    for (var i = 1; i < n; i++) {
+      var p = pts[i], prev = pts[i - 1];
+      var taper = (1 - i / n) * env;
+      var sx = i === 1 ? prev.x : (prev.x + p.x) / 2;
+      var sy = i === 1 ? prev.y : (prev.y + p.y) / 2;
+      var last = i === n - 1;
+      var ex = last ? p.x : (p.x + pts[i + 1].x) / 2;
+      var ey = last ? p.y : (p.y + pts[i + 1].y) / 2;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      if (last) ctx.lineTo(ex, ey); else ctx.quadraticCurveTo(p.x, p.y, ex, ey);
+      if (i % 2 === 0) {
+        ctx.strokeStyle = 'rgba(201,162,75,' + Math.min(0.16, 0.07 * taper).toFixed(3) + ')';
+        ctx.lineWidth = 16 * taper + 0.6; ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(232,199,120,' + Math.min(0.5, 0.22 * taper).toFixed(3) + ')';
+      ctx.lineWidth = 6 * taper + 0.4; ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,240,205,' + Math.min(0.95, 0.85 * taper).toFixed(3) + ')';
+      ctx.lineWidth = 1.5 * taper + 0.2; ctx.stroke();
+    }
+    var hs = 34 + 10 * Math.sin(t * 0.002 + s.p1);
+    ctx.globalAlpha = Math.min(0.3, 0.2 * env);
+    ctx.drawImage(glowSprite, s.x - hs / 2, s.y - hs / 2, hs, hs);
+    ctx.globalAlpha = 1;
+  }
+  function drawSparks(dt) {
+    ctx.globalCompositeOperation = 'lighter';
+    for (var idx = 0; idx < sparks.length; idx++) {
+      var p = sparks[idx];
+      if (!p.on) continue;
+      p.life -= dt * 1000;
+      if (p.life <= 0) { p.on = false; continue; }
+      p.vx *= 0.985; p.vy = p.vy * 0.985 - 2 * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      var f = p.life / p.max;
+      var tw = 0.6 + 0.4 * Math.sin(p.life * 0.02 + idx * 1.7);
+      ctx.fillStyle = 'rgba(255,236,196,' + (f * tw * 0.85).toFixed(3) + ')';
+      ctx.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+      if (p.r > 1.15) { var gs = p.r * 7; ctx.globalAlpha = f * tw * 0.35; ctx.drawImage(glowSprite, p.x - gs / 2, p.y - gs / 2, gs, gs); ctx.globalAlpha = 1; }
+    }
     ctx.globalCompositeOperation = 'source-over';
   }
   function frame(t) {
     if (!running) return;
     var dt = Math.min((t - lastT) / 1000, 0.05); lastT = t;
-    draw(t, dt);
+    ctx.clearRect(0, 0, W, H);
+    drawAmbient(t, dt);
+    for (var i = 0; i < strands.length; i++) {
+      var s = strands[i];
+      stepStrand(s, dt, t);
+      if (s.life > s.max || s.x < -160 || s.x > W + 160 || s.y < -160 || s.y > H + 160) strands[i] = newStrand(true);
+    }
+    if (Math.random() < 0.5) spawnSpark();
+    if (Math.random() < 0.35) spawnSpark();
+    for (var j = 0; j < strands.length; j++) drawStrand(strands[j], t);
+    drawSparks(dt);
     raf = requestAnimationFrame(frame);
   }
   function start() { if (running || reduce) return; running = true; lastT = performance.now(); raf = requestAnimationFrame(frame); }
   function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = null; }
-  resize(); seed();
-  if (reduce) { draw(0, 0); }
-  else {
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (en) { en[0].isIntersecting ? start() : stop(); }, { threshold: 0.05 }).observe(hero);
-    } else { start(); }
-  }
-  hero.addEventListener('pointermove', function (e) {
-    var r = hero.getBoundingClientRect();
-    mx = e.clientX - r.left; my = e.clientY - r.top;
-  }, { passive: true });
-  hero.addEventListener('pointerleave', function () { mx = -9999; my = -9999; });
+  resize(); seedStrands(); seedSparks(); seedAmbient();
+  if (reduce) {
+    ctx.clearRect(0, 0, W, H);
+    drawAmbient(1200, 0);
+    for (var i = 0; i < strands.length; i++) drawStrand(strands[i], 1200);
+  } else if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (en) { en[0].isIntersecting ? start() : stop(); }, { threshold: 0.05 }).observe(hero);
+  } else { start(); }
   var rt = null;
   window.addEventListener('resize', function () {
     clearTimeout(rt);
-    rt = setTimeout(function () { resize(); seed(); if (reduce) draw(0, 0); }, 180);
+    rt = setTimeout(function () { resize(); seedStrands(); seedSparks(); seedAmbient(); if (reduce) { ctx.clearRect(0, 0, W, H); drawAmbient(1200, 0); for (var k = 0; k < strands.length; k++) drawStrand(strands[k], 1200); } }, 180);
   });
 })();
 </script>
