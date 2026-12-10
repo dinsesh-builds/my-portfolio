@@ -35,14 +35,16 @@ a { color: var(--accent); }
 /* Loading */
 #loading-screen {
   position: fixed; inset: 0; z-index: 100;
-  display: grid; place-content: center; justify-items: center; gap: 14px;
-  background: var(--paper); color: var(--ink-muted);
+  display: grid; place-content: center; justify-items: center; gap: 16px;
+  background: #0E0B08; color: #A79B85;
   font: 500 14px/1 var(--font); letter-spacing: 0.02em;
   transition: opacity 0.8s ease, visibility 0.8s ease;
 }
 #loading-screen.loaded { opacity: 0; visibility: hidden; pointer-events: none; }
-.loading-bar { width: 180px; height: 3px; background: rgba(28,27,23,0.15); border-radius: 2px; overflow: hidden; }
-#loading-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #C85A87, #E88A5A); transition: width 0.2s ease; }
+.loading-mono { font-family: var(--serif); font-size: 44px; letter-spacing: .06em; color: #E8DFCF; }
+.loading-bar { width: 240px; height: 2px; background: rgba(232,223,207,.16); border-radius: 2px; overflow: hidden; }
+#loading-fill { width: 0%; height: 100%; background: #C9A24B; transition: width 0.2s ease; }
+.loading-sub { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: #A79B85; }
 
 /* Keys */
 .key {

@@ -369,639 +369,107 @@ def add_wood_grain(mat, scale=14.0, strength=0.5):
 add_wood_grain(M_WALNUT)
 add_wood_grain(M_FLOOR, scale=9.0)
 
-# Room shell (7.2 x 5.8 x 3.15 m)
-W, D, H = 7.2, 5.8, 3.15
+# Room shell per REF-00 assembly: 4.80 x 5.40 x 2.70 m, walls 0.15 m
+W, D, H = 4.8, 5.4, 2.7
 FLOOR_Z = 0.0
-DESK_TOP_Z = 0.79 + 0.045       # actual top surface of the 0.09m desk top
-BEDSIDE_TOP_Z = 0.235 + 0.235
-CUPBOARD_TOP_Z = 0.9 + 1.78 / 2  # actual top of the 1.78m cupboard body
-SHELF_TOP_Z = 1.7 + 0.0275
-MATTRESS_TOP_Z = 0.25 + 0.18
+DESK_TOP_Z = 0.76              # Sculta REF-01 desk top surface
+MATTRESS_TOP_Z = 0.47          # Sculta REF-03 mattress top
 LEFT_WALL_X = -W / 2
 RIGHT_WALL_X = W / 2
 BACK_WALL_Y = -D / 2
 FRONT_WALL_Y = D / 2
 plane("Floor",   W, D, (0, 0, 0),  M_FLOOR)
 plane("Ceiling", W, D, (0, 0, H),  M_CEIL, rot=(math.pi, 0, 0))
-box("WallBack",  (W, 0.1, H), (0, -D/2, H/2), M_WALL, 0)
-box("WallLeft",  (0.1, D, H), (-W/2, 0, H/2), M_WALL, 0)
-box("WallRight", (0.1, D, H), ( W/2, 0, H/2), M_WALL, 0)
-box("WallFront", (W, 0.1, H), (0,  D/2, H/2), M_WALL, 0)
+box("WallBack",  (W, 0.15, H), (0, -D/2, H/2), M_WALL, 0)
+box("WallLeft",  (0.15, D, H), (-W/2, 0, H/2), M_WALL, 0)
+box("WallRight", (0.15, D, H), ( W/2, 0, H/2), M_WALL, 0)
+box("WallFront", (W, 0.15, H), (0,  D/2, H/2), M_WALL, 0)
 # baseboards
 box("BaseBack",  (W, 0.09, 0.12), (0, -D/2+0.05, 0.06), M_WOODDARK, 0.004)
 box("BaseLeft",  (0.09, D, 0.12), (-W/2+0.05, 0, 0.06), M_WOODDARK, 0.004)
 box("BaseRight", (0.09, D, 0.12), ( W/2-0.05, 0, 0.06), M_WOODDARK, 0.004)
 
-# Window on left wall
+# Window on left wall per REF-07: 1.20w x 1.40h, 18 venetian slats at 20 deg
 # cut-out is faked: a glass plane + frame + blinds; light comes from an area light outside
-wx = -W/2 + 0.06
-plane("WindowGlass", 2.15, 1.45, (wx, 0.15, 1.72), M_GLASS, rot=(math.pi/2, 0, math.pi/2))
-for y in (-1.13, 1.13):
-    box("WinFrameV", (0.08, 0.07, 1.58), (wx, 0.15 + y, 1.72), M_WOODDARK, 0.005)
-for z in (-0.76, 0.76):
-    box("WinFrameH", (0.08, 2.32, 0.07), (wx, 0.15, 1.72 + z), M_WOODDARK, 0.005)
-for i in range(-5, 6):
-    box(f"Blind{i}", (0.025, 2.2, 0.045), (wx + 0.05, 0.15, 1.72 + i*0.125),
-        M_BLIND, 0.004, rot=(0, math.radians(-22), 0))
-box("WindowSill", (0.14, 2.3, 0.05), (wx + 0.04, 0.15, 0.95), M_WOODDARK, 0.006)
-box("WindowMullion", (0.06, 0.05, 1.50), (wx, 0.15, 1.72), M_WOODDARK, 0.004)
+wx = -W/2 + 0.09
+WIN_CY, WIN_CZ = 0.15, 1.65
+plane("WindowGlass", 1.20, 1.40, (wx, WIN_CY, WIN_CZ), M_GLASS, rot=(math.pi/2, 0, math.pi/2))
+for y in (-0.60, 0.60):
+    box("WinFrameV", (0.08, 0.07, 1.47), (wx, WIN_CY + y, WIN_CZ), M_WOODDARK, 0.005)
+for z in (-0.70, 0.70):
+    box("WinFrameH", (0.08, 1.27, 0.07), (wx, WIN_CY, WIN_CZ + z), M_WOODDARK, 0.005)
+for i in range(18):
+    box(f"Blind{i}", (0.02, 1.14, 0.03), (wx + 0.05, WIN_CY, 1.02 + i * 0.07),
+        M_BLIND, 0.002, rot=(0, math.radians(-20), 0))
+box("WindowSill", (0.14, 1.34, 0.05), (wx + 0.04, WIN_CY, 0.95), M_WOODDARK, 0.006)
+box("WindowMullion", (0.06, 0.05, 1.40), (wx, WIN_CY, WIN_CZ), M_WOODDARK, 0.004)
 
-# Desk
-dz = -D/2 + 0.58
-box("DeskTop",   (2.55, 0.82, 0.09), (0.38, dz, 0.79), M_WALNUT, 0.02)
-box("DeskLegL",  (0.08, 0.7, 0.75),  (-0.77, dz, 0.375), M_BLACK)
-box("DeskLegR",  (0.08, 0.7, 0.75),  ( 1.53, dz, 0.375), M_BLACK)
-box("DeskPad",   (1.15, 0.37, 0.018),(0.33, dz+0.27, 0.845), M_BLACK, 0.006)
-_keyboard = box("Keyboard",  (0.57, 0.18, 0.025),(0.17, dz+0.27, 0.87), M_METAL, 0.006)
-_mouse = box("Mouse",     (0.09, 0.14, 0.04), (0.88, dz+0.28, 0.875), M_BLACK, 0.012)
-place_on(_keyboard, DESK_TOP_Z)
-place_on(_mouse, DESK_TOP_Z)
-# key grid (geometry only)
-_kb_top = world_bbox(_keyboard).max.z
-for _r in range(3):
-    for _c in range(10):
-        box(f"Key{_r}{_c}", (0.042, 0.035, 0.006), (0.17 - 0.225 + _c * 0.05, dz + 0.27 - 0.055 + _r * 0.045, _kb_top + 0.003), M_BLACK, 0.001)
-# under-desk drawer + handle
-box("DeskDrawer", (0.66, 0.50, 0.11), (0.98, dz, 0.69), M_WALNUT, 0.006)
-box("DeskHandle", (0.14, 0.02, 0.02), (0.98, dz + 0.26, 0.69), M_METAL, 0.003)
+# --- Sculta furniture (REF-01..REF-10 proof models, exported GLB) ---
+# Authored Z-up in metres around a floor-centre origin; placement per REF-00
+# assembly in the 4.80 x 5.40 x 2.70 m shell (Blender: back wall at -Y).
+# Screen and PC glass stay LIVE meshes (unlit in Three.js); the rest joins the bake.
+from mathutils import Matrix
 
-# Powered-off high-end monitor
-mz = dz - 0.16
+SCULTA_DIR = r"C:\Users\acer\AppData\Local\Temp\opencode\sculta-out"
 
-# Rear enclosure and thin front bezel.
-box(
-    "MonitorBody",
-    (1.08, 0.075, 0.68),
-    (0.32, mz, 1.39),
-    M_BLACK,
-    0.018
-)
+def _sculta_place(obj, anchor, target, rotz_deg):
+    m = (Matrix.Translation(target)
+         @ Matrix.Rotation(math.radians(rotz_deg), 4, 'Z')
+         @ Matrix.Translation((-anchor[0], -anchor[1], -anchor[2])))
+    obj.matrix_world = m @ obj.matrix_world
 
-box(
-    "MonitorBezel",
-    (1.015, 0.026, 0.615),
-    (0.32, mz + 0.047, 1.39),
-    M_BLACK,
-    0.012
-)
+def _sculta_import(fname, group_loc, group_rotz, anchors=None):
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(SCULTA_DIR, fname))
+    for o in list(bpy.data.objects):
+        if o in before or o.type != 'MESH':
+            continue
+        if anchors and o.name.rstrip('0123456789.').rstrip('.') in anchors:
+            a = anchors[o.name.rstrip('0123456789.').rstrip('.')]
+            _sculta_place(o, a[0], a[1], a[2])
+        else:
+            _sculta_place(o, (0, 0, 0), group_loc, group_rotz)
+        if o.name.startswith('screen'):
+            o.name = 'MacScreen'
+            LIVE.append(o)
+        elif o.name.startswith('pcglass'):
+            o.name = 'PCGlass'
+            LIVE.append(o)
+        else:
+            STATIC.append(o)
 
-# Recessed black screen. Kept separate so it can turn on later.
-box(
-    "MacScreen",
-    (0.955, 0.009, 0.555),
-    (0.32, mz + 0.065, 1.39),
-    M_SCREEN_OFF,
-    0.0,                       # flat rectangle, glass panel only
-    live=True
-)
-
-# Small bottom chin and power indicator. The indicator is physically present
-# but intentionally not emissive because the computer is off.
-box(
-    "MonitorChin",
-    (1.015, 0.025, 0.055),
-    (0.32, mz + 0.061, 1.095),
-    M_BLACK,
-    0.006
-)
-
-cylinder(
-    "PowerButton",
-    0.008,
-    0.006,
-    (0.73, mz + 0.077, 1.095),
-    M_METAL,
-    verts=16,
-    rot=(math.pi / 2, 0, 0)
-)
-
-# Premium metal stand with a weighted base.
-box(
-    "MonitorNeck",
-    (0.105, 0.085, 0.39),
-    (0.32, mz + 0.005, 1.01),
-    M_METAL,
-    0.012
-)
-
-box(
-    "MonitorFoot",
-    (0.50, 0.255, 0.035),
-    (0.32, mz + 0.09, 0.825),
-    M_METAL,
-    0.015
-)
-
-# Small webcam centred above the display.
-box(
-    "WebcamBody",
-    (0.105, 0.032, 0.035),
-    (0.32, mz + 0.055, 1.755),
-    M_BLACK,
-    0.01
-)
-
-cylinder(
-    "WebcamLens",
-    0.010,
-    0.007,
-    (0.32, mz + 0.074, 1.755),
-    M_PC_GLASS_OFF,
-    verts=20,
-    rot=(math.pi / 2, 0, 0)
-)
-
-# Speakers
-for i, x in enumerate((-0.42, 1.06)):
-    box(f"Speaker{i}", (0.19, 0.2, 0.39), (x, mz + 0.1 + (0.06 if i == 1 else 0), 1.03), M_BLACK, 0.012)
-    cylinder(f"SpeakerCone{i}", 0.06, 0.012, (x, mz, 1.05), M_METAL, rot=(math.pi/2, 0, 0))
-
-# Powered-off high-end PC tower
-pc_x = 1.30
-pc_y = mz + 0.05
-pc_z = 1.19
-
-# Main case, front panel and top panel.
-box(
-    "PCCase",
-    (0.46, 0.52, 0.76),
-    (pc_x, pc_y, pc_z),
-    M_BLACK,
-    0.022
-)
-
-box(
-    "PCFrontPanel",
-    (0.42, 0.025, 0.70),
-    (pc_x, pc_y + 0.274, pc_z),
-    M_FAN_DARK,
-    0.012
-)
-
-box(
-    "PCTopPanel",
-    (0.42, 0.47, 0.025),
-    (pc_x, pc_y, pc_z + 0.392),
-    M_FAN_DARK,
-    0.01
-)
-
-# Smoked tempered-glass side panel.
-box(
-    "PCGlass",
-    (0.014, 0.46, 0.68),
-    (pc_x - 0.237, pc_y, pc_z),
-    M_PC_GLASS_OFF,
-    0.006,
-    live=True
-)
-
-# Four small case feet.
-for foot_y in (-0.18, 0.18):
-    for foot_x in (-0.15, 0.15):
-        cylinder(
-            f"PCFoot_{foot_x}_{foot_y}",
-            0.025,
-            0.035,
-            (pc_x + foot_x, pc_y + foot_y, pc_z - 0.395),
-            M_BLACK,
-            verts=16
-        )
-
-# Three front intake fans. They are dark because the PC is powered off.
-for i, fan_z in enumerate((0.96, 1.19, 1.42)):
-    # Outer fan frame.
-    cylinder(
-        f"FrontFanFrame{i}",
-        0.092,
-        0.018,
-        (pc_x, pc_y + 0.292, fan_z),
-        M_FAN_DARK,
-        verts=32,
-        rot=(math.pi / 2, 0, 0)
-    )
-
-    # Central hub.
-    cylinder(
-        f"FrontFanHub{i}",
-        0.026,
-        0.022,
-        (pc_x, pc_y + 0.305, fan_z),
-        M_FAN_DARK,
-        verts=24,
-        rot=(math.pi / 2, 0, 0)
-    )
-
-    # Six visible blades.
-    for blade_index in range(6):
-        angle = blade_index * math.tau / 6
-        blade = box(
-            f"FrontFanBlade{i}_{blade_index}",
-            (0.018, 0.012, 0.064),
-            (
-                pc_x + math.sin(angle) * 0.045,
-                pc_y + 0.307,
-                fan_z + math.cos(angle) * 0.045
-            ),
-            M_FAN_DARK,
-            0.005,
-            rot=(0, angle, 0)
-        )
-
-# Motherboard tray visible through the glass.
-box(
-    "Motherboard",
-    (0.018, 0.31, 0.43),
-    (pc_x - 0.218, pc_y - 0.025, pc_z + 0.02),
-    M_FAN_DARK,
-    0.006
-)
-
-# Static baked internals visible through smoked glass.
-box("RAMStick0", (0.012, 0.12, 0.02), (pc_x - 0.18, pc_y - 0.06, pc_z + 0.13), M_METAL, 0.002)
-box("RAMStick1", (0.012, 0.12, 0.02), (pc_x - 0.16, pc_y - 0.06, pc_z + 0.13), M_METAL, 0.002)
-box("CPUCoolerBlock", (0.07, 0.05, 0.07), (pc_x - 0.17, pc_y - 0.07, pc_z + 0.18), M_METAL, 0.006)
-for fan_i in range(3):
-    box(f"CaseFanBlade{fan_i}", (0.006, 0.035, 0.08), (pc_x - 0.225, pc_y + 0.28, pc_z + 0.10 + fan_i * 0.12), M_FAN_DARK, 0.002, rot=(0, 0, fan_i * 0.5))
-# Phase 2: spin CaseFan + breathe PowerLED at runtime
-cylinder("CaseFan", 0.055, 0.014, (pc_x - 0.235, pc_y + 0.28, pc_z + 0.10 + 1 * 0.12), M_FAN_DARK, verts=24, rot=(0, math.pi / 2, 0))
-cylinder("PowerLED", 0.006, 0.006, (pc_x + 0.12, pc_y + 0.02, pc_z + 0.38), M_LED, verts=12, rot=(math.pi / 2, 0, 0))
-cylinder("PCCableCurve0", 0.005, 0.24, (pc_x - 0.18, pc_y + 0.08, pc_z - 0.18), M_CABLE, verts=8, rot=(0, 0, 0.3))
-cylinder("PCCableCurve1", 0.005, 0.20, (pc_x - 0.16, pc_y + 0.12, pc_z - 0.15), M_CABLE, verts=8, rot=(0, 0, -0.25))
-
-# Large horizontal graphics card.
-box(
-    "GraphicsCard",
-    (0.055, 0.32, 0.105),
-    (pc_x - 0.18, pc_y + 0.015, pc_z - 0.08),
-    M_GPU,
-    0.012
-)
-
-box(
-    "GraphicsCardBackplate",
-    (0.02, 0.29, 0.08),
-    (pc_x - 0.215, pc_y + 0.015, pc_z - 0.08),
-    M_METAL,
-    0.006
-)
-
-# Two GPU fans on the glass-facing side.
-for index, offset_y in enumerate((-0.095, 0.095)):
-    cylinder(
-        f"GPUFan{index}",
-        0.043,
-        0.012,
-        (pc_x - 0.228, pc_y + offset_y, pc_z - 0.08),
-        M_FAN_DARK,
-        verts=28,
-        rot=(0, math.pi / 2, 0)
-    )
-
-# CPU cooler tower and one fan.
-box(
-    "CPUCooler",
-    (0.08, 0.12, 0.20),
-    (pc_x - 0.17, pc_y - 0.07, pc_z + 0.18),
-    M_METAL,
-    0.009
-)
-
-cylinder(
-    "CPUCoolerFan",
-    0.055,
-    0.015,
-    (pc_x - 0.222, pc_y - 0.07, pc_z + 0.18),
-    M_FAN_DARK,
-    verts=28,
-    rot=(0, math.pi / 2, 0)
-)
-
-# Power supply shroud at the bottom.
-box(
-    "PSUShroud",
-    (0.40, 0.45, 0.13),
-    (pc_x, pc_y, pc_z - 0.29),
-    M_FAN_DARK,
-    0.01
-)
-
-# Restrained cable runs. No RGB lighting.
-for cable_index, cable_y in enumerate((-0.11, -0.04, 0.04)):
-    cylinder(
-        f"PowerCable{cable_index}",
-        0.008,
-        0.27,
-        (
-            pc_x - 0.18,
-            pc_y + cable_y,
-            pc_z + 0.02
-        ),
-        M_CABLE,
-        verts=12,
-        rot=(0, 0, math.radians(8 + cable_index * 5))
-    )
-
-# Physical power button and front I/O.
-cylinder(
-    "PCPowerButton",
-    0.018,
-    0.009,
-    (pc_x + 0.12, pc_y + 0.02, pc_z + 0.407),
-    M_METAL,
-    verts=24
-)
-
-for port_index, port_x in enumerate((-0.08, -0.035, 0.03)):
-    box(
-        f"USBPort{port_index}",
-        (0.025, 0.045, 0.008),
-        (pc_x + port_x, pc_y + 0.08, pc_z + 0.409),
-        M_BLACK,
-        0.002
-    )
-
-# Desk lamp
-_lamp_base = cylinder("LampBase", 0.12, 0.035, (-0.63, mz+0.05, 0.86), M_BLACK)
-place_on(_lamp_base, DESK_TOP_Z)
-cylinder("LampArm",  0.016, 0.52, (-0.63, mz+0.05, 1.13), M_BLACK, 16)
-# Outer shade shell — tapered cylinder, open top and bottom
-bpy.ops.mesh.primitive_cylinder_add(
-    vertices=32, radius=0.13, depth=0.19,
-    location=(-0.63, mz+0.05, 1.42)
-)
-shade_outer = bpy.context.active_object
-shade_outer.name = "LampShadeOuter"
-shade_outer.scale = (1.0, 1.0, 1.0)
-
-# Taper it: scale bottom verts outward slightly using bmesh
-bm = bmesh.new()
-bm.from_mesh(shade_outer.data)
-for v in bm.verts:
-    if v.co.z < 0:          # bottom ring
-        v.co.x *= 1.22
-        v.co.y *= 1.22
-bm.to_mesh(shade_outer.data)
-bm.free()
-
-shade_outer.data.materials.append(M_SHADE)
-for p in shade_outer.data.polygons:
-    p.use_smooth = True
-STATIC.append(shade_outer)
-
-# Inner rim — thin dark ring so the shade reads as an object, not a cone
-bpy.ops.mesh.primitive_torus_add(
-    major_radius=0.13, minor_radius=0.009,
-    major_segments=32, minor_segments=12,
-    location=(-0.63, mz+0.05, 1.325)
-)
-shade_rim = bpy.context.active_object
-shade_rim.name = "LampShadeRim"
-shade_rim.data.materials.append(M_BLACK)
-STATIC.append(shade_rim)
-
-# Chair
-chair_pivot = bpy.data.objects.new("ChairPivot", None)
-chair_pivot.location = (0.95, dz+0.72, 0.0)   # tucked right, clear of the entrance sightline to the monitor
-scene.collection.objects.link(chair_pivot)
-chair_seat = box("ChairSeat", (0.57, 0.55, 0.1), (0.95, dz+0.72, 0.52), M_FABRIC, 0.05)
-chair_back = box("ChairBack", (0.57, 0.12, 0.74), (0.95, dz+0.96, 0.91), M_FABRIC, 0.05)
-chair_post = cylinder("ChairPost", 0.04, 0.43, (0.95, dz+0.72, 0.28), M_BLACK, 16)
-chair_legs = []
-for i in range(5):
-    a = i / 5 * math.tau
-    chair_legs.append(box(f"ChairLeg{i}", (0.34, 0.045, 0.035),
-        (0.95 + math.cos(a)*0.14, dz+0.72 + math.sin(a)*0.14, 0.08), M_BLACK, 0.008))
-for obj in [chair_seat, chair_back, chair_post, *chair_legs]:
-    obj.parent = chair_pivot
-    obj.matrix_parent_inverse = chair_pivot.matrix_world.inverted()
-chair_pivot.rotation_euler = (0, 0, math.radians(-24))
-bpy.context.view_layer.update()
-# Seat, back, post and legs move as one unit; put the LEGS on the floor (not the seat).
-_chair_parts = [chair_seat, chair_back, chair_post, *chair_legs]
-chair_pivot.location.z += FLOOR_Z + 0.002 - min(world_bbox(o).min.z for o in _chair_parts)
-bpy.context.view_layer.update()
-print('CHAIR lowest z =', round(min(world_bbox(o).min.z for o in _chair_parts), 4), 'seat z =', round(world_bbox(chair_seat).min.z, 4))
-mark_prop(chair_seat, 'chair')
-
-# Bed (ordered stack, no overlaps)
-# BACK-LEFT CORNER: headboard 0.03m from BACK_WALL_Y; long side 0.04m from LEFT_WALL_X
-_bed_bed_objects = lambda: [o for o in bpy.data.objects if any(k in o.name for k in ('Bed','Mattress','Pillow','Duvet','Blanket','Headboard','BedsideTable','Candle','SideTable'))]
-def _print_bed_locations(tag):
-    for o in sorted(_bed_bed_objects(), key=lambda x: x.name):
-        print(tag, o.name, tuple(round(v,4) for v in o.location))
-mattress_top = MATTRESS_TOP_Z
-BED_FRAME_T = 0.25
-# Wall boxes are 0.1 thick, so the visible inner faces are +/-0.05 from the constants.
-bx = LEFT_WALL_X + 0.05 + 0.04 + 0.73     # 0.04m from left wall face
-by = BACK_WALL_Y + 0.05 + 0.03 + 1.03     # headboard 0.03m from back wall face
-bed_frame = box("BedFrame", (1.46, 2.06, BED_FRAME_T), (bx, by, BED_FRAME_T/2), M_WALNUT, 0.03)
-print('OLD_BED_LOCATIONS'); _print_bed_locations('OLD')
-place_on(bed_frame, FLOOR_Z)
-mattress = box("Mattress", (1.40, 2.00, 0.18), (bed_frame.location.x, bed_frame.location.y + 0.03, BED_FRAME_T + 0.09), M_MATTRESS, 0.02)
-mattress.modifiers["Bevel"].segments = 2
-headboard = box("Headboard", (1.50, 0.1, 0.95), (bed_frame.location.x, BACK_WALL_Y + 0.05 + 0.03 + 0.05, 0.475), M_WALNUT, 0.02)
-# headboard inset panel + foot rail (geometry detail, same materials)
-box("HeadboardPanel", (1.30, 0.02, 0.55), (bed_frame.location.x, BACK_WALL_Y + 0.05 + 0.03 + 0.11, 0.62), M_WOODDARK, 0.004)
-box("BedFootRail", (1.42, 0.05, 0.10), (bed_frame.location.x, bed_frame.location.y + 1.03 - 0.025, 0.30), M_WOODDARK, 0.006)
-place_in_corner(bed_frame, (0, 0), (1, 0))
-mattress.location.x = bed_frame.location.x; mattress.location.y = bed_frame.location.y + 0.03
-headboard.location.x = bed_frame.location.x; headboard.location.y = BACK_WALL_Y + 0.05 + 0.03 + 0.05
-place_on(mattress, world_bbox(bed_frame).max.z)
-# starts 0.45m from the headboard end and runs toward the foot (+y)
-# Draped duvet: 0.12 thick, 0.12 overhang on sides/foot, soft variation.
-_duvet_len = 1.68
-duvet = box("Duvet", (1.64, _duvet_len, 0.12), (bed_frame.location.x, bed_frame.location.y + 0.31, mattress_top + 0.06), M_DUVET, 0.03)
-place_on(duvet, world_bbox(mattress).max.z)
-_sub = duvet.modifiers.new("Subsurf", 'SUBSURF'); _sub.levels = 2; _sub.render_levels = 2
-_clouds = bpy.data.textures.new("DuvetClouds", 'CLOUDS'); _clouds.noise_scale = 0.35
-_disp = duvet.modifiers.new("Displace", 'DISPLACE'); _disp.texture = _clouds; _disp.strength = 0.03; _disp.mid_level = 0.5
-# rolled top edge along the head end
-_roll = box("DuvetRoll", (1.64, 0.10, 0.05), (duvet.location.x, world_bbox(duvet).min.y + 0.05, 0), M_DUVET, 0.02)
-place_on(_roll, world_bbox(duvet).max.z)
-# Pillows: measured on the mattress's shorter horizontal axis (= bed width, x),
-# headboard zone = mattress min y, no rotation, no overlap.
-pillow_left = box("Pillow", (0.62, 0.42, 0.16), (bed_frame.location.x, 0, 0), M_PILLOW, 0.05, rot=(0, 0, 0))
-pillow_right = box("SecondPillow", (0.62, 0.42, 0.16), (bed_frame.location.x, 0, 0), M_PILLOW, 0.05, rot=(0, 0, 0))
-for _p in (pillow_left, pillow_right):
-    _p.modifiers["Bevel"].segments = 4                       # soft plump corners
-    _pc = bpy.data.textures.new("PillowDip", 'CLOUDS'); _pc.noise_scale = 0.25
-    _pd = _p.modifiers.new("Displace", 'DISPLACE'); _pd.texture = _pc; _pd.strength = 0.018
-place_on(pillow_left, world_bbox(mattress).max.z); place_on(pillow_right, world_bbox(mattress).max.z)
-_mmn, _mmx = world_bbox(mattress)
-def _w(o): return world_bbox(o)[1].x - world_bbox(o)[0].x
-if _mmn.x + 0.04 + _w(pillow_left) + 0.04 + _w(pillow_right) > _mmx.x - 0.04:
-    pillow_left.scale.x *= 0.92; pillow_right.scale.x *= 0.92
-    bpy.context.view_layer.update()
-_wa, _wb = _w(pillow_left), _w(pillow_right)
-pillow_left.location.x += (_mmn.x + 0.04 + _wa / 2) - ((world_bbox(pillow_left)[0].x + world_bbox(pillow_left)[1].x) / 2)
-pillow_right.location.x += (_mmn.x + 0.04 + _wa + 0.04 + _wb / 2) - ((world_bbox(pillow_right)[0].x + world_bbox(pillow_right)[1].x) / 2)
-for _p in (pillow_left, pillow_right):
-    # overlap the headboard slightly (head zone), no Z rotation
-    _p.location.y += (_mmn.y + 0.02 + 0.21) - ((world_bbox(_p)[0].y + world_bbox(_p)[1].y) / 2)
-    place_on(_p, world_bbox(mattress).max.z)
-bpy.context.view_layer.update()
-print('PILLOW GAP measured =', round(world_bbox(pillow_right)[0].x - world_bbox(pillow_left)[1].x, 4))
-
-# three visible folds instead of one flat square
-for _k in range(3):
-    _fold = box(f"FoldedBlanket{_k}", (0.50, 0.35, 0.016), (bed_frame.location.x - 0.18 + _k * 0.015, bed_frame.location.y + 0.60 + _k * 0.015, 0), M_BLANKET, 0.008, rot=(0, 0, math.radians(8)))
-    place_on(_fold, world_bbox(duvet).max.z + _k * 0.016)
-# Bedside table beside the bed head (not in front of the bed), dark warm wood.
-side_table = box("SideTable", (0.48, 0.46, 0.47), (bed_frame.location.x + 0.73 + 0.12 + 0.24, bed_frame.location.y - 1.03 + 0.23 + 0.04, 0.235), M_TABLE, 0.015)   # 0.12 clears the duvet overhang
-place_on(side_table, FLOOR_Z)
-_trim = box("SideTableTrim", (0.50, 0.48, 0.012), (side_table.location.x, side_table.location.y, 0), M_TABLE_TRIM, 0.003)
-place_on(_trim, world_bbox(side_table).max.z)
-_side_top = world_bbox(_trim).max.z
-
-def _on_side(obj):
-    place_on(obj, _side_top)
-    return obj
-
-_table_lamp_base = cylinder("SideLampBase", 0.055, 0.14, (side_table.location.x - 0.10, side_table.location.y, 0), M_BLACK)
-_table_lamp_shade = cylinder("SideLampShade", 0.085, 0.09, (side_table.location.x - 0.10, side_table.location.y, 0), M_CREAM, verts=24)
-_on_side(_table_lamp_base)
-place_on(_table_lamp_shade, world_bbox(_table_lamp_base).max.z)
-bedside_coaster = cylinder("BedsideCoaster", 0.06, 0.012, (side_table.location.x + 0.12, side_table.location.y + 0.10, 0), M_COASTER, verts=24)
-_on_side(bedside_coaster)
-phone = box("PhoneFaceDown", (0.16, 0.012, 0.29), (side_table.location.x + 0.10, side_table.location.y - 0.12, 0), M_BLACK, 0.008, rot=(0, 0.08, 0))
-_on_side(phone)
-candle = cylinder("CandleWax", 0.025, 0.07, (side_table.location.x - 0.10, side_table.location.y + 0.13, 0), M_CANDLE, verts=20)
-candle.modifiers.new("CandleRoundTop", 'BEVEL').width = 0.006; candle.modifiers["CandleRoundTop"].segments = 2
-_on_side(candle)
-wick = cylinder("CandleWick", 0.004, 0.018, (side_table.location.x - 0.10, side_table.location.y + 0.13, 0), M_BLACK, verts=8)
-place_on(wick, world_bbox(candle).max.z)
-cupboard_succulent = cylinder("CupboardSucculent", 0.055, 0.07, (0, 0, CUPBOARD_TOP_Z + 0.035), M_CONCRETE, verts=20)
-print('NEW_BED_LOCATIONS'); _print_bed_locations('NEW')
-
-# Cupboard: open panelled frame, back-RIGHT corner (bed owns back-left)
-SX_W, SX_D, SX_H = 0.64, 0.32, 1.65
-sx = RIGHT_WALL_X - 0.05 - 0.02 - SX_W / 2
-sy = BACK_WALL_Y + 0.05 + 0.02 + SX_D / 2
-box("CupboardSideL", (0.025, SX_D, SX_H), (sx - SX_W/2 + 0.0125, sy, SX_H/2), M_SHELF, 0.004)
-box("CupboardSideR", (0.025, SX_D, SX_H), (sx + SX_W/2 - 0.0125, sy, SX_H/2), M_SHELF, 0.004)
-box("CupboardTop", (SX_W, SX_D, 0.025), (sx, sy, SX_H - 0.0125), M_SHELF, 0.004)
-box("CupboardBack", (SX_W - 0.05, 0.02, SX_H - 0.08), (sx, sy - SX_D/2 + 0.02, SX_H/2), M_WOODDARK, 0.002)
-box("CupboardPlinth", (SX_W - 0.04, SX_D - 0.04, 0.08), (sx, sy, 0.04), M_WOODDARK, 0.004)
-# lower closed cabinet: two doors + handles (front faces +y into the room)
-box("CupboardDoorL", (0.27, 0.018, 0.44), (sx - 0.145, sy + SX_D/2 - 0.009, 0.30), M_WALNUT, 0.004)
-box("CupboardDoorR", (0.27, 0.018, 0.44), (sx + 0.145, sy + SX_D/2 - 0.009, 0.30), M_WALNUT, 0.004)
-box("CupboardHandleL", (0.02, 0.025, 0.12), (sx - 0.03, sy + SX_D/2 + 0.008, 0.30), M_METAL, 0.003)
-box("CupboardHandleR", (0.02, 0.025, 0.12), (sx + 0.03, sy + SX_D/2 + 0.008, 0.30), M_METAL, 0.003)
-# shelf boards: cabinet top, then two open shelves
-for _sz in (0.55, 0.97, 1.39):
-    box("ShelfBoard", (SX_W - 0.05, SX_D - 0.06, 0.02), (sx, sy, _sz), M_WALNUT, 0.004)
-# decor on cabinet-top shelf (board top 0.56): standing books + flat stack
-for i, (bw, bh) in enumerate([(0.045, 0.28), (0.035, 0.24), (0.05, 0.30)]):
-    _b = box(f"ShelfBook{i}", (bw, 0.19, bh), (sx - 0.20 + i * 0.055, sy - 0.02, 0), BOOKS[i % len(BOOKS)], 0.003, rot=(0, 0, math.radians(2 * i)))
-    place_on(_b, 0.56)
-for k in range(2):
-    _sb = box(f"ShelfStack{k}", (0.20, 0.15, 0.03), (sx + 0.17, sy - 0.01, 0), BOOKS[(k + 2) % len(BOOKS)], 0.003, rot=(0, 0, math.radians(4 * k)))
-    place_on(_sb, 0.56 + k * 0.03)
-# decor on middle shelf (board top 0.98): leaning frame + ceramic vase
-_frame = box("ShelfFrame", (0.20, 0.02, 0.26), (sx - 0.14, sy - 0.06, 0), M_WOODDARK, 0.003, rot=(0, 0, math.radians(5)))
-place_on(_frame, 0.98)
-_vase = cylinder("ShelfVase", 0.045, 0.15, (sx + 0.16, sy - 0.01, 0), M_CREAM, verts=20)
-place_on(_vase, 0.98)
-# decor on top open shelf (board top 1.40): small speaker + flat books
-_spk = box("ShelfSpeaker", (0.17, 0.13, 0.20), (sx - 0.16, sy - 0.02, 0), M_SHELF, 0.006)
-place_on(_spk, 1.40)
-_cone = cylinder("ShelfSpeakerCone", 0.05, 0.015, (sx - 0.16, sy + 0.055, 0), M_BLACK, verts=20, rot=(math.pi / 2, 0, 0))
-place_on(_cone, 1.45)
-for k in range(2):
-    _fb = box(f"ShelfFlatBook{k}", (0.20, 0.15, 0.028), (sx + 0.16, sy - 0.01, 0), BOOKS[(k + 4) % len(BOOKS)], 0.003)
-    place_on(_fb, 1.40 + k * 0.028)
-# succulent on top of the unit
-cupboard_succulent.location.x = sx - 0.18
-cupboard_succulent.location.y = sy
-place_on(cupboard_succulent, SX_H)
-
-# Plant on top shelf (upright pot, leaves above)
-_plant_pot = cylinder("PlantPot", 0.13, 0.25, (sx+0.18, sy, SX_H + 0.125), M_POT)
-place_on(_plant_pot, SX_H)
-_pot_top = world_bbox(_plant_pot).max.z
-for i in range(9):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.1,
-        location=(sx+0.18 + math.cos(i*2.1)*0.17, sy + math.sin(i*2.1)*0.13, _pot_top + 0.10 + (i%3)*0.07))
-    leaf = bpy.context.active_object
-    leaf.name = f"Leaf{i}"
-    leaf.scale = (0.65, 0.38, 1.7)
-    leaf.rotation_euler = (0, math.cos(i)*0.55, 0)
-    leaf.data.materials.append(M_PLANT)
-    for p in leaf.data.polygons: p.use_smooth = True
-    STATIC.append(leaf)
-
-# Wall art + acoustic panels
-def art(name, x, z, w, h, mat):
-    box(name+"Frame", (w+0.08, 0.045, h+0.08), (x, -D/2+0.06, z), M_BLACK, 0.006)
-    box(name,         (w, 0.052, h),           (x, -D/2+0.065, z), mat, 0.003)
-    # abstract blocks on the panel so it is not a flat colour rectangle
-    box(name+"BlockA", (w*0.38, 0.015, h*0.30), (x - w*0.16, -D/2+0.10, z + h*0.14), M_CREAM, 0.002)
-    box(name+"BlockB", (w*0.27, 0.015, h*0.22), (x + w*0.17, -D/2+0.10, z - h*0.18), M_WOODDARK, 0.002)
-art("ArtA", -1.62, 1.62, 0.66, 0.84, M_RUST)
-art("ArtB", -0.78, 1.66, 0.52, 0.68, M_SAND)
-art("ArtC",  1.92,  1.58, 0.78, 0.52, M_TEAL)
-for i in range(4):
-    box(f"Acoustic{i}", (0.23, 0.075, 0.68), (2.4 + i*0.28, -D/2+0.08, 1.78 + (i%2)*0.10), M_FABRIC, 0.02)
-
-# Lived-in, restrained Pinterest detail
-# Desk essentials: simple construction, not stacked boxes.
-# Desk zones measured inside DeskTop bbox (x -0.895..1.655, y -2.73..-1.91).
-# MugGroup rear-left, NotebookGroup centre-front, USBGroup rear-right, succulent far-right rear.
-coaster = cylinder("MugCoaster", 0.075, 0.012, (-0.15, -2.55, DESK_TOP_Z), M_CONCRETE, verts=24)
-mug = cylinder("CeramicMug", 0.045, 0.09, (-0.15, -2.55, DESK_TOP_Z), M_CERAMIC, verts=24)
-mug_handle = box("MugHandle", (0.018, 0.055, 0.035), (-0.10, -2.55, DESK_TOP_Z), M_CERAMIC, 0.005)
-notebook = box("SpiralNotebook", (0.22, 0.16, 0.012), (0.65, -2.05, DESK_TOP_Z), M_RUST, 0.004, rot=(0, 0, 0))
-pen = cylinder("Pen", 0.008, 0.16, (0.65, -2.05, DESK_TOP_Z), M_BLACK, verts=12, rot=(math.pi/2, 0, 0.18))
-succulent_pot = cylinder("SucculentPot", 0.045, 0.055, (-0.35, -2.60, DESK_TOP_Z), M_CONCRETE, verts=20)
-for leaf_i in range(5):
-    a = leaf_i * math.tau / 5
-    leaf = box(f"SucculentLeaf{leaf_i}", (0.018, 0.07, 0.035), (-0.35 + math.cos(a)*0.025, -2.60 + math.sin(a)*0.025, DESK_TOP_Z + 0.08), M_PLANT, 0.004, rot=(0, 0, min(math.radians(25), a)))
-    place_on(leaf, world_bbox(succulent_pot).max.z)
-usb_hub = box("USBHub", (0.16, 0.018, 0.07), (0.95, -2.60, DESK_TOP_Z + 0.009), M_BLACK, 0.005)
-usb_cable = cylinder("USBCable", 0.006, 0.38, (0.95, -2.45, DESK_TOP_Z + 0.006), M_CABLE, verts=10, rot=(math.pi/2, 0, 0.15))
-place_on(coaster, DESK_TOP_Z)
-place_on(mug, world_bbox(coaster).max.z)
-place_on(mug_handle, world_bbox(coaster).max.z)
-place_on(notebook, DESK_TOP_Z)
-place_on(pen, world_bbox(notebook).max.z)
-place_on(succulent_pot, DESK_TOP_Z)
-place_on(usb_hub, DESK_TOP_Z)
-place_on(usb_cable, DESK_TOP_Z)
-
-# Shelves and asymmetric wall art.
-_collectible = box("Collectible", (0.09, 0.15, 0.07), (sx + 0.02, sy + 0.02, 0), M_TEAL, 0.004)
-place_on(_collectible, 0.56)            # on the cabinet-top shelf, between books and stack
-box("WallCanvas", (0.92, 0.58, 0.035), (0.32, -D/2 + 0.06, 1.55), M_ART, 0.006)
-box("WallCanvasFrame", (1.02, 0.68, 0.025), (0.32, -D/2 + 0.035, 1.55), M_BLACK, 0.004)
-# muted abstract blocks on the canvas (no text, no logos)
-box("CanvasBlockA", (0.34, 0.02, 0.22), (0.20, -D/2 + 0.045, 1.62), M_SAND, 0.004)
-box("CanvasBlockB", (0.28, 0.02, 0.18), (0.42, -D/2 + 0.045, 1.46), M_TEAL, 0.004)
-box("SmallFrameLeft", (0.24, 0.32, 0.025), (-W/2 + 0.07, -0.85, 1.58), M_WOODDARK, 0.004, rot=(0, math.pi/2, 0))
-box("SmallFrameLeft2", (0.20, 0.24, 0.025), (-W/2 + 0.07, -0.42, 1.95), M_CREAM, 0.004, rot=(0, math.pi/2, 0.05))
-# Baked warm string lights only; no runtime emission or bloom.
-for i in range(7):
-    cylinder(f"StringBulb{i}", 0.012, 0.018, (-W/2 + 0.18 + i*0.16, -D/2 + 0.12, 2.55 - math.sin(i*0.7)*0.035), M_STRING, verts=12, rot=(math.pi/2, 0, 0))
-
-# Floor plant and woven rug.
-# Front-left corner, 0.15m clear of both wall faces (pot radius 0.16).
-_fp_x, _fp_y = LEFT_WALL_X + 0.05 + 0.15 + 0.16, FRONT_WALL_Y - 0.05 - 0.15 - 0.16
-floor_pot = cylinder("FloorPlantPot", 0.16, 0.25, (_fp_x, _fp_y, 0.125), M_CONCRETE, verts=24)
-place_on(floor_pot, 0.0)
-cylinder("FloorPlantRim", 0.175, 0.03, (_fp_x, _fp_y, 0), M_CONCRETE, verts=24)
-place_on(bpy.data.objects["FloorPlantRim"], world_bbox(floor_pot).max.z - 0.03)
-# Upright snake-plant blades rising from the pot (X/Y rotation 0, Z fan only).
-for i in range(12):
-    a = i * math.tau / 12
-    leaf_h = 0.34 + (i % 3) * 0.08
-    leaf_obj = box(f"FloorPlantLeaf{i}", (0.035, 0.10, leaf_h), (_fp_x + math.cos(a) * 0.07, _fp_y + math.sin(a) * 0.07, 0), M_PLANT, 0.004, rot=(0, 0, math.cos(a) * 0.5))
-    place_on(leaf_obj, world_bbox(floor_pot).max.z)
-
-# Rug
-rug = box("Rug", (2.7, 1.9, 0.008), (0.27, 0.22, 0.004), M_RUG, 0.012)
-rug_border = box("RugBorder", (2.82, 2.02, 0.008), (0.27, 0.22, 0.0035), M_RUG_BORDER, 0.01)
-place_on(rug_border, 0.0)
-place_on(rug, 0.008)
+_sculta_import("ref03_bed.glb",        (-1.55, -1.53, 0), 180)    # headboard flush back wall, left side
+_sculta_import("ref09_bedside.glb",    (-0.42, -2.28, 0), 180)    # beside bed head, drawers into room
+_sculta_import("ref04_shelf.glb",      (-2.165, 1.55, 0), 90)     # left wall, front of window
+_sculta_import("ref01_workstation.glb",( 1.15, -2.20, 0), 180)    # desk back-right, monitor to back wall
+_sculta_import("ref02_tower.glb",      ( 1.62, -2.24, 0), 180)    # under desk, front into room
+_sculta_import("ref05_chair.glb",      ( 1.02, -1.52, 0), -10)    # at desk, slight offset yaw
+_sculta_import("ref08_plant.glb",      ( 1.98, -2.20, 0), 0)      # back-right corner, leaves clear of walls
+_sculta_import("ref10_wallart.glb",    (0, 0, -10), 0, anchors={  # canvas/frames above desk + bed, lights over headboard
+    'canvas':        ((0, 0, 0),        ( 1.15, -2.60, 1.25), 180),
+    'canvas_print':  ((0, 0, 0),        ( 1.15, -2.60, 1.25), 180),
+    'canvas_orange': ((0, 0, 0),        ( 1.15, -2.60, 1.25), 180),
+    'frame_a':       ((0.62, 0, 0),     (-1.05, -2.60, 1.55), 180),
+    'frame_a_art':   ((0.62, 0, 0),     (-1.05, -2.60, 1.55), 180),
+    'frame_b':       ((1.02, 0, 0),     (-0.55, -2.60, 1.38), 180),
+    'frame_b_art':   ((1.02, 0, 0),     (-0.55, -2.60, 1.38), 180),
+    'string_wire':   ((0, 0, 0),        (-1.55, -2.58, 1.40), 180),
+    'bulbs':         ((0, 0, 0),        (-1.55, -2.58, 1.40), 180),
+})
+_sculta_import("ref06_props.glb", (0, 0, -10), 0, anchors={        # desk props re-seated on the desk top (z=0.76)
+    'mug':             ((0, 0, 0),          (1.65, -2.08, 0.76),  180),
+    'coaster':         ((0, 0, 0),          (1.65, -2.08, 0.76),  180),
+    'notebook':        ((0.42, 0, 0),       (0.67, -2.10, 0.766), 162),
+    'pen':             ((0.43, 0.01, 0),    (0.65, -2.12, 0.778), 180),
+    'hub':             ((0.80, 0, 0),       (0.60, -2.40, 0.766), 180),
+    'hub_cable':       ((0.80, 0, 0),       (0.60, -2.40, 0.766), 180),
+    'succulent_pot':   ((1.20, 0, 0),       (1.73, -2.38, 0.76),  0),
+    'succulent':       ((1.20, 0, 0),       (1.73, -2.38, 0.76),  0),
+    'leaf_a':          ((1.20, 0, 0),       (1.73, -2.38, 0.76),  0),
+    'leaf_b':          ((1.20, 0, 0),       (1.73, -2.38, 0.76),  0),
+    'leaf_c':          ((1.20, 0, 0),       (1.73, -2.38, 0.76),  0),
+})
+box("Rug", (2.0, 1.5, 0.012), (1.05, -1.85, 0.006), M_FABRIC, 0.004)
 
 # Restrained baked lighting
 
@@ -1017,20 +485,7 @@ light(
     rot=(0, math.radians(-78), 0)
 )
 
-# Warm desk lamp. This is the primary practical light.
-light(
-    "LampSpot",
-    'SPOT',
-    (-0.63, mz + 0.05, 1.40),
-    srgb("#ffd9a0"),   # warm key
-    110,                         # LampSpot 110 warm #ffd9a0
-    rot=(math.radians(22), math.radians(10), 0),
-    spot=62,
-    blend=0.75
-)
-
-# IMPORTANT:
-# The monitor and PC are powered off, so there is no MonitorGlow light.
+# (Desk lamp fixture removed with the furniture pass; shell lighting only.)
 
 # A low-energy wall bounce replaces the previous 95 W ceiling light.
 # It faces the back wall rather than pointing at the ceiling.
@@ -1067,17 +522,7 @@ light(
     rot=(math.pi * 0.72, 0, 0)   # tilted forward toward back wall, not straight down
 )
 
-# Small bedside practical, kept below clipping intensity.
-light(
-    "BedsideFill",
-    'POINT',
-    (bx - 1.0, by + 0.44, 0.72),
-    srgb("#c98858"),
-    70,                        # BedsideFill 70 warm pool at bed height
-    size=0.18
-)
-
-light("PracticalFill", 'POINT', (-0.63, mz + 0.05, 1.55), srgb("#ffd9a0"), 40, size=0.12)   # desk pool
+# (Bedside practical removed with the bed.)
 
 # World: near-black so only our lights count
 world = bpy.data.worlds.new("World")

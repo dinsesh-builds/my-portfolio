@@ -182,7 +182,7 @@ const camera = new THREE.PerspectiveCamera(compensatedFov(_initAspect), _initAsp
 const EYE = 1.62;
 // Begin near the room entrance, facing the workstation.
 camera.position.set(-0.72, EYE, -1.95);
-camera.lookAt(0.32, 1.30, 2.42);
+camera.lookAt(1.15, 1.15, 2.47);
 
 const controls = new PointerLockControls(camera, renderer.domElement);
 const playerObject = controls.object;   // cache; do not call the deprecated getObject() per frame
@@ -209,24 +209,13 @@ const pcGlassMat = new THREE.MeshBasicMaterial({
 let macScreen = null;
 let pcGlass = null;
 
-/*
-Blender coordinates:
-  computer X = 0.32
-  computer Y ≈ -2.48
-  computer Z ≈ 1.38
-
-glTF converts Blender Z-up into Three.js Y-up:
-  Three X = Blender X
-  Three Y = Blender Z
-  Three Z = -Blender Y
-
-Therefore the desk is at positive Three.js Z, not negative Z.
-*/
-const computerPoint = new THREE.Vector3(0.32, 1.34, 2.45); // fallback only
+// Screen centre in Three.js coords (Blender MacScreen x~1.15, y~-2.47, z~1.12);
+// fallback only, recomputed from the mesh Box3 after GLB load.
+const computerPoint = new THREE.Vector3(1.15, 1.12, 2.47);
 const DEBUG = false;
 
 // Load the baked room
-const ASSET_VERSION = '2026-12-09-final';   // bump after every bake so the CDN/browser fetch the new GLB
+const ASSET_VERSION = '2026-12-10-sculta';   // bump after every bake so the CDN/browser fetch the new GLB
 const loader = new GLTFLoader();
 loader.load(
   'assets/room.glb?v=' + ASSET_VERSION,
@@ -249,19 +238,11 @@ loader.load(
         src.dispose();
       } else if (obj.name === 'MacScreen') {
         macScreen = obj;
-
-        if (obj.material) {
-          obj.material.dispose();
-        }
-
+        if (obj.material) obj.material.dispose();
         obj.material = screenMat;
       } else if (obj.name === 'PCGlass') {
         pcGlass = obj;
-
-        if (obj.material) {
-          obj.material.dispose();
-        }
-
+        if (obj.material) obj.material.dispose();
         obj.material = pcGlassMat;
       } else {
         // any other live object: make it unlit with its own colour so it never looks black
@@ -297,7 +278,10 @@ loader.load(
   }
 );
 
+const loadStartedAt = performance.now();
 function finishLoading() {
+  const waitMs = Math.max(0, 400 - (performance.now() - loadStartedAt));   // loader never flashes under 400ms
+  if (waitMs > 0) { setTimeout(finishLoading, waitMs); return; }
   renderer.render(scene, camera);          // warm up shaders before revealing
   if (DEBUG) console.log(JSON.stringify({ meshes: meshCount, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }));
   loadingEl.classList.add('loaded');
@@ -312,7 +296,7 @@ const velocity = new THREE.Vector3();
 const dir = new THREE.Vector3();                       // reused
 const SPEED = 2.3;
 const PLAYER_RADIUS = 0.22;
-const bounds = { minX: -3.15, maxX: 3.15, minZ: -2.42, maxZ: 2.05 };
+const bounds = { minX: -2.05, maxX: 2.05, minZ: -2.40, maxZ: 2.40 };
 
 // cheap 2D X/Z rectangles; built ONCE after GLB loads, only major blockers; no tiny props
 let blockers = [];
@@ -324,11 +308,12 @@ let bobPhase = 0;
 // Z = -Blender Y). The exported GLB is one joined mesh, so per-object names do not exist at
 // runtime; these are the measured furniture footprints, built once after load.
 const BLOCKER_RECTS = [
-  { name: 'bed',        minX: -3.53, maxX: -2.03, minZ: 0.74, maxZ: 2.84 },
-  { name: 'desk',       minX: -0.90, maxX:  1.66, minZ: 1.90, maxZ: 2.74 },
-  { name: 'cupboard',   minX:  2.54, maxX:  3.54, minZ: 2.51, maxZ: 2.84 },
-  { name: 'side table', minX: -2.01, maxX: -1.51, minZ: 2.32, maxZ: 2.78 },
-  { name: 'chair',      minX:  0.50, maxX:  1.40, minZ: 1.15, maxZ: 2.05 }
+  { name: 'bed',      minX: -2.33, maxX: -0.77, minZ:  0.50, maxZ: 2.56 },
+  { name: 'desk',     minX:  0.45, maxX:  1.85, minZ:  1.88, maxZ: 2.53 },
+  { name: 'shelf',    minX: -2.33, maxX: -2.00, minZ: -1.85, maxZ: -1.25 },
+  { name: 'bedside',  minX: -0.66, maxX: -0.18, minZ:  2.08, maxZ: 2.48 },
+  { name: 'plant',    minX:  1.84, maxX:  2.12, minZ:  2.07, maxZ: 2.34 },
+  { name: 'chair',    minX:  0.67, maxX:  1.37, minZ:  1.17, maxZ: 1.87 }
 ];
 function initBlockers() {
   blockers = BLOCKER_RECTS;
@@ -418,12 +403,6 @@ function updateInteraction() {
   camera.getWorldDirection(look);
   toPc.subVectors(computerPoint, player).normalize();
 
-  /*
-  Require all three conditions:
-  1. The visitor is close to the front of the desk.
-  2. The visitor is looking towards the monitor.
-  3. The visitor is on the chair/front side, not behind the wall or desk.
-  */
   const facingMonitor = look.dot(toPc) > 0.68;
   const inFrontOfDesk = player.z < computerPoint.z - 0.35;
   const closeEnough = distance < 1.55;
@@ -484,9 +463,9 @@ function hidePause() {
    They brighten near screen-centre; press E (or tap Use computer) to collect.
    All note text is also reachable in the standard version (accessibility). --- */
 const SECRETS = [
-  { pos: new THREE.Vector3(0.32, 1.05, 2.30), found: false, text: 'Note 1 — The desk setup: one baked lightmap does all the lighting. Zero real-time lights, zero shadow maps.' },
-  { pos: new THREE.Vector3(-2.78, 0.85, 1.20), found: false, text: 'Note 2 — The bed is the room\'s second workstation: late ideas get written here first.' },
-  { pos: new THREE.Vector3(2.80, 1.20, 2.55), found: false, text: 'Note 3 — FableOS is hand-written HTML/CSS. No framework, no brand marks — every pixel drawn for this room.' }
+  { pos: new THREE.Vector3(1.65, 0.95, 2.08), found: false, text: 'Note 1 — The desk setup: one baked lightmap does all the lighting. Zero real-time lights, zero shadow maps.' },
+  { pos: new THREE.Vector3(-1.55, 1.00, 2.45), found: false, text: 'Note 2 — The bed is the room\'s second workstation: late ideas get written here first.' },
+  { pos: new THREE.Vector3(-2.05, 1.30, -1.55), found: false, text: 'Note 3 — FableOS is hand-written HTML/CSS. No framework, no brand marks — every pixel drawn for this room.' }
 ];
 let secretsFound = 0;
 let secretToastTimer = null;
@@ -670,7 +649,7 @@ function sitDown() {
   hud.classList.add('hidden');
   state = 'sitting';
 
-  const toPos = computerPoint.clone().add(new THREE.Vector3(0, -0.02, -0.78));
+  const toPos = computerPoint.clone().add(new THREE.Vector3(0, -0.05, -0.92));
   const toQuat = new THREE.Quaternion().setFromRotationMatrix(
     new THREE.Matrix4().lookAt(toPos, computerPoint, object.up)
   );
@@ -700,11 +679,7 @@ function positionOSOnScreen() {
     new THREE.Vector3(depthAxis === 'x' ? front : box.min.x, depthAxis === 'y' ? front : box.max.y, depthAxis === 'z' ? front : box.max.z),
     new THREE.Vector3(depthAxis === 'x' ? front : box.max.x, depthAxis === 'y' ? front : box.max.y, depthAxis === 'z' ? front : box.max.z)
   ];
-  // Camera-facing four corners -> CSS pixels (stable viewport size, same source as the canvas).
   const projected = localCorners.map((v) => v.clone().applyMatrix4(macScreen.matrixWorld).project(camera)).map((p) => ({ x: (p.x + 1) / 2 * viewW, y: (1 - p.y) / 2 * viewH }));
-  // Order the projected quad as TL, TR, BL, BR. It is a trapezoid in perspective,
-  // so fit the largest centred axis-aligned rectangle INSIDE it (a plain bounding
-  // box overshoots the glass at the top corners), then inset by 1%.
   const topEdge = projected.slice().sort((a, b) => a.y - b.y || a.x - b.x).slice(0, 2).sort((a, b) => a.x - b.x);
   const bottomEdge = projected.slice().sort((a, b) => b.y - a.y || a.x - b.x).slice(0, 2).sort((a, b) => a.x - b.x);
   const TL = topEdge[0], TR = topEdge[1], BL = bottomEdge[0], BR = bottomEdge[1];
@@ -800,15 +775,15 @@ function standUp() {
   state = 'standing';
   os.classList.remove('leaving');
   requestRender();
-  tweenCamera(standingPosePos, standingPoseQuat, 1.2, 'stand', () => {   // only move camera now (monitor already black)
+  tweenCamera(standingPosePos, standingPoseQuat, 1.2, 'stand', () => {
     os.classList.add('hidden');
     os.classList.remove('leaving', 'blackout');
     os.style.background = '';
     $('#fable-shutdown')?.classList.add('hidden');
     $('#fable-shutdown')?.classList.remove('blackout');
     hud.classList.remove('hidden');
-    state = 'walking';                  // restore movement after camera finishes
-    resumeCameraControl();              // cursor back to camera control (or one-click fallback)
+    state = 'walking';
+    resumeCameraControl();
     requestRender();
   });
 }
@@ -917,7 +892,7 @@ const APPS = {
   projects: { title: 'Projects', body: '<article class="project"><h3><a href="https://github.com/dinsesh-builds/splitguard">splitguard</a></h3><p>Find data leakage in scikit-learn datasets. Python.</p></article><article class="project"><h3><a href="https://github.com/dinsesh-builds/exam-reminder-ai">exam-reminder-ai</a></h3><p>Turn notes and PDFs into exam questions and a revision schedule.</p></article><article class="project"><h3><a href="https://github.com/dinsesh-builds/RegainPlus">RegainPlus</a></h3><p>Offline-first focus and life-tracking app for Android and iOS.</p></article><article class="project"><h3><a href="https://github.com/dinsesh-builds/asl-sign-language">asl-sign-language</a></h3><p>Real-time ASL fingerspelling recognition from a webcam.</p></article>' },
   now:      { title: 'Now',      body: '<p>Building this room, and looking for a remote software or open-source internship.</p>' },
   contact:  { title: 'Contact',  body: '<p><a href="https://github.com/dinsesh-builds">GitHub</a> · <a href="https://www.linkedin.com/in/dinesh-m-cs/">LinkedIn</a></p>' },
-  notes:    { title: 'Notes',    body: '<p>This room is one Blender bake: walls, desk and the lamp pool are a single lightmap, so the page runs with no real-time lights and no shadow maps. The screen you are reading is a live unlit mesh.</p><p>FableOS is hand-written HTML and CSS — no framework. The clock and the calendar read your real date. Press Esc to stand up, and the next click puts you back in the room.</p>' }
+  notes:    { title: 'Notes',    body: '<p>This room is one Blender bake: walls and the lamp pool are a single lightmap, so the page runs with no real-time lights and no shadow maps. The screen you are reading is a live unlit mesh.</p><p>FableOS is hand-written HTML and CSS — no framework. The clock and the calendar read your real date. Press Esc to stand up, and the next click puts you back in the room.</p>' }
 };
 const appPanel = $('#app-panel');
 
@@ -1193,8 +1168,8 @@ renderer.setAnimationLoop(() => {
     /* minimap: world XZ (+X right, +Z down) -> plan coords, heading wedge from camera dir */
     if (minimapPlayer) {
       const p = playerObject.position;
-      const mx = 6 + ((p.x + 3.53) / 7.06) * 108;
-      const mz = 6 + ((p.z + 2.42) / 5.26) * 80;   // full walkable Z span (bounds.minZ -2.42 .. bed/cupboard wall 2.84)
+      const mx = 6 + ((p.x + 2.40) / 4.80) * 108;
+      const mz = 6 + ((p.z + 2.70) / 5.40) * 80;   // full shell Z span (front wall -2.70 .. back wall +2.70)
       camera.getWorldDirection(look);
       const ang = Math.atan2(look.x, -look.z) * 180 / Math.PI;
       minimapPlayer.setAttribute('transform', 'translate(' + mx.toFixed(1) + ' ' + mz.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')');
