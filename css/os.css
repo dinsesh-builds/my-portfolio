@@ -175,7 +175,7 @@
 .project { padding: 8px 0; border-bottom: 1px solid var(--fos-line); }
 /* scenic wallpaper + real widgets (time/calendar are generated from Date in JS) */
 .wallpaper { position: absolute; inset: 0; width: 100%; height: 100%; }
-.clock-block { position: absolute; left: 20px; bottom: 16px; color: #FFFFFF; }
+.clock-block { position: absolute; left: 104px; bottom: 16px; color: #FFFFFF; }
 .clock-time { font-size: 42px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
 .clock-date { margin-top: 8px; font-size: 17px; font-weight: 600; }
 .clock-sub { font-size: 14px; color: rgba(255,255,255,0.82); margin-top: 2px; }
