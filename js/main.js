@@ -17,6 +17,12 @@ const fallback     = $('#fallback');
 const fallbackClose= $('#fallback-close');
 const hud          = $('#hud');
 const promptEl     = $('#prompt');
+const hudHint      = $('#hud-hint');
+const inspectPanel = $('#inspect-panel');
+const inspectName  = $('#inspect-name');
+const inspectDesc  = $('#inspect-desc');
+const inspectBack  = $('#inspect-back');
+const minimapEl    = $('#minimap');
 const os           = $('#os');
 const osExit       = $('#os-exit');
 const osClock      = $('#os-clock');
@@ -208,6 +214,7 @@ const pcGlassMat = new THREE.MeshBasicMaterial({
 
 let macScreen = null;
 let pcGlass = null;
+let bakedMesh = null;   // RoomBaked mesh, kept for inspect-mode raycasts
 
 // Screen centre in Three.js coords (Blender MacScreen x~1.15, y~-2.47, z~1.12);
 // fallback only, recomputed from the mesh Box3 after GLB load.
@@ -227,6 +234,7 @@ loader.load(
       obj.frustumCulled = false;   // single big mesh; never cull it
 
       if (obj.name === 'RoomBaked') {
+        bakedMesh = obj;
         // Blender exported the bake as an emission texture. Convert to unlit MeshBasicMaterial.
         const src = obj.material;
         const map = src.emissiveMap || src.map;
@@ -389,6 +397,40 @@ const look = new THREE.Vector3();
 const toPc = new THREE.Vector3();
 const flatTarget = new THREE.Vector3();
 
+/* Inspect targets: the GLB is one baked mesh, so objects are named by
+   measured zones (same anchors as the collision rects) matched against the
+   crosshair raycast hit point. Order is priority — small hotspots first. */
+const INSPECT_ZONES = [
+  { id: 'lamp',     name: 'Desk lamp',       desc: 'The room’s key light, baked into the single lightmap — never a real-time light.', center: new THREE.Vector3(0.68, 1.28, 2.32), radius: 0.42, dist: 1.5 },
+  { id: 'computer', name: 'Desk computer',   desc: 'Powered off in the scene. Stand at the desk and press E to sit down and boot FableOS.', center: new THREE.Vector3(1.15, 1.05, 2.40), radius: 0.62, dist: 1.6 },
+  { id: 'chair',    name: 'Desk chair',      desc: 'Your seat for the FableOS session — E at the desk sits you here.', center: new THREE.Vector3(1.02, 0.78, 1.52), radius: 0.62, dist: 1.8 },
+  { id: 'plant',    name: 'Plant',           desc: 'Sculta prop, merged into the one baked mesh like everything else in the room.', center: new THREE.Vector3(1.98, 0.95, 2.20), radius: 0.50, dist: 1.6 },
+  { id: 'art',      name: 'Wall art',        desc: 'Part of the baked lightmap — the circle and shadow block are texture, not geometry tricks.', center: new THREE.Vector3(1.05, 1.78, 2.66), radius: 0.62, dist: 2.0 },
+  { id: 'bedside',  name: 'Bedside table',   desc: 'One of the six collision zones; the drawn bedside lamp glows only in the bake.', center: new THREE.Vector3(-0.42, 0.62, 2.28), radius: 0.45, dist: 1.5 },
+  { id: 'shelf',    name: 'Shelf',           desc: 'Books and boxes on the left wall — also where one of the three hidden notes lives.', center: new THREE.Vector3(-2.10, 1.25, -1.55), radius: 0.55, dist: 1.9 },
+  { id: 'bed',      name: 'Bed',             desc: 'The big blocker on the left wall. The room is 4.8 × 5.4 m; you walk most of it.', center: new THREE.Vector3(-1.55, 0.85, 1.53), radius: 1.00, dist: 2.4 },
+  { id: 'desk',     name: 'Work desk',       desc: 'Workstation anchor of the room: monitor, lamp and chair all staged around this footprint.', center: new THREE.Vector3(1.15, 0.85, 2.20), radius: 0.75, dist: 2.0 }
+];
+const _raycaster = new THREE.Raycaster();
+_raycaster.far = 3.4;
+const _center2D = new THREE.Vector2(0, 0);
+let inspectTarget = null;
+let promptMode = '';
+let lastInspectRayAt = 0;
+
+function detectInspectTarget() {
+  if (!bakedMesh) return null;
+  _raycaster.setFromCamera(_center2D, camera);
+  const targets = [bakedMesh, macScreen, pcGlass].filter(Boolean);
+  const hits = _raycaster.intersectObjects(targets, false);
+  if (!hits.length) return null;
+  const p = hits[0].point;
+  for (const zone of INSPECT_ZONES) {
+    if (p.distanceTo(zone.center) < zone.radius) return zone;
+  }
+  return null;
+}
+
 function updateInteraction() {
   const player = playerObject.position;
 
@@ -408,13 +450,131 @@ function updateInteraction() {
   const closeEnough = distance < 1.55;
 
   const shouldShow = closeEnough && facingMonitor && inFrontOfDesk;
+  nearComputer = shouldShow;
 
-  if (shouldShow !== nearComputer) {
-    nearComputer = shouldShow;
-    promptEl.classList.toggle('hidden', !shouldShow || isCoarse);
-    touchInteract?.classList.toggle('hidden', !shouldShow);
-    crosshairEl?.classList.toggle('active', shouldShow);
+  /* Inspect detection: throttled crosshair raycast; the computer prompt (E)
+     keeps priority when both apply. */
+  if (!shouldShow && !cameraTween.active) {
+    const now = performance.now();
+    if (now - lastInspectRayAt > 90) {
+      lastInspectRayAt = now;
+      inspectTarget = detectInspectTarget();
+    }
+  } else if (shouldShow) {
+    inspectTarget = null;
   }
+
+  const mode = shouldShow ? 'computer' : (inspectTarget ? 'inspect' : '');
+  if (mode !== promptMode) {
+    promptMode = mode;
+    if (mode === 'computer') promptEl.innerHTML = 'Press <span class="key">E</span> to use the computer';
+    else if (mode === 'inspect') promptEl.innerHTML = 'Press <span class="key">F</span> to inspect · ' + inspectTarget.name;
+    promptEl.classList.toggle('hidden', mode === '' || isCoarse);
+    if (touchInteract) {
+      touchInteract.textContent = mode === 'inspect' ? 'Inspect' : 'Use computer';
+      touchInteract.classList.toggle('hidden', mode === '');
+    }
+    crosshairEl?.classList.toggle('active', mode !== '');
+  }
+}
+
+/* --- Inspect mode: leave first-person, orbit one object, come back --- */
+const inspectReturnPos = new THREE.Vector3();
+const inspectReturnQuat = new THREE.Quaternion();
+const orbit = { target: new THREE.Vector3(), az: 0, el: 0.25, dist: 2, min: 1, max: 3.2 };
+const _orbitPos = new THREE.Vector3();
+const _orbitMat = new THREE.Matrix4();
+const _orbitQuat = new THREE.Quaternion();
+const _upVec = new THREE.Vector3(0, 1, 0);
+
+function orbitPos(out) {
+  const t = orbit.target;
+  out.set(
+    t.x + orbit.dist * Math.cos(orbit.el) * Math.sin(orbit.az),
+    t.y + orbit.dist * Math.sin(orbit.el),
+    t.z + orbit.dist * Math.cos(orbit.el) * Math.cos(orbit.az)
+  );
+  out.x = THREE.MathUtils.clamp(out.x, -2.28, 2.28);
+  out.y = THREE.MathUtils.clamp(out.y, 0.32, 2.38);
+  out.z = THREE.MathUtils.clamp(out.z, -2.58, 2.58);
+  return out;
+}
+function applyOrbitPose() {
+  orbitPos(_orbitPos);
+  playerObject.position.copy(_orbitPos);
+  _orbitMat.lookAt(_orbitPos, orbit.target, _upVec);
+  _orbitQuat.setFromRotationMatrix(_orbitMat);
+  playerObject.quaternion.copy(_orbitQuat);
+  requestRender();
+}
+function enterInspect() {
+  if (state !== 'walking' || !inspectTarget) return;
+  const zone = inspectTarget;
+  inspectReturnPos.copy(playerObject.position);
+  inspectReturnQuat.copy(playerObject.quaternion);
+  Object.keys(keys).forEach((k) => (keys[k] = false));
+  velocity.set(0, 0, 0);
+  state = 'inspect';   // set before unlock() so the unlock handler cannot pause us
+  if (controls.isLocked) controls.unlock();
+  promptEl.classList.add('hidden');
+  promptMode = '';
+  crosshairEl?.classList.add('hidden');
+  touchInteract?.classList.add('hidden');
+  if (isCoarse) touchUI?.classList.add('hidden');
+  minimapEl?.classList.add('hidden');
+  orbit.target.copy(zone.center);
+  orbit.dist = zone.dist;
+  orbit.min = Math.max(0.9, zone.dist * 0.55);
+  orbit.max = zone.dist + 1.3;
+  const dx = playerObject.position.x - zone.center.x;
+  const dz = playerObject.position.z - zone.center.z;
+  orbit.az = Math.atan2(dx, dz);
+  orbit.el = THREE.MathUtils.clamp(Math.atan2(playerObject.position.y - zone.center.y, Math.hypot(dx, dz) || 0.001), 0.06, 0.9);
+  inspectName.textContent = zone.name;
+  inspectDesc.textContent = zone.desc;
+  inspectPanel.classList.remove('hidden');
+  orbitPos(_orbitPos);
+  _orbitMat.lookAt(_orbitPos, orbit.target, _upVec);
+  _orbitQuat.setFromRotationMatrix(_orbitMat);
+  tweenCamera(_orbitPos, _orbitQuat, 0.9, 'inspect-in', () => applyOrbitPose());
+}
+function exitInspect() {
+  if (state !== 'inspect' || cameraTween.active) return;
+  inspectPanel.classList.add('hidden');
+  tweenCamera(inspectReturnPos, inspectReturnQuat, 0.9, 'inspect-out', () => {
+    state = 'walking';
+    crosshairEl?.classList.remove('hidden');
+    minimapEl?.classList.remove('hidden');
+    if (isCoarse) touchUI?.classList.remove('hidden');
+    resumeCameraControl();
+  });
+}
+inspectBack?.addEventListener('click', exitInspect);
+{ /* orbit drag + zoom while inspecting (mouse and touch pointers alike) */
+  const canvas = renderer.domElement;
+  let orbitId = null, orbitX = 0, orbitY = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state !== 'inspect' || cameraTween.active || orbitId !== null) return;
+    orbitId = e.pointerId; orbitX = e.clientX; orbitY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* synthetic ids in tests */ }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== orbitId || state !== 'inspect' || cameraTween.active) return;
+    const dx = e.clientX - orbitX, dy = e.clientY - orbitY;
+    orbitX = e.clientX; orbitY = e.clientY;
+    orbit.az -= dx * 0.005;
+    orbit.el = THREE.MathUtils.clamp(orbit.el + dy * 0.004, -0.12, 1.15);
+    applyOrbitPose();
+  });
+  const orbitEnd = (e) => { if (e.pointerId === orbitId) orbitId = null; };
+  canvas.addEventListener('pointerup', orbitEnd);
+  canvas.addEventListener('pointercancel', orbitEnd);
+  canvas.addEventListener('wheel', (e) => {
+    if (state !== 'inspect' || cameraTween.active) return;
+    orbit.dist = THREE.MathUtils.clamp(orbit.dist * (1 + e.deltaY * 0.001), orbit.min, orbit.max);
+    applyOrbitPose();
+    e.preventDefault();
+  }, { passive: false });
 }
 
 // State
@@ -428,18 +588,54 @@ function lockPointer() {
 }
 
 // After leaving the computer: try to hand control back to the camera immediately.
-// If the browser refuses (no user gesture after Esc), show the bar so one click resumes.
+// If the browser refuses (no user gesture after Esc), drag-look keeps the room
+// walkable and the hint says so — no pause card, no ejection to the fallback.
 function resumeCameraControl() {
   if (state !== 'walking') return;
   if (isCoarse) return;   // touch: nothing to re-lock; HUD + joystick are already live
   lockPointer();
   setTimeout(() => {
-    if (state !== 'walking' || controls.isLocked) return;
-    showPause();
+    if (state === 'walking' && !controls.isLocked) setHudHint(true);
   }, 400);
 }
 
-let lockFailures = 0;
+function setHudHint(dragMode) {
+  if (!hudHint) return;
+  hudHint.textContent = dragMode ? 'Drag to look · Esc pauses' : 'Esc pauses · then you can leave';
+  if (dragMode) {   // the hint pill auto-fades after 7s; restart it so this stays readable
+    hudHint.style.animation = 'none';
+    void hudHint.offsetWidth;
+    hudHint.style.animation = '';
+  }
+}
+
+/* Drag-look fallback for fine pointers when pointer lock is refused (embeds,
+   permissions): drag on the canvas rotates the camera, same YXZ math as the
+   touch path. PointerLockControls re-derives its euler from the camera
+   quaternion on every locked mousemove, so the two never fight. */
+let dragLookId = null, dragLookX = 0, dragLookY = 0, dragMoved = false;
+{
+  const canvas = renderer.domElement;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (isCoarse || state !== 'walking' || controls.isLocked || dragLookId !== null) return;
+    dragLookId = e.pointerId; dragLookX = e.clientX; dragLookY = e.clientY; dragMoved = false;
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* synthetic ids in tests */ }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== dragLookId || state !== 'walking' || controls.isLocked) return;
+    const dx = e.clientX - dragLookX, dy = e.clientY - dragLookY;
+    dragLookX = e.clientX; dragLookY = e.clientY;
+    if (Math.abs(dx) + Math.abs(dy) > 2) dragMoved = true;
+    camera.rotation.order = 'YXZ';
+    camera.rotation.y -= dx * 0.0032;
+    camera.rotation.x -= dy * 0.0032;
+    camera.rotation.x = THREE.MathUtils.clamp(camera.rotation.x, -1.45, 1.45);
+    requestRender();
+  });
+  const dragEnd = (e) => { if (e.pointerId === dragLookId) dragLookId = null; };
+  canvas.addEventListener('pointerup', dragEnd);
+  canvas.addEventListener('pointercancel', dragEnd);
+}
 
 // The pause card is the one guaranteed exit from the room: pointer lock can
 // swallow Esc, an embedded frame can refuse it, but this card always renders.
@@ -579,13 +775,10 @@ function beginWalking() {
   state = 'walking';
   if (isCoarse) { touchUI?.classList.remove('hidden'); return; }   // touch: no pointer lock, joystick + drag-look instead
   lockPointer();
-  // If the browser refuses pointer lock (embedded frame, odd permission state),
-  // say so instead of leaving a dead screen, and offer the standard version.
+  // Pointer lock refused (embedded frame, odd permission state): stay walking
+  // on drag-look and say so in the hint instead of pausing/ejecting the visitor.
   setTimeout(() => {
-    if (state !== 'walking' || controls.isLocked) return;
-    lockFailures += 1;
-    if (lockFailures >= 2) { showFallback(); return; }
-    showPause('The browser did not give the camera the mouse. Click resume, or use the standard version below.');
+    if (state === 'walking' && !controls.isLocked) setHudHint(true);
   }, 600);
 }
 const standingPosePos = new THREE.Vector3();
@@ -837,7 +1030,7 @@ controls.addEventListener('unlock', () => {
   }
 });
 controls.addEventListener('lock', () => {
-  lockFailures = 0;                    // a real lock means the refusal counter is stale
+  setHudHint(false);                   // locked again: hint returns to the Esc wording
   if (state === 'paused') {
     state = 'walking';
     hidePause();
@@ -850,7 +1043,10 @@ enterBtn.addEventListener('click', () => beginWalking());
 resumeBtn?.addEventListener('click', () => beginWalking());
 pauseStandard?.addEventListener('click', showFallback);
 // next click restores pointer lock after shutdown (mouse only; touch uses the joystick)
-renderer.domElement.addEventListener('click', () => { if (state === 'walking' && !controls.isLocked && !isCoarse) lockPointer(); });
+renderer.domElement.addEventListener('click', () => {
+  if (dragMoved) { dragMoved = false; return; }   // that click ended a drag-look, not a tap
+  if (state === 'walking' && !controls.isLocked && !isCoarse) lockPointer();
+});
 osExit.addEventListener('click', closeOS);
 $('#lock-signin')?.addEventListener('click', signIn);
 fallbackClose.addEventListener('click', () => {
@@ -866,6 +1062,8 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (state === 'walking') {
+    if (e.code === 'Escape' && !controls.isLocked && !isCoarse) { showPause(); return; }   // drag-look mode: no browser lock to exit for us
+    if (e.code === 'KeyF' && inspectTarget && !nearComputer) { enterInspect(); return; }
     if (e.code === 'KeyW' || e.code === 'ArrowUp')    keys.f = true;
     if (e.code === 'KeyS' || e.code === 'ArrowDown')  keys.b = true;
     if (e.code === 'KeyA' || e.code === 'ArrowLeft')  keys.l = true;
@@ -874,6 +1072,8 @@ document.addEventListener('keydown', (e) => {
       if (window.__secretNear >= 0 && window.__secretNear !== undefined) collectSecret(window.__secretNear);
       else if (nearComputer) openOS();
     }
+  } else if (state === 'inspect' && (e.code === 'Escape' || e.code === 'KeyF')) {
+    exitInspect();
   } else if ((state === 'os' || state === 'sitting') && e.code === 'Escape') {
     /* Layered dismissal: menu first, then the open app, then stand up. */
     const menu = $('#fable-menu');
@@ -1115,7 +1315,11 @@ if (isCoarse) {
   const lookEnd = (e) => { if (e.pointerId === lookId) lookId = null; };
   canvas.addEventListener('pointerup', lookEnd);
   canvas.addEventListener('pointercancel', lookEnd);
-  touchInteract?.addEventListener('click', () => { if (state === 'walking' && nearComputer) openOS(); });
+  touchInteract?.addEventListener('click', () => {
+    if (state !== 'walking') return;
+    if (nearComputer) openOS();
+    else if (inspectTarget) enterInspect();
+  });
   touchPause?.addEventListener('click', () => { if (state === 'walking') showPause('Paused. Resume when ready, or head back to the page.'); });
 }
 
