@@ -261,8 +261,6 @@
     section { padding: clamp(72px, 8vw, 120px) 0; }
     .sec-head { position: relative; display: flex; align-items: baseline; gap: 16px; padding-bottom: 16px;
       border-bottom: 1px solid var(--line); margin-bottom: clamp(28px, 4vw, 44px); }
-    .sec-index { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; color: var(--amber);
-      border: 1px solid var(--line-w-strong); border-radius: 3px; padding: 4px 9px; background: rgba(232,164,92,.06); align-self: center; }
     .sec-head::before, .sec-head::after { content: "+"; position: absolute; top: -15px; font-family: var(--mono); font-size: 14px; line-height: 1; color: var(--amber); }
     .sec-head::before { left: -3px; } .sec-head::after { right: -3px; }
     .sec-title { font-family: var(--serif); font-size: var(--fs-display); letter-spacing: var(--track-display); line-height: var(--lh-display); font-weight: 400; color: var(--ink); }
@@ -366,7 +364,6 @@
     @keyframes wave { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
     .fig { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px;
       font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-    .proj-index { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: var(--amber); }
     .proj-name a { text-decoration: none; transition: color var(--dur-micro) var(--ease); }
     .plate-proj:hover .proj-name a { color: var(--amber); }
     .built b { color: var(--ink); font-weight: 600; }
@@ -612,7 +609,7 @@
           <a class="feature-play" href="room.html" aria-label="Enter the 3D room"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></a>
         </figure>
         <div class="feature-copy">
-          <p class="kicker">Plate 02 · Interactive 3D Portfolio Room</p>
+          <p class="kicker">Interactive 3D Portfolio Room</p>
           <h2 id="room-title" class="ch-bounce">Walk into the room</h2>
           <p class="feature-p">The room is a first-person space you can move through. WASD and mouse to walk, E at the desk to sit down, and the computer boots into FableOS, an original desktop with a live clock, a calendar, and my projects. Shut it down and you stand back up.</p>
           
@@ -633,7 +630,7 @@
     <div class="wrap">
       <section id="projects" aria-labelledby="projects-title">
         <div class="sec-head">
-          <span class="sec-index">03</span>
+          
           <h2 id="projects-title" class="sec-title">Selected work</h2>
           <span class="sec-rule" aria-hidden="true"></span>
           <span class="sec-note">4 plates</span>
@@ -674,8 +671,7 @@
             </div>
           </div>
           <div class="proj-body">
-            <p class="proj-index">P-01</p>
-            <h3 class="proj-name ch-bounce"><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/splitguard">SplitGuard</a></h3>
+                        <h3 class="proj-name ch-bounce"><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/splitguard">SplitGuard</a></h3>
             <p class="outcome">Catches duplicate rows that leak between train and test splits, before they inflate a model score.</p>
             <p class="built"><b>What I built:</b> a near-duplicate check for scikit-learn datasets that reports the overlapping rows and the accuracy a model would have reported honestly.</p>
             <div class="proj-meta">
@@ -725,8 +721,7 @@
             </div>
           </div>
           <div class="proj-body">
-            <p class="proj-index">P-02</p>
-            <h3 class="proj-name ch-bounce"><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/exam-reminder-ai">Exam Reminder AI</a></h3>
+                        <h3 class="proj-name ch-bounce"><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/exam-reminder-ai">Exam Reminder AI</a></h3>
             <p class="outcome">Turns notes and PDFs into exam questions and a revision schedule you will actually follow.</p>
             <p class="built"><b>What I built:</b> PDF and OCR ingest with pdfplumber and Tesseract, question generation on top, and a local rule-based path that runs with no API key.</p>
             <div class="proj-meta">
@@ -773,8 +768,7 @@
             </div>
           </div>
           <div class="proj-body">
-            <p class="proj-index">P-03</p>
-            <h3 class="proj-name ch-bounce"><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/RegainPlus">RegainPlus</a></h3>
+                        <h3 class="proj-name ch-bounce"><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/RegainPlus">RegainPlus</a></h3>
             <p class="outcome">An offline-first focus and life-tracking app for Android and iOS, with nothing leaving the device.</p>
             <p class="built"><b>What I built:</b> the same product twice, Jetpack Compose on Android and SwiftUI on iOS, with UI state kept in device storage.</p>
             <div class="proj-meta">
@@ -830,8 +824,7 @@
             </div>
           </div>
           <div class="proj-body">
-            <p class="proj-index">P-04</p>
-            <h3 class="proj-name ch-bounce"><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/asl-sign-language">ASL Sign Language Recognition</a></h3>
+                        <h3 class="proj-name ch-bounce"><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/asl-sign-language">ASL Sign Language Recognition</a></h3>
             <p class="outcome">Reads A–Z and 0–9 fingerspelling from a webcam in real time, in Python or straight in the browser.</p>
             <p class="built"><b>What I built:</b> MediaPipe hand landmarks feeding an ONNX classifier, with a Python path for local runs and a browser demo you can try on the spot.</p>
             <div class="proj-meta">
@@ -847,7 +840,7 @@
 
       <section id="open-source" aria-labelledby="oss-title">
         <div class="sec-head">
-          <span class="sec-index">04</span>
+          
           <h2 id="oss-title" class="sec-title">Upstream</h2>
           <span class="sec-rule" aria-hidden="true"></span>
           <span class="sec-note">3 merged / 2 open</span>
@@ -893,7 +886,7 @@
 
       <section id="skills" aria-labelledby="skills-title">
         <div class="sec-head">
-          <span class="sec-index">05</span>
+          
           <h2 id="skills-title" class="sec-title">Stack</h2>
           <span class="sec-rule" aria-hidden="true"></span>
           <span class="sec-note">Stack I have built with</span>
@@ -931,7 +924,6 @@
 
   <footer class="site" id="contact">
     <div class="wrap">
-      <p class="kicker">Plate 07 / Contact</p>
       <h2 class="lets ch-bounce">Let’s talk.</h2>
       <p class="foot-note">Want to build something interactive? Open to internships, hackathons, and remote work — GitHub is the best way to reach me, LinkedIn works too.</p>
 
