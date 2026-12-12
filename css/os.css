@@ -1,19 +1,22 @@
 /* FableOS: simple reliable monitor rectangle; original design. */
 #os {
-  --fos-ink: #f3f4f7;
-  --fos-muted: #9aa0aa;
-  --fos-line: rgba(255,255,255,0.08);
-  --fos-surface: rgba(18,20,26,0.72);
-  --fos-surface-2: rgba(24,27,34,0.82);
-  --fos-accent: #6B3FE7;
-  --fos-accent-weak: rgba(107,63,231,0.22);
-  --fos-danger: #d64545;
-  --fos-ok: #3fe7a0;
+  /* Warm plum-charcoal surfaces (solid — panels must never show the desktop
+     through them); amber accent ties FableOS to the room grade and the
+     homepage dossier palette instead of a generic dev violet. */
+  --fos-ink: #F3EDE2;
+  --fos-muted: #A79B85;
+  --fos-line: rgba(237,226,208,0.13);
+  --fos-surface: #1B1526;
+  --fos-surface-2: #231A33;
+  --fos-accent: #E8A45C;
+  --fos-accent-weak: rgba(232,164,92,0.22);
+  --fos-danger: #E05B5B;
+  --fos-ok: #7FBF8E;
   --u: 1; /* set inline in positionOSOnScreen: max(0.9, min(1.4, width/1000)) */
   position: fixed; left: 0; top: 0; z-index: 30;
   overflow: hidden; border-radius: 3px;
   background: #000; color: var(--fos-ink);
-  font: 400 calc(15px * var(--u))/1.5 Inter, sans-serif;
+  font: 400 calc(15px * var(--u))/1.5 Manrope, sans-serif;
   container-type: inline-size; container-name: os;
   transition: opacity 300ms ease;
 }
@@ -28,9 +31,9 @@
 .os-screen {
   position: absolute; inset: 0; width: 100%; height: 100%;
   overflow: hidden; border-radius: 3px;
-  background: radial-gradient(circle at top left, rgba(107,63,231,0.18), transparent 42%),
-              linear-gradient(145deg, #10131a 0%, #1b1f29 100%);
-  color: #d7dae0;
+  background: radial-gradient(circle at top left, rgba(232,164,92,0.10), transparent 42%),
+              linear-gradient(145deg, #17121F 0%, #211A2E 100%);
+  color: #E3DCCB;
 }
 
 /* boot */
@@ -38,7 +41,7 @@
   position: absolute; inset: 0; z-index: 50;
   display: none; place-content: center; justify-items: center; gap: 12px;
   background: #000; color: #f3f3f4; text-align: center;
-  font-family: JetBrains Mono, monospace;
+  font-family: IBM Plex Mono, monospace;
 }
 .fable-boot:not(.hidden), .fable-shutdown:not(.hidden) { display: grid; animation: boot-fade .45s ease both; }
 @keyframes boot-fade { from { opacity: 0; } to { opacity: 1; } }
@@ -52,7 +55,7 @@
 .fable-boot.hidden, .fable-shutdown.hidden { display: none; }
 .fable-shutdown.blackout > * { opacity: 0; transition: opacity 300ms ease; }
 .firmware { display: none; position: absolute; left: 24px; top: 24px; gap: 3px; color: var(--fos-muted);
-  font-family: "JetBrains Mono", monospace; font-size: calc(13px * var(--u)); line-height: 1.5; text-align: left; }
+  font-family: "IBM Plex Mono", monospace; font-size: calc(13px * var(--u)); line-height: 1.5; text-align: left; }
 .fable-boot.show-firmware .firmware { display: grid; }
 .fable-boot.show-firmware .boot-mark, .fable-boot.show-firmware .fable-spinner { display: none; }
 .fable-boot.show-monogram .firmware { display: none; }
@@ -73,9 +76,9 @@
 /* lock */
 .fable-lock { position: absolute; inset: 0; z-index: 30; display: none; background: #241B4D; overflow: hidden; }
 .fable-lock .wallpaper { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lock-clockblock { position: absolute; left: 24px; bottom: 28px; z-index: 1; color: #FFFFFF; }
+.lock-clockblock { position: absolute; left: 24px; bottom: 28px; z-index: 1; color: #FFFFFF; max-width: 52%; }
 .lock-clockblock .lock-date { display: block; }
-.lock-user { position: absolute; left: 50%; transform: translateX(-50%); bottom: 96px; z-index: 1; display: grid; justify-items: center; gap: 8px; text-align: center;
+.lock-user { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(118px * var(--u)); z-index: 1; display: grid; justify-items: center; gap: 8px; text-align: center;
   padding: 16px 28px 18px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.18);
   background: rgba(20,16,31,0.62); }
 .fable-lock:not(.hidden) { display: grid; animation: lock-in .5s cubic-bezier(.16,1,.3,1) both; }
@@ -88,13 +91,13 @@
 .lock-user { animation-name: lock-user-in; }
 @keyframes lock-user-in { from { opacity: 0; transform: translateX(-50%) translateY(16px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
 .fable-lock.hidden { display: none; }
-.lock-clock { font-family: "JetBrains Mono", monospace; font-size: calc(72px * var(--u)); line-height: 1; font-weight: 500; letter-spacing: -0.02em; color: var(--fos-ink); font-variant-numeric: tabular-nums; }
-.lock-date { font-family: Inter, sans-serif; font-weight: 500; font-size: calc(16px * var(--u)); color: var(--fos-muted); margin-top: 6px; }
+.lock-clock { font-family: "IBM Plex Mono", monospace; font-size: calc(54px * var(--u)); line-height: 1; font-weight: 500; letter-spacing: -0.02em; color: var(--fos-ink); font-variant-numeric: tabular-nums; }
+.lock-date { font-family: Manrope, sans-serif; font-weight: 500; font-size: calc(16px * var(--u)); color: var(--fos-muted); margin-top: 6px; }
 .lock-clockblock .lock-date { margin-top: 6px; color: var(--fos-muted); }
 .initials-circle { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
-  background: linear-gradient(135deg, var(--fos-accent) 0%, #8b63ff 100%); color: #fff;
-  font-family: Inter, sans-serif; font-weight: 600; font-size: calc(20px * var(--u)); }
-.lock-signin { font-family: Inter, sans-serif; font-weight: 500; font-size: calc(13px * var(--u));
+  background: linear-gradient(135deg, #F0BE7E 0%, #C97F3D 100%); color: #171209;
+  font-family: Manrope, sans-serif; font-weight: 600; font-size: calc(20px * var(--u)); }
+.lock-signin { font-family: Manrope, sans-serif; font-weight: 500; font-size: calc(13px * var(--u));
   border: 1px solid var(--fos-line); background: var(--fos-surface); color: var(--fos-ink);
   padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: border-color .18s ease, transform .18s cubic-bezier(.16,1,.3,1); }
 .lock-signin:hover { border-color: var(--fos-accent); transform: translateY(-1px); }
@@ -121,12 +124,14 @@
 .desktop { position: relative; min-height: 0; padding: 18px; }
 .desktop-icons { position: absolute; left: 16px; top: 16px; display: grid; gap: 16px; }
 .desktop-icon { width: 72px; border: 0; background: transparent; color: var(--fos-ink); display: grid; justify-items: center; gap: 6px;
-  font-family: Inter, sans-serif; font-size: calc(13.5px * var(--u)); font-weight: 500; cursor: pointer;
+  font-family: Manrope, sans-serif; font-size: calc(13.5px * var(--u)); font-weight: 500; cursor: pointer;
   transition: transform .14s ease, background-color .18s ease; border-radius: 10px; padding: 4px 2px; }
-.desktop-icon span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Label truncation only for icon buttons (glyph + label); the Now tile also
+   carries .desktop-icon for its JS handler and must be free to wrap. */
+.desktop-icon .app-glyph + span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .desktop-icon:hover { transform: translateY(-2px); }
 .desktop-icon:active { transform: scale(.95); }
-.desktop-icon:focus-visible { outline: 2px solid var(--fos-accent-weak); outline-offset: 2px; }
+.desktop-icon:focus-visible { outline: 2px solid var(--fos-accent); outline-offset: 2px; }
 .app-glyph { width: 40px; height: 40px; display: inline-grid; place-items: center; border-radius: 10px;
   border: 1px solid var(--fos-line); background: rgba(255,255,255,0.03); color: var(--fos-ink);
   transition: background-color .18s ease, transform .18s cubic-bezier(.16,1,.3,1); }
@@ -149,15 +154,15 @@
 .app-panel.open .app-body > *:nth-child(4) { animation-delay: .15s; }
 .app-panel.open .app-body > *:nth-child(n+5) { animation-delay: .2s; }
 @keyframes app-row-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.app-title-bar { height: 44px; flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 14px; border-bottom: 1px solid var(--fos-line); }
-.app-title { display: inline-flex; align-items: center; gap: 8px; font-family: Inter, sans-serif; font-weight: 600;
+.app-title-bar { min-height: 36px; height: calc(44px * var(--u)); flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 14px; border-bottom: 1px solid var(--fos-line); }
+.app-title { display: inline-flex; align-items: center; gap: 8px; font-family: Manrope, sans-serif; font-weight: 600;
   font-size: calc(18px * var(--u)); color: var(--fos-ink); }
 .app-title svg { flex: 0 0 auto; }
 .app-close { margin-left: auto; width: 28px; height: 24px; border: 0; border-radius: 6px; background: transparent; color: var(--fos-muted); cursor: pointer; display: inline-grid; place-items: center; transition: background-color .18s ease, color .18s ease, transform .18s ease; }
 .app-close:hover { background: rgba(214,69,69,0.18); color: var(--fos-danger); }
 .app-close:active { transform: scale(.92); }
-.app-close:focus-visible, .app-title-bar button:focus-visible { outline: 2px solid var(--fos-accent-weak); outline-offset: 2px; }
-.app-body { overflow: auto; padding: calc(22px * var(--u)); color: #d7dae0; font-family: Inter, sans-serif;
+.app-close:focus-visible, .app-title-bar button:focus-visible { outline: 2px solid var(--fos-accent); outline-offset: 2px; }
+.app-body { overflow: auto; padding: calc(22px * var(--u)); color: #E3DCCB; font-family: Manrope, sans-serif;
   font-size: calc(15px * var(--u)); font-weight: 400; line-height: 1.5; max-width: 72ch;
   scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.14) transparent; }
 .app-body p { margin: 0 0 10px; font-size: calc(15px * var(--u)); }
@@ -166,7 +171,7 @@
 #os ::-webkit-scrollbar-track { background: transparent; }
 #os ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 3px; }
 #os ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.24); }
-.app-body h2, .app-body h3 { color: var(--fos-ink); margin: 0 0 6px; font-family: Inter, sans-serif; }
+.app-body h2, .app-body h3 { color: var(--fos-ink); margin: 0 0 6px; font-family: Manrope, sans-serif; }
 .app-body h2 { font-size: calc(20px * var(--u)); font-weight: 600; }
 .app-body h3 { font-size: calc(17px * var(--u)); font-weight: 600; }
 .app-body hr { border: 0; border-top: 1px solid var(--fos-line); margin: 14px 0; }
@@ -175,68 +180,90 @@
 .project { padding: 8px 0; border-bottom: 1px solid var(--fos-line); }
 /* scenic wallpaper + real widgets (time/calendar are generated from Date in JS) */
 .wallpaper { position: absolute; inset: 0; width: 100%; height: 100%; }
-.clock-block { position: absolute; left: 104px; bottom: 16px; color: #FFFFFF; }
-.clock-time { font-size: 42px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
-.clock-date { margin-top: 8px; font-size: 17px; font-weight: 600; }
-.clock-sub { font-size: 14px; color: rgba(255,255,255,0.82); margin-top: 2px; }
-.widgets { position: absolute; top: 12px; right: 16px; width: 288px; max-height: calc(100% - 24px); overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.tile { border: 1px solid rgba(255,255,255,0.16); border-radius: 8px; background: rgba(16,18,26,0.88); padding: 10px; color: #F1F1F3; min-height: 0; font-family: inherit; }
+.clock-block { position: absolute; left: 104px; bottom: 16px; color: #FFFFFF; text-shadow: 0 1px 10px rgba(10,6,18,0.55); }
+.clock-time { font-size: calc(34px * var(--u)); font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.clock-date { margin-top: calc(8px * var(--u)); font-size: calc(15px * var(--u)); font-weight: 600; }
+.clock-sub { font-size: calc(12.5px * var(--u)); color: rgba(255,255,255,0.85); margin-top: 2px; }
+.widgets { position: absolute; top: 12px; right: 16px; width: min(288px, 46%); max-height: calc(100% - 24px); overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.tile { border: 1px solid rgba(255,255,255,0.16); border-radius: 8px; background: rgba(16,18,26,0.88); padding: calc(10px * var(--u)); color: #F1F1F3; min-height: 0; min-width: 0; font-family: inherit; }
 .tile.wide { grid-column: span 2; min-height: 0; }
-.tile.now-tile { width: auto; cursor: pointer; text-align: left; display: grid; justify-items: start; gap: 3px; transition: border-color .18s ease, transform .18s cubic-bezier(.16,1,.3,1); }
-.tile.now-tile:hover { border-color: #5A33D6; transform: translateY(-1px); }
+.tile.now-tile { width: auto; cursor: pointer; text-align: left; display: grid; justify-items: stretch; gap: 3px; transition: border-color .18s ease, transform .18s cubic-bezier(.16,1,.3,1); }
+.tile.now-tile:hover { border-color: var(--fos-accent); transform: translateY(-1px); }
 .tile.now-tile:active { transform: scale(.99); }
-.now-label { font-size: 14px; font-weight: 600; color: #B8BCC6; }
-.now-text { font-size: 14px; line-height: 1.4; color: #E8E8EC; }
-.analog { width: 56px; height: 56px; display: block; margin: 6px auto 0; }
-.cal-head { margin: 6px 0 4px; font-size: 15px; font-weight: 600; }
-.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 13px; line-height: 1.22; color: #D4D6DC; }
+.now-label { font-size: calc(12.5px * var(--u)); font-weight: 600; color: #B8BCC6; }
+.now-text { font-size: calc(13px * var(--u)); line-height: 1.4; color: #E8E8EC; overflow-wrap: anywhere; }
+.cal-head { margin: 6px 0 4px; font-size: calc(14px * var(--u)); font-weight: 600; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; font-size: calc(12px * var(--u)); line-height: 1.22; color: #D4D6DC; }
 .cal-grid .dow { color: #8E93A3; font-weight: 600; }
-.cal-grid .today { background: #5A33D6; color: #FFFFFF; border-radius: 6px; font-weight: 700; }
-.profile-tile { display: flex; align-items: center; gap: 12px; }
-.profile-tile strong { font-size: 16px; }
-.profile-tile p { font-size: 13px; color: #B8BCC6; }
-.initials-circle.small { width: 44px; height: 44px; font-size: 16px; flex: 0 0 auto; }
+.cal-grid .today { background: var(--fos-accent); color: #171209; border-radius: 6px; font-weight: 700; }
+
 
 /* taskbar: 44–60px, surface token, soft bottom highlight, no blur */
 .fable-taskbar { height: clamp(44px, 9%, 60px); min-height: 44px; display: flex; flex-wrap: nowrap; align-items: center;
   gap: 14px; padding: 4px 12px; border-top: 1px solid var(--fos-line); background: var(--fos-surface);
-  box-shadow: inset 0 -1px 0 rgba(255,255,255,0.04); font-family: Inter, sans-serif; }
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,0.04); font-family: Manrope, sans-serif; }
 .menu-button { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--fos-line); border-radius: 8px;
   background: rgba(255,255,255,0.03); color: var(--fos-ink); padding: 6px 12px 6px 8px; cursor: pointer;
-  font-family: Inter, sans-serif; font-weight: 500; font-size: calc(13px * var(--u)); line-height: 1;
+  font-family: Manrope, sans-serif; font-weight: 500; font-size: calc(13px * var(--u)); line-height: 1;
   transition: background-color .18s ease, transform .18s cubic-bezier(.16,1,.3,1); }
 .menu-button:hover { background: rgba(255,255,255,0.06); }
 .menu-button:active { transform: scale(.96); }
-.menu-button:focus-visible { outline: 2px solid var(--fos-accent-weak); outline-offset: 2px; }
+.menu-button:focus-visible { outline: 2px solid var(--fos-accent); outline-offset: 2px; }
 .f-mark { display: inline-grid; place-items: center; width: 24px; height: 24px; color: var(--fos-accent); }
 .pinned-apps { display: flex; gap: 3px; flex-wrap: nowrap; margin: 0 auto; align-items: center; }
 .pinned { position: relative; border: 0; border-radius: 8px; min-width: 32px; min-height: 32px; padding: 5px 8px;
-  background: transparent; color: var(--fos-muted); cursor: pointer; font-family: Inter, sans-serif;
+  background: transparent; color: var(--fos-muted); cursor: pointer; font-family: Manrope, sans-serif;
   font-weight: 500; font-size: calc(13px * var(--u)); white-space: nowrap;
   transition: background-color .18s ease, color .18s ease, transform .18s cubic-bezier(.16,1,.3,1); }
 .pinned:hover { background: rgba(255,255,255,0.05); color: var(--fos-ink); transform: translateY(-1px); }
 .pinned:active { transform: scale(.96); }
-.pinned:focus-visible { outline: 2px solid var(--fos-accent-weak); outline-offset: 2px; }
+.pinned:focus-visible { outline: 2px solid var(--fos-accent); outline-offset: 2px; }
 .pinned svg { vertical-align: -4px; margin-right: 6px; }
 .pinned.active::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 1px; height: 2px; border-radius: 1px; background: var(--fos-accent); }
 .taskbar-right { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; color: var(--fos-muted);
   font-size: calc(13px * var(--u)); white-space: nowrap; }
-.sys-icon { display: inline-flex; align-items: center; color: var(--fos-muted); transition: color .18s ease; }
-.sys-icon:hover { color: var(--fos-ink); }
-#os-clock { font-family: "JetBrains Mono", monospace; font-weight: 500; font-size: calc(13px * var(--u)); letter-spacing: 0.02em; color: var(--fos-ink); }
+.sys-icon { display: inline-flex; align-items: center; color: var(--fos-muted); }
+#os-clock { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: calc(13px * var(--u)); letter-spacing: 0.02em; color: var(--fos-ink); }
 .power-button { border: 0; border-radius: 8px; background: transparent; color: var(--fos-muted); cursor: pointer;
   width: 32px; height: 32px; display: inline-grid; place-items: center;
   transition: background-color .18s ease, color .18s ease, transform .18s cubic-bezier(.16,1,.3,1); }
 .power-button:hover { background: rgba(214,69,69,0.18); color: var(--fos-danger); transform: scale(1.06); }
 .power-button:active { transform: scale(.94); }
-.power-button:focus-visible { outline: 2px solid var(--fos-accent-weak); outline-offset: 2px; }
+.power-button:focus-visible { outline: 2px solid var(--fos-accent); outline-offset: 2px; }
 @container os (max-width: 720px) {
   #lock-date-short { display: none; }
   .pinned svg { display: none; }
   .menu-button { padding: 5px 8px; }
+  .widgets { width: 224px; }
+  .clock-time { font-size: calc(28px * var(--u)); }
+}
+/* Small projected sizes (standing back from the desk): the widget stack and
+   the vertical icon column cannot coexist with the clock, so icons go to a
+   top row, widgets retire (apps stay one click away in the taskbar/menu),
+   and the clock shrinks to the bottom-left corner. */
+@container os (max-width: 560px) {
+  .widgets { display: none; }
+  .desktop-icons { display: flex; flex-direction: row; gap: 8px; left: 12px; top: 12px; }
+  .desktop-icon { width: 58px; font-size: calc(12px * var(--u)); }
+  .app-glyph { width: 34px; height: 34px; }
+  .clock-block { left: 12px; bottom: 12px; }
+  .clock-time { font-size: calc(26px * var(--u)); }
+  .clock-date { font-size: calc(13px * var(--u)); margin-top: 4px; }
+  .clock-sub { display: none; }
+  .lock-clockblock { max-width: 58%; }
+  .lock-user { bottom: calc(104px * var(--u)); padding: 12px 20px 14px; }
+  .initials-circle { width: 52px; height: 52px; }
+  .app-panel { width: 92%; height: 72%; }
+  /* Taskbar at phone-projected widths: icon-only pinned apps (aria-labels in
+     markup), decorative sys-icons retire, so power + clock always fit. */
+  .sys-icon { display: none; }
+  .pinned { font-size: 0; padding: 6px 8px; }
+  .pinned svg { display: block; margin-right: 0; }
+  .taskbar-right { gap: 6px; }
+  .fable-taskbar { gap: 8px; padding: 4px 8px; }
 }
 
-.fable-menu { position: absolute; left: 10px; bottom: calc(9% + 6px); width: 300px; padding: 12px;
+.fable-menu { position: absolute; left: 10px; bottom: calc(9% + 6px); width: min(300px, calc(100% - 20px)); padding: 12px;
   border: 1px solid var(--fos-line); border-radius: 10px; background: var(--fos-surface-2);
   box-shadow: 0 12px 40px rgba(0,0,0,0.45); z-index: 40; }
 .fable-menu:not(.hidden) { animation: menu-in .3s cubic-bezier(.16,1,.3,1) both; }
@@ -245,24 +272,22 @@
 #menu-apps { display: grid; gap: 4px; margin-bottom: 10px; }
 #menu-search { width: 100%; box-sizing: border-box; height: 32px; margin-bottom: 8px; padding: 7px 10px;
   border-radius: 8px; border: 1px solid var(--fos-line); background: rgba(255,255,255,0.03); color: var(--fos-ink);
-  font-family: Inter, sans-serif; font-size: calc(14px * var(--u)); transition: border-color .18s ease; }
+  font-family: Manrope, sans-serif; font-size: calc(14px * var(--u)); transition: border-color .18s ease; }
 #menu-search::placeholder { color: var(--fos-muted); }
-#menu-search:focus { border-color: var(--fos-accent); outline: none; }
+#menu-search:focus { border-color: var(--fos-accent); outline: 2px solid var(--fos-accent); outline-offset: 1px; }
 #menu-apps button { display: flex; align-items: center; gap: 12px; height: 36px; border: 0; border-radius: 8px;
-  border-left: 2px solid transparent; background: transparent; color: #d7dae0; padding: 0 10px; text-align: left;
-  cursor: pointer; font-family: Inter, sans-serif; font-size: calc(14px * var(--u)); font-weight: 500;
+  border-left: 2px solid transparent; background: transparent; color: #E3DCCB; padding: 0 10px; text-align: left;
+  cursor: pointer; font-family: Manrope, sans-serif; font-size: calc(14px * var(--u)); font-weight: 500;
   transition: background-color .18s ease, transform .18s cubic-bezier(.16,1,.3,1), border-color .18s ease; }
 #menu-apps button:hover { background: rgba(255,255,255,0.05); transform: translateX(2px); }
 #menu-apps button:active { transform: scale(.98); }
-#menu-apps button:focus-visible { outline: 2px solid var(--fos-accent-weak); outline-offset: 1px; }
+#menu-apps button:focus-visible { outline: 2px solid var(--fos-accent); outline-offset: 1px; }
 #menu-apps button svg { flex: 0 0 auto; }
 .fable-menu footer { display: flex; justify-content: space-between; align-items: center; color: var(--fos-muted); font-size: calc(13px * var(--u)); }
 #menu-shutdown { border: 1px solid var(--fos-line); border-radius: 8px; background: rgba(255,255,255,0.03);
-  color: var(--fos-ink); padding: 6px 10px; cursor: pointer; font-family: Inter, sans-serif; font-size: calc(13px * var(--u));
+  color: var(--fos-ink); padding: 6px 10px; cursor: pointer; font-family: Manrope, sans-serif; font-size: calc(13px * var(--u));
   transition: background-color .18s ease, color .18s ease; }
 #menu-shutdown:hover { background: rgba(214,69,69,0.18); color: var(--fos-danger); }
-#menu-shutdown:focus-visible, .menu-site:focus-visible { outline: 2px solid var(--fos-accent-weak); outline-offset: 2px; }
-.menu-site { color: var(--fos-accent); font-weight: 600; text-decoration: none; margin-left: auto; margin-right: 12px; font-size: calc(13px * var(--u)); }
-.menu-site:hover { text-decoration: underline; text-underline-offset: 3px; }
+#menu-shutdown:focus-visible { outline: 2px solid var(--fos-accent); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) { #os * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

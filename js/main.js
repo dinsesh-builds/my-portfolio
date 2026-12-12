@@ -764,6 +764,7 @@ function signIn() {   // lock-screen button: clicking enters the desktop
   desktop.classList.remove('hidden');
   bootAnimating = false;
   closeApp();
+  $('#menu-button')?.focus();
   requestRender();
 }
 
@@ -874,8 +875,10 @@ document.addEventListener('keydown', (e) => {
       else if (nearComputer) openOS();
     }
   } else if ((state === 'os' || state === 'sitting') && e.code === 'Escape') {
+    /* Layered dismissal: menu first, then the open app, then stand up. */
     const menu = $('#fable-menu');
-    if (menu && !menu.classList.contains('hidden')) { menu.classList.add('hidden'); return; }
+    if (menu && !menu.classList.contains('hidden')) { closeMenu(); return; }
+    if (appPanel && appPanel.classList.contains('open')) { closeApp(); return; }
     closeOS();
   }
 });
@@ -888,11 +891,11 @@ document.addEventListener('keyup', (e) => {
 
 // Single app panel (only ONE app visible at a time; never draggable)
 const APPS = {
-  about:    { title: 'About',    body: '<h2>About</h2><p>CS graduate (2026), based in Chennai. I build local-first tools for study, accessibility, and focus — small web apps and games that keep your data on the device.</p>' },
-  projects: { title: 'Projects', body: '<article class="project"><h3><a href="https://github.com/dinsesh-builds/splitguard">splitguard</a></h3><p>Find data leakage in scikit-learn datasets. Python.</p></article><article class="project"><h3><a href="https://github.com/dinsesh-builds/exam-reminder-ai">exam-reminder-ai</a></h3><p>Turn notes and PDFs into exam questions and a revision schedule.</p></article><article class="project"><h3><a href="https://github.com/dinsesh-builds/RegainPlus">RegainPlus</a></h3><p>Offline-first focus and life-tracking app for Android and iOS.</p></article><article class="project"><h3><a href="https://github.com/dinsesh-builds/asl-sign-language">asl-sign-language</a></h3><p>Real-time ASL fingerspelling recognition from a webcam.</p></article>' },
-  now:      { title: 'Now',      body: '<p>Building this room, and looking for a remote software or open-source internship.</p>' },
-  contact:  { title: 'Contact',  body: '<p><a href="https://github.com/dinsesh-builds">GitHub</a> · <a href="https://www.linkedin.com/in/dinesh-m-cs/">LinkedIn</a></p>' },
-  notes:    { title: 'Notes',    body: '<p>This room is one Blender bake: walls and the lamp pool are a single lightmap, so the page runs with no real-time lights and no shadow maps. The screen you are reading is a live unlit mesh.</p><p>FableOS is hand-written HTML and CSS — no framework. The clock and the calendar read your real date. Press Esc to stand up, and the next click puts you back in the room.</p>' }
+  about:    { title: 'About',    body: '<h2>About</h2><p>CS graduate (2026) in Chennai. I build useful web tools, interactive systems and browser-based 3D — including this room: one baked lightmap, an original desktop, and no real-time lights.</p>' },
+  projects: { title: 'Projects', body: '<article class="project"><h3><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/splitguard">SplitGuard</a></h3><p>Catches duplicate rows that leak between train and test splits, before they inflate a model score. Python.</p></article><article class="project"><h3><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/exam-reminder-ai">Exam Reminder AI</a></h3><p>Turns notes and PDFs into exam questions and a revision schedule you will actually follow.</p></article><article class="project"><h3><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/RegainPlus">RegainPlus</a></h3><p>Offline-first focus and life-tracking app for Android and iOS, with nothing leaving the device.</p></article><article class="project"><h3><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds/asl-sign-language">ASL Sign Language Recognition</a></h3><p>Reads A–Z and 0–9 fingerspelling from a webcam in real time, in Python or in the browser.</p></article>' },
+  now:      { title: 'Now',      body: '<p>Open to remote internships and hackathons. Building interactive browser 3D and useful local-first tools.</p>' },
+  contact:  { title: 'Contact',  body: '<p><a href="mailto:csdinesh1062006@gmail.com">csdinesh1062006@gmail.com</a></p><p><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds">GitHub</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/dinesh-m-cs/">LinkedIn</a></p>' },
+  notes:    { title: 'Notes',    body: '<p>This room is one Blender bake: walls and the lamp pool are a single lightmap, so the page runs with no real-time lights and no shadow maps. The screen you are reading is a live unlit mesh.</p><p>FableOS is hand-written HTML and CSS — no framework. The clock and the calendar read your real date. Esc closes the open menu or app first; pressing it again stands you up.</p>' }
 };
 const appPanel = $('#app-panel');
 
@@ -913,6 +916,8 @@ function openApp(name) {
   appPanel.dataset.app = name;
   appPanel.querySelector('.app-title').innerHTML = (APP_ICONS[name] || '') + '<span></span>';
   appPanel.querySelector('.app-title span').textContent = app.title;
+  const closeBtn = appPanel.querySelector('.app-close');
+  if (closeBtn) closeBtn.setAttribute('aria-label', 'Close ' + app.title);
   appPanel.querySelector('.app-body').innerHTML = app.body;
   appPanel.classList.add('open');
   updateDock(name);
@@ -939,14 +944,19 @@ function updateDock(activeName) {
 }
 
 document.querySelectorAll('.desktop-icon[data-open]').forEach((b) => b.addEventListener('click', () => openApp(b.dataset.open)));
+function closeMenu() {
+  $('#fable-menu')?.classList.add('hidden');
+  $('#menu-button')?.setAttribute('aria-expanded', 'false');
+}
 document.querySelectorAll('.pinned[data-open], #menu-apps button[data-open]').forEach((b) =>
-  b.addEventListener('click', () => { openApp(b.dataset.open); $('#fable-menu')?.classList.add('hidden'); }));
+  b.addEventListener('click', () => { openApp(b.dataset.open); closeMenu(); }));
 $('#app-close')?.addEventListener('click', closeApp);
 $('#menu-button')?.addEventListener('click', () => {
   const menu = $('#fable-menu');
   if (!menu) return;
   const wasHidden = menu.classList.contains('hidden');
   menu.classList.toggle('hidden');
+  $('#menu-button')?.setAttribute('aria-expanded', String(wasHidden));
   // Reopening starts from a clean list, never yesterday's filter.
   if (wasHidden && menuSearch) {
     menuSearch.value = '';
@@ -965,7 +975,7 @@ menuSearch?.addEventListener('input', () => {
   });
 });
 // Clicking the desktop behind the menu closes it.
-$('.desktop')?.addEventListener('click', () => $('#fable-menu')?.classList.add('hidden'));
+$('.desktop')?.addEventListener('click', () => closeMenu());
 function tickClock() {
   const now = new Date();
   const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -976,9 +986,6 @@ function tickClock() {
   const shortDate = $('#lock-date-short'); if (shortDate) shortDate.textContent = now.toLocaleDateString([], { month:'short', day:'numeric' });
   const deskClock = $('#desktop-clock'); if (deskClock) deskClock.textContent = time;
   const deskDate = $('#desktop-date'); if (deskDate) deskDate.textContent = now.toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' });
-  const hh = $('#hour-hand'), mh = $('#minute-hand');
-  if (mh) mh.setAttribute('transform', 'rotate(' + (now.getMinutes() * 6) + ' 50 50)');
-  if (hh) hh.setAttribute('transform', 'rotate(' + ((now.getHours() % 12) * 30 + now.getMinutes() * 0.5) + ' 50 50)');
   // A session left open past midnight must not keep yesterday's calendar.
   const dayKey = now.toDateString();
   if (dayKey !== lastDayKey) { lastDayKey = dayKey; buildCalendar(); }
