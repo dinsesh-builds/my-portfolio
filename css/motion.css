@@ -26,10 +26,13 @@ body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .hero-title, .sec-title, .feature h2, .lets, .oss-big, .about-head, .proj-name {
   font-feature-settings: "ss01", "liga";
 }
-.mono, .stat .n, .oss-big, .pr-num, .tb-cell dd, .foot-end, .sec-index, .proj-index,
-.sec-note, .proof-row, .kicker, .sec-title, .spec-row dd, .sec-divider { display: flex; justify-content: center; line-height: 0; padding: 0; }
-.sec-divider line { transition: stroke-dashoffset var(--dur-macro) var(--ease); }
-.sec-divider.in line { stroke-dashoffset: 0 !important; }
+/* Tabular numerals only — layout (display/alignment/leading) stays with the
+   inline stylesheet in index.html. A previous pass set display:flex +
+   line-height:0 here, which centered footer cells, split PR numbers onto
+   their own line, and crushed every mono label. */
+.mono, .stat .n, .pr-num, .tb-cell dd, .foot-end, .spec-row dd {
+  font-variant-numeric: tabular-nums;
+}
 
 /* GSAP owns the hero title reveal: the old per-char bounce stands down. */
 .js.gsap-on .hero-title .ch { animation: none; opacity: 1; transform: none; }
@@ -78,6 +81,4 @@ nav.links a:hover::after { transform: scaleX(1); }
   .js .rv:not(.in) { clip-path: none; }
   .status-pill { animation: none; }
   .reveal-mask { clip-path: none; filter: none; }
-  .sec-divider line { transition: none; stroke-dashoffset: 0 !important; }
-  #secNumeral.bump { animation: none; }
 }

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<script type="application/json" id="site-config">{"EMAIL": "csdinesh1062006@gmail.com"}</script>
 <head>
+  <script type="application/json" id="site-config">{"EMAIL": "csdinesh1062006@gmail.com"}</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dinesh M / Creative developer</title>
@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preload" as="image" href="assets/room-poster.jpg" fetchpriority="high" />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
       /* Dossier tokens — warm ink ground, gold hairlines, cream type, orange secondary.
@@ -45,7 +45,7 @@
       --paper: #DED5C6;
       --paper-muted: #9C9484;
       --accent: #E8A45C; /* dossier gold */
-      --accent-2: #9FB4CC; /* muted orange */
+      --accent-2: #9FB4CC; /* moonlight */
       --line-w: rgba(232,164,92,0.20);
       --line-w-strong: rgba(232,164,92,0.42);
       /* legacy aliases (rest of page keeps working) */
@@ -56,7 +56,6 @@
       --line: rgba(232,164,92,0.18);
       --line-soft: rgba(232,164,92,0.09);
       --paper-ink: #17140E;
-      --paper-muted: #5E594E;
       --paper-line: rgba(232,164,92,0.18);
       --amber: #E8A45C;
       --serif: "Instrument Serif", Georgia, serif;
@@ -103,6 +102,7 @@
     .skip:focus { left: 20px; }
     :where(a, button, summary):focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
     main:focus { outline: none; }
+    main:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
     section[id], footer[id] { scroll-margin-top: 76px; }
 
     /* sheet frame: the page is a drawing, these are its crop marks */
@@ -117,8 +117,6 @@
     .grain { position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0.035;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
       background-size: 160px 160px; }
-
-    /* scroll progress bar removed in the motion diet */
 
     /* opening sequence: the sheet is drawn in, then the curtain splits */
     html.intro-lock { overflow: hidden; }
@@ -230,7 +228,6 @@
       gap: clamp(36px, 5vw, 72px); align-items: center; }
     .feature-media { position: relative; margin-bottom: 0; border-radius: 12px; overflow: hidden;
       border: 1px solid rgba(23,20,14,.22); background: #17140E; aspect-ratio: 16 / 9; width: 100%; max-height: min(58vh, 540px); }
-      border: 1px solid rgba(23,20,14,.22); aspect-ratio: 16 / 9; background: #17140E; }
     .feature-media img, .feature-media video { width: 100%; height: 100%; display: block; object-fit: cover; }
     .hotspot { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; z-index: 3; }
     .hotspot::before { content: ""; position: absolute; inset: 11px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px rgba(232,164,92,.35); }
@@ -256,7 +253,7 @@
     .stat { padding: 0 20px; }
     .stat:first-child { padding-left: 0; }
     .stat + .stat { border-left: 1px solid rgba(23,20,14,.18); }
-    .stat .n { display: block; font-family: var(--serif); font-size: clamp(44px, 4.5vw, 64px); line-height: 1; font-weight: 600; color: var(--accent); }
+    .stat .n { display: block; font-family: var(--serif); font-size: clamp(44px, 4.5vw, 64px); line-height: 1; font-weight: 600; color: #96601D; } /* dark amber: #E8A45C is ~2.0:1 on paper, fails large-text 3:1 */
     .stat .cap { display: block; margin-top: 10px; font-family: var(--mono); font-size: 12px; letter-spacing: .02em; line-height: 1.6; color: #5E594E; }
 
     /* sections */
@@ -267,7 +264,7 @@
     .sec-head::before { left: -3px; } .sec-head::after { right: -3px; }
     .sec-title { font-family: var(--serif); font-size: var(--fs-display); letter-spacing: var(--track-display); line-height: var(--lh-display); font-weight: 400; color: var(--ink); }
     .sec-rule { flex: 1; height: 1px; background: var(--line-soft); align-self: center; }
-    .sec-note { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-2); text-align: right; }
+    .sec-note { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-2); text-align: right; }
     .spec-row, .pr-repo, .pr-status { transition: transform var(--dur-meso) var(--ease), color var(--dur-micro) var(--ease); }
     .spec-row:hover dt { color: var(--amber); }
     .js .rv .sec-rule { transform: scaleX(0); transform-origin: left; transition: transform var(--dur-macro) var(--ease) .2s; }
@@ -365,7 +362,7 @@
     @keyframes dashmove { to { stroke-dashoffset: -18; } }
     @keyframes wave { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
     .fig { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px;
-      font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
     .proj-name a { text-decoration: none; transition: color var(--dur-micro) var(--ease); }
     .plate-proj:hover .proj-name a { color: var(--amber); }
     .built b { color: var(--ink); font-weight: 600; }
@@ -415,30 +412,16 @@
     .tb { margin-top: clamp(32px, 4vw, 48px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
       border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
     .tb-cell { position: relative; min-width: 0; min-height: 96px; padding: 24px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-    .tb-cell dt { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+    .tb-cell dt { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
     .tb-cell dd { margin-top: 7px; font-family: var(--mono); font-size: 12.5px; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
     .tb-cell a { text-decoration: none; border-bottom: 1px solid var(--line); }
     .tb-cell a:hover { color: var(--amber); border-bottom-color: var(--amber); }
     .tb-arrow { position: absolute; top: 18px; right: 20px; font-family: var(--mono); font-size: 15px; color: var(--muted); transition: color var(--dur-micro) var(--ease), transform var(--dur-meso) var(--ease); }
     .tb-cell:hover .tb-arrow { color: var(--amber); transform: translate(4px, -4px); }
     .foot-end { display: flex; justify-content: space-between; align-items: center; min-height: 72px; gap: 12px 24px; flex-wrap: wrap; margin-top: 20px;
-      font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+      font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
     .foot-end a { text-decoration: none; color: var(--ink); border-bottom: 1px solid var(--line); transition: color var(--dur-micro) var(--ease), border-color var(--dur-micro) var(--ease), transform var(--dur-meso) var(--ease); }
     .foot-end a:hover { color: var(--amber); border-bottom-color: var(--amber); }
-
-    /* inspection window: og.jpg behind/beside the name, registration marks, caption.
-       Swap the image for a video here later without changing layout. */
-    .inspect { position: relative; max-width: 600px; }
-    .inspect-frame { display: block; position: relative; overflow: hidden; border: 1px solid var(--line-w-strong);
-      border-radius: 4px; background: var(--ink-soft); }
-    .inspect-frame img, .inspect-frame video { width: 100%; height: 100%; display: block; object-fit: cover; aspect-ratio: 16 / 10; }
-    .inspect-frame::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: radial-gradient(320px circle at var(--ix, 50%) var(--iy, 40%), rgba(232,224,210,.14), transparent 70%); }
-    .inspect i { position: absolute; width: 14px; height: 14px; border: 1px solid var(--accent); z-index: 2; }
-    .inspect i:nth-child(1) { left: -7px; top: -7px; border-right: 0; border-bottom: 0; border-top-left-radius: 10px; }
-    .inspect i:nth-child(2) { right: -7px; top: -7px; border-left: 0; border-bottom: 0; border-top-right-radius: 10px; }
-    .inspect i:nth-child(3) { left: -7px; bottom: 27px; border-right: 0; border-top: 0; border-bottom-left-radius: 10px; }
-    .inspect i:nth-child(4) { right: -7px; bottom: 27px; border-left: 0; border-top: 0; border-bottom-right-radius: 10px; }
 
     /* workshop reveal system: masked rises + drawn lines (IO-driven, no bounce) */
     .js .rv { transition: opacity var(--dur-macro) var(--ease), transform var(--dur-macro) var(--ease), filter var(--dur-macro) var(--ease); transition-delay: var(--d, 0ms); }
@@ -453,7 +436,7 @@
     }
     .hero-scrollhint { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 2;
       display: flex; flex-direction: column; align-items: center; gap: 5px;
-      font-family: var(--mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+      font-family: var(--mono); font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
     .hero-scrollhint span { font-size: 15px; line-height: 1; animation: scroll-bob 2.2s ease-in-out infinite; }
     @keyframes scroll-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
     .feature-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 4;
@@ -468,12 +451,19 @@
       transition: background var(--dur-micro) var(--ease), transform var(--dur-meso) var(--ease); }
     .feature-cta:hover { background: #E3BC63; }
     .feature-cta .arrow { font-size: 15px; }
-    @media (max-width: 900px) { .hero-bg { width: 100%; opacity: .8; -webkit-mask-image: none; mask-image: none; } .hero-scrollhint { display: none; } }
+    @media (max-width: 900px) {
+      .hero-bg { width: 100%; opacity: .5; -webkit-mask-image: none; mask-image: none; }
+      .hero-bg::after { background: linear-gradient(180deg, rgba(14,11,8,.42) 0%, rgba(14,11,8,.72) 62%, rgba(14,11,8,.92) 100%); }
+      .hero-scrollhint { display: none; }
+    }
     @media (prefers-reduced-motion: reduce) { .hero-scrollhint span { animation: none; } }
 
     @media (max-width: 1080px) {
       .hero-grid, .feature-grid { grid-template-columns: minmax(0, 1fr); gap: clamp(32px, 5vw, 48px); }
-      .inspect { max-width: 560px; }
+      /* Stack project plates here, not at 760px: at ~820px the 45/55 split squeezes
+         the text column to ~230px and every sentence wraps into a tower. */
+      .plate-proj { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+      .plate-proj.flip { direction: ltr; }
       .about { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .about-facts { grid-column: 1 / -1; }
     }
     @media (max-width: 900px) {
@@ -528,10 +518,9 @@
       .js .rv:not(.in) { opacity: 1; transform: none; }
     }
   </style>
-  <link rel="stylesheet" href="css/motion.css?v=1" />
+  <link rel="stylesheet" href="css/motion.css?v=2" />
 </head>
 <body>
-  <div id="scrollProgress" aria-hidden="true"></div>
   <a class="skip" href="#top">Skip to content</a>
   <div class="intro" id="intro" aria-hidden="true">
     <div class="intro-panel top"></div>
@@ -605,9 +594,9 @@
         <div class="feature-grid">
         <figure class="feature-media">
           <img src="assets/room-poster.jpg" alt="The interactive 3D room: desk, monitor, lamp and wall art in warm baked light" width="1600" height="900" loading="lazy" decoding="async">
-          <span class="hotspot" role="img" style="left:58%;top:62%" tabindex="0" aria-label="Walkable space — WASD and mouse to move"><span class="hot-label">Walkable space</span></span>
-          <span class="hotspot" role="img" style="left:66%;top:44%" tabindex="0" aria-label="FableOS monitor — press E at the desk to boot"><span class="hot-label">FableOS monitor</span></span>
-          <span class="hotspot" role="img" style="left:74%;top:38%" tabindex="0" aria-label="Baked lighting — one Blender lightmap, zero real-time lights"><span class="hot-label">Baked lighting</span></span>
+          <span class="hotspot" role="img" style="left:41%;top:62%" tabindex="0" aria-label="Walkable space — WASD and mouse to move"><span class="hot-label">Walkable space</span></span>
+          <span class="hotspot" role="img" style="left:55%;top:40%" tabindex="0" aria-label="FableOS monitor — press E at the desk to boot"><span class="hot-label">FableOS monitor</span></span>
+          <span class="hotspot" role="img" style="left:42%;top:35%" tabindex="0" aria-label="Baked lighting — one Blender lightmap, zero real-time lights"><span class="hot-label">Baked lighting</span></span>
           <a class="feature-play" href="room.html" aria-label="Enter the 3D room"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></a>
         </figure>
         <div class="feature-copy">
@@ -954,7 +943,6 @@
       const featureMark = document.querySelector('.feature-mark');
       const heroTitleEl = document.querySelector('.hero-title');
       const letsEl = document.querySelector('.lets');
-      const progressEl = document.getElementById('scrollProgress');
 
       let ticking = false;
       const onScroll = () => {
@@ -962,7 +950,6 @@
         ticking = true;
         requestAnimationFrame(() => {
           if (site) site.classList.toggle('scrolled', scrollY > 8);
-          if (progressEl) { const maxScroll = document.documentElement.scrollHeight - innerHeight; progressEl.style.width = (maxScroll > 0 ? (scrollY / maxScroll) * 100 : 0).toFixed(2) + '%'; }
           if (featureSection && featureMark && !reduced) {
             const r = featureSection.getBoundingClientRect();
             const fp = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height)));
@@ -1011,49 +998,10 @@
         s.onerror = () => { /* offline/CDN blocked: native scroll untouched */ };
         document.head.appendChild(s);
       }
-      /* live IST clock in the hero annotations, updated once per minute */
-      const heroClock = document.getElementById('hero-clock');
-      const tickHeroClock = () => {
-        if (!heroClock) return;
-        try {
-          heroClock.textContent = new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }).format(new Date());
-        } catch (e) { /* keep placeholder */ }
-      };
-      tickHeroClock();
-      setInterval(tickHeroClock, 60000);
-
-      /* proof strip: duplicate content for a seamless -50% loop */
-      const proofTrack = document.getElementById('proofTrack');
-      if (proofTrack) proofTrack.innerHTML += proofTrack.innerHTML;
-
       /* stack marquee: duplicate content for a seamless -50% loop */
       const stackTrack = document.getElementById('stackTrack');
       if (stackTrack) stackTrack.innerHTML += stackTrack.innerHTML;
 
-      /* inspection light: the glow inside the room window follows the pointer (<=8px shift) */
-      const inspectEl = document.querySelector('.inspect-frame');
-      if (inspectEl && finePointer && !reduced) {
-        const heroSec = document.querySelector('.hero');
-        let iRect = null, iTick = false, iX = 0, iY = 0;
-        heroSec.addEventListener('pointerenter', () => { iRect = inspectEl.getBoundingClientRect(); });
-        heroSec.addEventListener('pointermove', (e) => {
-          iX = e.clientX; iY = e.clientY;
-          if (iTick) return;
-          iTick = true;
-          requestAnimationFrame(() => {
-            iTick = false;
-            if (!iRect) iRect = inspectEl.getBoundingClientRect();
-            const px = (iX - iRect.left) / iRect.width;
-            const py = (iY - iRect.top) / iRect.height;
-            inspectEl.style.setProperty('--ix', (px * 100).toFixed(1) + '%');
-            inspectEl.style.setProperty('--iy', (py * 100).toFixed(1) + '%');
-          });
-        }, { passive: true });
-        heroSec.addEventListener('pointerleave', () => { iRect = null; });
-      }
-
-      const tickerTrack = document.getElementById('tickerTrack');
-      if (tickerTrack) tickerTrack.innerHTML += tickerTrack.innerHTML;
       const finishIntro = (instant) => {
         document.documentElement.classList.add('ready');
         document.documentElement.classList.remove('intro-lock');
@@ -1254,6 +1202,19 @@
         toggle.setAttribute('aria-label', 'Menu');
       }
     });
+    function closeMenu(refocus) {
+      if (!nav.classList.contains('open')) return;
+      nav.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', 'Menu');
+      if (refocus) toggle.focus();
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeMenu(true);
+    });
+    matchMedia('(min-width: 761px)').addEventListener('change', function (e) {
+      if (e.matches) closeMenu(false);
+    });
   }
   var iris = document.getElementById('iris');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1279,6 +1240,6 @@
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous"></script>
 <script src="js/hero-field.js" defer></script>
-<script src="js/motion.js" defer></script>
+<script src="js/motion.js?v=2" defer></script>
 </body>
 </html>

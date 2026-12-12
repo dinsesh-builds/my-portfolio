@@ -1,5 +1,5 @@
-// Homepage motion system: minimal pointer dot, magnetic CTA, section numerals,
-// dividers, GSAP line-mask reveals, hero scrub. All gated on reduced motion.
+// Homepage motion system: minimal pointer dot, magnetic CTA,
+// GSAP line-mask reveals, hero scrub. All gated on reduced motion.
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(pointer: fine)').matches;
@@ -93,26 +93,6 @@
         el.addEventListener('pointerleave', () => { tx = 0; ty = 0; kick(); });
       });
     }
-  }
-
-  // ---------- Section dividers ----------
-  if ('IntersectionObserver' in window) {
-    const dividerIO = new IntersectionObserver((entries) => {
-      for (const en of entries) {
-        if (en.isIntersecting) {
-          en.target.classList.add('in');
-          dividerIO.unobserve(en.target);
-        }
-      }
-    }, { threshold: 0.4 });
-    document.querySelectorAll('main > section, footer.site').forEach((sec) => {
-      const wrap = document.createElement('div');
-      wrap.className = 'sec-divider';
-      wrap.setAttribute('aria-hidden', 'true');
-      wrap.innerHTML = '<svg viewBox="0 0 480 1" width="480" height="1"><line x1="0" y1="0.5" x2="480" y2="0.5" stroke="#E8A45C" stroke-width="1" stroke-dasharray="480" stroke-dashoffset="480"/></svg>';
-      sec.after(wrap);
-      dividerIO.observe(wrap);
-    });
   }
 
   // ---------- Lenis driven by GSAP ticker (when both present) ----------
