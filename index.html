@@ -180,6 +180,16 @@
       font-size: var(--fs-hero); margin-top: clamp(24px, 3.6vw, 40px); text-wrap: balance; will-change: transform; text-transform: uppercase; }
     .hero-title::after { content: ""; position: absolute; left: 2px; bottom: -14px; height: 2px; width: min(560px, 92%);
       background: linear-gradient(90deg, var(--accent), rgba(232,164,92,0)); }
+    /* Foil pass: one champagne sheen crosses the name once, after the reveal.
+       Restrained by design — no loop, no gradient text at rest. */
+    .hero-title::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
+      color: transparent; -webkit-text-fill-color: transparent;
+      background: linear-gradient(105deg, transparent 38%, rgba(232,164,92,.65) 46%, rgba(255,243,214,1) 50%, rgba(232,164,92,.65) 54%, transparent 62%);
+      background-size: 200% 100%; background-position: 0% 0;
+      -webkit-background-clip: text; background-clip: text; }
+    .js .hero-title::before { content: attr(data-text); }
+    .js.ready .hero-title::before { opacity: 1; animation: hero-foil 1.5s var(--ease) 1.15s forwards; }
+    @keyframes hero-foil { from { background-position: 0% 0; } to { background-position: 110% 0; } }
     .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr);
       align-items: start; margin-top: clamp(28px, 4vw, 48px); }
     .hero-copy { max-width: 680px; }
@@ -338,6 +348,9 @@
     .upstream { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; border-top: 0; }
     .oss-board { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; margin-bottom: clamp(28px, 4vw, 48px); }
     .oss-big { font-family: var(--serif); font-size: clamp(64px, 8vw, 120px); line-height: .9; color: var(--accent); }
+    /* Metal numeral: vertical foil gradient clipped to the glyph, static at rest. */
+    .oss-num { background: linear-gradient(180deg, #F2C07E 0%, #E8A45C 48%, #B97A34 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
     .oss-big small { display: inline-block; margin-left: 16px; vertical-align: middle; font-family: var(--serif); font-size: clamp(20px, 2vw, 30px); font-weight: 400; color: var(--body); }
     .oss-open { display: inline-block; margin-left: 26px; vertical-align: middle; font-family: var(--serif); font-size: clamp(20px, 2vw, 30px); color: var(--accent-2); }
     .oss-open b { font-weight: 600; }
@@ -405,9 +418,8 @@
       background: var(--amber);
       transform: scaleX(0); transform-origin: left; transition: transform var(--dur-macro) var(--ease); }
     .js .rv.lets.in::after, footer.site .lets:hover::after { transform: scaleX(1); }
-    .ch-bounce .ch { display: inline-block; transition: transform var(--dur-meso) var(--ease), color var(--dur-meso) var(--ease); }
-    .ch-bounce .ch:hover { transform: translateY(-7px) rotate(-2deg); color: var(--amber); }
-    .ch-bounce.hero-title .ch:hover, .ch-bounce.lets .ch:hover { transform: translateY(-9px) rotate(-2.5deg); }
+    /* .ch spans exist for the reveal only — no per-letter hover bounce (slop tell). */
+    .ch-bounce .ch { display: inline-block; }
     .foot-note { margin-top: 20px; font-size: 17px; color: var(--muted); max-width: 56ch; }
     .tb { margin-top: clamp(32px, 4vw, 48px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
       border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
@@ -513,12 +525,12 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
       .hero-copy > * { opacity: 1; transform: none; }
       .hero-title .ch { opacity: 1; transform: none; }
-      .grain, #progress { display: none; }
+      .grain, #progress, .hero-title::before { display: none; }
       .feature-mark { transform: none !important; }
       .js .rv:not(.in) { opacity: 1; transform: none; }
     }
   </style>
-  <link rel="stylesheet" href="css/motion.css?v=2" />
+  <link rel="stylesheet" href="css/motion.css?v=3" />
 </head>
 <body>
   <a class="skip" href="#top">Skip to content</a>
@@ -559,7 +571,7 @@
       <canvas class="hero-field" id="heroField" aria-hidden="true"></canvas>
       <div class="wrap">
         <p class="status-pill"><b>Creative developer</b> · Chennai</p>
-        <h1 id="hero-title" class="hero-title ch-bounce">Dinesh M</h1>
+        <h1 id="hero-title" class="hero-title ch-bounce" data-text="Dinesh M">Dinesh M</h1>
 
         <div class="hero-grid">
           <div class="hero-copy">
@@ -602,7 +614,7 @@
         <div class="feature-copy">
           <p class="kicker">Interactive 3D Portfolio Room</p>
           <h2 id="room-title" class="ch-bounce">Walk into the room</h2>
-          <p class="feature-p">The room is a first-person space you can move through. WASD and mouse to walk, E at the desk to sit down, and the computer boots into FableOS, an original desktop with a live clock, a calendar, and my projects. Shut it down and you stand back up.</p>
+          <p class="feature-p" data-filltext data-fill-from="#605949" data-fill-to="#3E3A32">The room is a first-person space you can move through. WASD and mouse to walk, E at the desk to sit down, and the computer boots into FableOS, an original desktop with a live clock, a calendar, and my projects. Shut it down and you stand back up.</p>
           
           <div class="stats">
             <div class="stat"><span class="n">0</span><span class="cap">real-time lights</span></div>
@@ -837,8 +849,8 @@
           <span class="sec-note">3 merged / 2 open</span>
         </div>
         <div class="oss-board">
-          <div class="oss-big">3<small>merged pull requests</small><span class="oss-open"><b>2</b> open</span></div>
-          <p class="oss-note">Real contributions to other people's codebases — the fastest way to learn how production software is reviewed, merged, and maintained.</p>
+          <div class="oss-big"><span class="oss-num">3</span><small>merged pull requests</small><span class="oss-open"><b>2</b> open</span></div>
+          <p class="oss-note" data-filltext data-fill-from="#9C9484" data-fill-to="#E8E0CF">Real contributions to other people's codebases — the fastest way to learn how production software is reviewed, merged, and maintained.</p>
         </div>
         <!-- Email: csdinesh1062006@gmail.com (footer mailto) -->
         <div class="upstream">
@@ -900,8 +912,8 @@
         <div class="about">
           <h2 id="about-title" class="about-head ch-bounce">About</h2>
           <div class="about-body">
-            <p>I am a CS graduate (2026) in Chennai. I work mostly in JavaScript, Python, and Go, and I like software that fixes one specific annoyance: a dataset that leaks, a revision plan that never gets made, a portfolio that is just another page of text.</p>
-            <p>Lately that means Three.js, Blender, and browser-based 3D. The room on this site is one baked lightmap, one original desktop, and no real-time lights. I want to keep building things people can move around in.</p>
+            <p data-filltext data-fill-from="#9C9484" data-fill-to="#E8E0CF">I am a CS graduate (2026) in Chennai. I work mostly in JavaScript, Python, and Go, and I like software that fixes one specific annoyance: a dataset that leaks, a revision plan that never gets made, a portfolio that is just another page of text.</p>
+            <p data-filltext data-fill-from="#9C9484" data-fill-to="#E8E0CF">Lately that means Three.js, Blender, and browser-based 3D. The room on this site is one baked lightmap, one original desktop, and no real-time lights. I want to keep building things people can move around in.</p>
           </div>
           <ul class="about-facts">
             <li>Chennai, India</li>
@@ -1240,6 +1252,6 @@
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous"></script>
 <script src="js/hero-field.js" defer></script>
-<script src="js/motion.js?v=2" defer></script>
+<script src="js/motion.js?v=4" defer></script>
 </body>
 </html>

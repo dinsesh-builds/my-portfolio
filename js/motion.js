@@ -132,9 +132,9 @@
       document.querySelectorAll(HEADINGS.join(',')).forEach((el) => {
         const lines = splitHeading(el);
         const isHero = el.classList.contains('hero-title');
-        gsap.set(lines, { yPercent: 100 });
+        gsap.set(lines, { yPercent: 100, filter: 'blur(7px)' });
         const tween = gsap.to(lines, {
-          yPercent: 0, duration: 0.82, stagger: 0.07, ease: 'expo.out',
+          yPercent: 0, filter: 'blur(0px)', duration: 0.95, stagger: 0.08, ease: 'expo.out',
           scrollTrigger: isHero ? undefined : { trigger: el, start: 'top 78%', once: true, id: 'heading-reveal' },
           delay: isHero ? (replayHero ? 0.35 : 0) : 0
         });
@@ -158,8 +158,28 @@
         });
       }, 2600);
     }
+    /* Scroll-fill text: words brighten muted -> full as the paragraph reads
+       through the viewport. Key paragraphs only ([data-filltext]); both end
+       colors pass WCAG AA on their grounds (data-fill-from/to per element),
+       so the dimmed state stays readable — no near-invisible text. */
+    function setupFillText() {
+      if (!window.SplitText) return;
+      document.querySelectorAll('[data-filltext]').forEach((el) => {
+        const st = SplitText.create(el, { type: 'words' });
+        if (!st.words || !st.words.length) return;
+        /* SplitText labels the <p> and hides the words from AT; a <p> may not
+           carry aria-label, so hand the words back to the accessibility tree. */
+        el.removeAttribute('aria-label');
+        st.words.forEach((w) => w.removeAttribute('aria-hidden'));
+        gsap.fromTo(st.words, { color: el.dataset.fillFrom || '#9C9484' }, {
+          color: el.dataset.fillTo || '#E8E0CF', ease: 'none', stagger: 0.05,
+          scrollTrigger: { trigger: el, start: 'top 84%', end: 'bottom 42%', scrub: 0.4 }
+        });
+      });
+    }
     setupHeadings(true);
     setupBody();
+    setupFillText();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
     addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
 

@@ -40,6 +40,9 @@ body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 /* Italic accent word in display headings (Instrument Serif italic). */
 .sec-title em, .lets em { font-style: italic; color: var(--accent); }
 
+/* Balanced wraps on display type — no single-word widows on the last line. */
+.sec-title, .feature h2, .lets, .proj-name, .about-head { text-wrap: balance; }
+
 /* Nav underline draw. */
 nav.links a { position: relative; }
 nav.links a::after {
