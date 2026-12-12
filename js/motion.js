@@ -128,7 +128,7 @@
   // ---------- GSAP reveals: line-mask wipes on headings, fades on body/cards ----------
   if (hasGsap && window.ScrollTrigger && !reduce) {
     document.documentElement.classList.add('gsap-on');
-    const HEADINGS = ['.hero-title', '.sec-title', '.feature h2', '.about-head', '.lets'];
+    const HEADINGS = ['.hero-title', '.sec-title', '.feature h2', '.about-head', '.lets', '.proj-name'];
     let splits = [];
 
     function splitHeading(el) {
@@ -164,14 +164,24 @@
     function setupBody() {
       const els = gsap.utils.toArray('.rv');
       if (!els.length) return;
-      gsap.set(els, { opacity: 0, y: 18 });
+      gsap.set(els, { opacity: 0, y: 12, clipPath: 'inset(0 0 100% 0)' });
       ScrollTrigger.batch(els, {
         start: 'top 88%', once: true, id: 'body-reveal',
-        onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.6, stagger: 0.05, ease: 'expo.out', overwrite: true })
+        onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', duration: 0.82, stagger: 0.06, ease: 'expo.out', overwrite: true })
       });
+      // Failsafe: never leave content hidden if a trigger misfires (mirrors the CSS-side net).
+      setTimeout(() => {
+        els.forEach((el) => {
+          if (parseFloat(getComputedStyle(el).opacity) === 0) {
+            gsap.to(el, { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', duration: 0.6, ease: 'expo.out', overwrite: false });
+          }
+        });
+      }, 2600);
     }
     setupHeadings(true);
     setupBody();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
+    addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
 
     // Hero image scrub: slow settle + drift across the hero section.
     gsap.fromTo('.hero-bg img', { scale: 1.06, y: 0 }, {

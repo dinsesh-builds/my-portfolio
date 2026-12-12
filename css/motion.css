@@ -31,7 +31,31 @@ body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .sec-divider line { transition: stroke-dashoffset var(--dur-macro) var(--ease); }
 .sec-divider.in line { stroke-dashoffset: 0 !important; }
 
-/* Minimal pointer dot + ambient hero field canvas. */
+/* GSAP owns the hero title reveal: the old per-char bounce stands down. */
+.js.gsap-on .hero-title .ch { animation: none; opacity: 1; transform: none; }
+
+/* Italic accent word in display headings (Instrument Serif italic). */
+.sec-title em, .lets em { font-style: italic; color: var(--accent); }
+
+/* Nav underline draw. */
+nav.links a { position: relative; }
+nav.links a::after {
+  content: ""; position: absolute; left: 0; bottom: 6px; height: 1px; width: 100%;
+  background: var(--accent); transform: scaleX(0); transform-origin: left;
+  transition: transform var(--dur-meso) var(--ease);
+}
+nav.links a:hover { border-bottom-color: transparent; }
+nav.links a:hover::after { transform: scaleX(1); }
+
+/* Button sheen sweep on primary CTAs. */
+.room-target, .feature-cta { position: relative; overflow: hidden; }
+.room-target::before, .feature-cta::before {
+  content: ""; position: absolute; inset: 0; background: rgba(222,213,198,.22);
+  transform: translateX(-101%); transition: transform var(--dur-meso) var(--ease);
+}
+.room-target:hover::before, .feature-cta:hover::before { transform: translateX(0); }
+
+/* Cursor canvases: dust behind, comet+halo in front. */
 .cursor-min {
   position: fixed; left: 0; top: 0; width: 6px; height: 6px; border-radius: 50%;
   background: #DED5C6; opacity: .75; mix-blend-mode: difference;
