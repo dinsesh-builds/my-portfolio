@@ -443,7 +443,7 @@
 
     /* workshop reveal system: masked rises + drawn lines (IO-driven, no bounce) */
     .js .rv { transition: opacity var(--dur-macro) var(--ease), transform var(--dur-macro) var(--ease), filter var(--dur-macro) var(--ease); transition-delay: var(--d, 0ms); }
-    .js .rv:not(.in) { opacity: 0; transform: translateY(24px); filter: blur(4px); }
+    .js .rv:not(.in) { opacity: 0; transform: translateY(24px); }
     .js .rv[data-dir="left"]:not(.in) { transform: translateX(-24px); }
     .js .rv[data-dir="right"]:not(.in) { transform: translateX(24px); }
     .js .rv[data-dir="scale"]:not(.in) { transform: translateY(12px) scale(.98); }
@@ -1004,7 +1004,7 @@
           window.__lenis = new Lenis({
             autoRaf: typeof gsap === 'undefined',
             anchors: { offset: -76 },
-            lerp: 0.09,
+            lerp: 0.13,
             wheelMultiplier: 0.9,
             smoothWheel: true,
             smoothTouch: false,
