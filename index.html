@@ -296,9 +296,9 @@
     .project-placeholder .ph-name { font-family: var(--mono); font-size: clamp(20px, 2.4vw, 30px); font-weight: 500;
       letter-spacing: .04em; text-transform: uppercase; color: var(--paper); }
     .project-placeholder .ph-stat { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); max-width: 36ch; }
-    .project-placeholder .ph-soon { position: absolute; right: 12px; top: 12px; font-family: var(--mono); font-size: 10.5px;
-      letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line-w-strong);
-      border-radius: 4px; padding: 4px 11px; }
+        .project-placeholder .ph-soon { position: static; margin-top: 10px; align-self: flex-end;
+      font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+      border: 1px solid var(--line-w-strong); border-radius: 4px; padding: 4px 11px; }
     .proj-visual.has-shot .project-placeholder { display: none; }
     /* animated demos inside placeholder panels (transform/opacity only) */
     .ph-demo { width: min(88%, 392px); height: auto; margin-bottom: 4px; }
@@ -533,7 +533,6 @@
 </head>
 <body>
   <div id="scrollProgress" aria-hidden="true"></div>
-  <div id="secNumeral" aria-hidden="true">§ 01 — HOMEPAGE</div>
   <a class="skip" href="#top">Skip to content</a>
   <div class="intro" id="intro" aria-hidden="true">
     <div class="intro-panel top"></div>
@@ -613,7 +612,7 @@
           <a class="feature-play" href="room.html" aria-label="Enter the 3D room"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></a>
         </figure>
         <div class="feature-copy">
-          <p class="kicker">Plate R-00 · Interactive 3D Portfolio Room</p>
+          <p class="kicker">Plate 02 · Interactive 3D Portfolio Room</p>
           <h2 id="room-title" class="ch-bounce">Walk into the room</h2>
           <p class="feature-p">The room is a first-person space you can move through. WASD and mouse to walk, E at the desk to sit down, and the computer boots into FableOS, an original desktop with a live clock, a calendar, and my projects. Shut it down and you stand back up.</p>
           
@@ -634,7 +633,7 @@
     <div class="wrap">
       <section id="projects" aria-labelledby="projects-title">
         <div class="sec-head">
-          <span class="sec-index">01</span>
+          <span class="sec-index">03</span>
           <h2 id="projects-title" class="sec-title">Selected work</h2>
           <span class="sec-rule" aria-hidden="true"></span>
           <span class="sec-note">4 plates</span>
@@ -848,7 +847,7 @@
 
       <section id="open-source" aria-labelledby="oss-title">
         <div class="sec-head">
-          <span class="sec-index">02</span>
+          <span class="sec-index">04</span>
           <h2 id="oss-title" class="sec-title">Upstream</h2>
           <span class="sec-rule" aria-hidden="true"></span>
           <span class="sec-note">3 merged / 2 open</span>
@@ -894,7 +893,7 @@
 
       <section id="skills" aria-labelledby="skills-title">
         <div class="sec-head">
-          <span class="sec-index">03</span>
+          <span class="sec-index">05</span>
           <h2 id="skills-title" class="sec-title">Stack</h2>
           <span class="sec-rule" aria-hidden="true"></span>
           <span class="sec-note">Stack I have built with</span>
@@ -932,7 +931,7 @@
 
   <footer class="site" id="contact">
     <div class="wrap">
-      <p class="kicker">Plate 05 / Contact</p>
+      <p class="kicker">Plate 07 / Contact</p>
       <h2 class="lets ch-bounce">Let’s talk.</h2>
       <p class="foot-note">Want to build something interactive? Open to internships, hackathons, and remote work — GitHub is the best way to reach me, LinkedIn works too.</p>
 

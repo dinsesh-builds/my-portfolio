@@ -95,33 +95,6 @@
     }
   }
 
-  // ---------- Section numerals ----------
-  const numeral = document.getElementById('secNumeral');
-  const sections = [
-    ['.hero', '§ 01 — HOMEPAGE'],
-    ['#room', '§ 02 — ROOM'],
-    ['#projects', '§ 03 — PROJECTS'],
-    ['#open-source', '§ 04 — UPSTREAM'],
-    ['#skills', '§ 05 — STACK'],
-    ['#about', '§ 06 — ABOUT'],
-    ['#contact', '§ 07 — CONTACT']
-  ].map(([sel, label]) => ({ el: document.querySelector(sel), label })).filter(s => s.el);
-  if (numeral && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      for (const en of entries) {
-        if (!en.isIntersecting) continue;
-        const s = sections.find(x => x.el === en.target);
-        if (s && numeral.textContent !== s.label) {
-          numeral.textContent = s.label;
-          numeral.classList.remove('bump');
-          void numeral.offsetWidth;
-          numeral.classList.add('bump');
-        }
-      }
-    }, { rootMargin: '-38% 0px -52% 0px', threshold: 0 });
-    sections.forEach(s => io.observe(s.el));
-  }
-
   // ---------- Section dividers ----------
   if ('IntersectionObserver' in window) {
     const dividerIO = new IntersectionObserver((entries) => {
