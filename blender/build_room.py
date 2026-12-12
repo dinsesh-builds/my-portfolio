@@ -266,9 +266,9 @@ def light(name, kind, loc, color, energy, size=0.5, rot=(0, 0, 0), spot=60, blen
     return o
 
 # Palette
-M_WALL      = material("Wall",      srgb("#5a6470"), 0.95)
-M_FLOOR     = material("Floor",     srgb("#4e3426"), 0.55)
-M_CEIL      = material("Ceiling",   srgb("#4b5159"), 1.0)
+M_WALL      = material("Wall",      srgb("#2A2C30"), 0.95)
+M_FLOOR     = material("Floor",     srgb("#3A2A20"), 0.55)
+M_CEIL      = material("Ceiling",   srgb("#232427"), 1.0)
 M_WALNUT    = material("Walnut",    srgb("#6a4530"), 0.45)
 M_WOODDARK  = material("WoodDark",  srgb("#2e2019"), 0.6)
 M_SHELF     = material("Cupboard", srgb("#23262b"), 0.55)
@@ -480,12 +480,25 @@ light(
     'AREA',
     (-W / 2 - 1.2, 0.15, 2.15),
     srgb("#aebdd6"),   # cool moonlight
-    110,                         # Moon 110 cool window accent (warm key dominates)
+    65,                          # Moon 65 cool window rim (warm key dominates)
     size=2.8,
     rot=(0, math.radians(-78), 0)
 )
 
-# (Desk lamp fixture removed with the furniture pass; shell lighting only.)
+# Warm desk-lamp spot: the key light. World pos of the Sculta lamp shade
+# (desk-local (-0.42, 0.08, 1.14) under the rot180 desk placement), aimed at the desk pool.
+_lamp_pos = Vector((1.57, -2.28, 1.18))
+_lamp_tgt = Vector((1.02, -2.02, 0.78))
+light(
+    "LampSpot",
+    'SPOT',
+    tuple(_lamp_pos),
+    srgb("#ffd9a0"),
+    80,
+    rot=tuple((_lamp_tgt - _lamp_pos).to_track_quat('-Z', 'Y').to_euler()),
+    spot=62,
+    blend=0.8
+)
 
 # A low-energy wall bounce replaces the previous 95 W ceiling light.
 # It faces the back wall rather than pointing at the ceiling.
@@ -494,7 +507,7 @@ light(
     'AREA',
     (0.25, -1.65, 1.25),
     srgb("#ba9c83"),
-    160,                       # WallBounce 160
+    70,                        # WallBounce 70
     size=2.4,
     rot=(math.radians(90), 0, 0)
 )
@@ -505,7 +518,7 @@ light(
     'AREA',
     (0.2, D / 2 - 0.35, 1.8),
     srgb("#b6a58c"),   # warm grey fill (bounce off warm surfaces, not blue)
-    75,                        # DoorFill 75
+    30,                        # DoorFill 30
     size=2.2,
     rot=(math.radians(-90), 0, 0)
 )
@@ -517,7 +530,7 @@ light(
     'AREA',
     (0.0, 0.0, H - 0.12),
     srgb("#c8a37e"),   # warm bounce tint, was blue (source of navy murk)
-    85,                        # RoomAmbient 85 across room, not ceiling
+    38,                        # RoomAmbient 38 across room, not ceiling
     size=4.5,
     rot=(math.pi * 0.72, 0, 0)   # tilted forward toward back wall, not straight down
 )
