@@ -91,7 +91,7 @@ const _initSize = stableViewport();
 renderer.setSize(_initSize.w, _initSize.h);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.25;
+renderer.toneMappingExposure = 1.4;
 container.appendChild(renderer.domElement);
 
 // Start at a safe ratio, then adapt to measured frame time.
