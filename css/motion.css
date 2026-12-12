@@ -6,7 +6,7 @@
   --dur-meso: 420ms;
   --dur-macro: 820ms;
   --dur-hero: 1200ms;
-  --fs-hero: clamp(72px, 10vw, 160px);
+  --fs-hero: clamp(56px, 10vw, 180px);
   --fs-display: clamp(44px, 5vw, 88px);
   --fs-title: 28px;
   --fs-body: 17px;
@@ -67,7 +67,7 @@
 /* --- Chrome: scroll progress bar + section numeral + dividers --- */
 #scrollProgress {
   position: fixed; top: 0; left: 0; height: 2px; width: 0;
-  background: #C9A24B; z-index: 300;
+  background: #E8A45C; z-index: 300;
 }
 #secNumeral {
   position: fixed; top: 112px; right: 24px; z-index: 60;

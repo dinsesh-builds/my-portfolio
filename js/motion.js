@@ -136,7 +136,7 @@
       const wrap = document.createElement('div');
       wrap.className = 'sec-divider';
       wrap.setAttribute('aria-hidden', 'true');
-      wrap.innerHTML = '<svg viewBox="0 0 480 1" width="480" height="1"><line x1="0" y1="0.5" x2="480" y2="0.5" stroke="#C9A24B" stroke-width="1" stroke-dasharray="480" stroke-dashoffset="480"/></svg>';
+      wrap.innerHTML = '<svg viewBox="0 0 480 1" width="480" height="1"><line x1="0" y1="0.5" x2="480" y2="0.5" stroke="#E8A45C" stroke-width="1" stroke-dasharray="480" stroke-dashoffset="480"/></svg>';
       sec.after(wrap);
       dividerIO.observe(wrap);
     });
