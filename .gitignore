@@ -1,6 +1,6 @@
-# publishing exclusion: previous GLB backups stay local-only
+# Publishing exclusion: previous GLB backups stay local-only
 assets/room_prev.glb
 assets/room_prev.glb.bak-*
 
-# internal rules — never publish
+# Internal rules â€” never publish
 AGENTS.md
