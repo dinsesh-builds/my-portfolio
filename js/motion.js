@@ -116,6 +116,14 @@
       if (window.SplitText) {
         const st = SplitText.create(el, { type: 'lines', mask: 'lines' });
         lines = st.lines;
+        /* SplitText hides split wrappers from AT and labels the heading — fine
+           for plain headings, broken when the heading contains a focusable
+           link (project names): the link would sit inside aria-hidden. Hand
+           linked headings back to the accessibility tree untouched. */
+        if (el.querySelector('a')) {
+          el.removeAttribute('aria-label');
+          el.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.removeAttribute('aria-hidden'));
+        }
         splits.push({ el, st });
         return lines;
       }
