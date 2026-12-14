@@ -271,18 +271,32 @@
         const isHero = el.classList.contains('hero-title');
         gsap.fromTo(el, { opacity: 0, y: 28, filter: 'blur(6px)' }, {
           opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.95, ease: 'expo.out',
+          clearProps: 'filter',   /* never leave a filter behind: interrupted tweens must not strand blurred text */
           scrollTrigger: isHero ? undefined : { trigger: el, start: 'top 82%', once: true, id: 'heading-reveal' },
           delay: isHero ? (replayHero ? 0.35 : 0) : 0
         });
       });
     }
+    /* Hard failsafe: 3s after load, force every heading fully visible and
+       filter-free — a heading scrolled past mid-blur can never stay blurred. */
+    setTimeout(() => {
+      document.querySelectorAll(HEADINGS.join(',')).forEach((el) => {
+        if (parseFloat(getComputedStyle(el).opacity) < 1 || getComputedStyle(el).filter !== 'none') {
+          gsap.killTweensOf(el);
+          gsap.set(el, { opacity: 1, y: 0, filter: 'none' });
+        }
+      });
+    }, 3000);
     function setupBody() {
       const els = gsap.utils.toArray('.rv');
       if (!els.length) return;
       gsap.set(els, { opacity: 0, y: 12 });
       ScrollTrigger.batch(els, {
         start: 'top 88%', once: true, id: 'body-reveal',
-        onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.82, stagger: 0.06, ease: 'expo.out', overwrite: true })
+        onEnter: (batch) => gsap.to(batch, {
+          opacity: 1, y: 0, duration: 0.82, stagger: 0.06, ease: 'expo.out', overwrite: true,
+          clearProps: 'transform'   /* drop the leftover inline transform once settled */
+        })
       });
       // Failsafe: never leave content hidden if a trigger misfires (mirrors the CSS-side net).
       setTimeout(() => {
