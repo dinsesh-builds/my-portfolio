@@ -21,11 +21,13 @@
     const ctx = canvas.getContext('2d');
     const DPR = Math.min(window.devicePixelRatio || 1, 2);
     let W = 0, H = 0;
+    let prevDirty = null;
     const resizeFx = () => {
       W = innerWidth; H = innerHeight;
       canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
       canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      prevDirty = null;
     };
     resizeFx();
     addEventListener('resize', resizeFx, { passive: true });
@@ -44,13 +46,28 @@
     const step = (t) => {
       const dt = Math.min(50, t - (lastT || t));
       lastT = t;
-      cx += (tx - cx) * 0.28;
-      cy += (ty - cy) * 0.28;
-      ring += (ringT - ring) * 0.18;
+      cx = tx; cy = ty;   // head rides the RAW pointer (zero positional lag; the old 0.28 lerp trailed several frames behind the native cursor)
+      ring += (ringT - ring) * (1 - Math.exp(-dt / 90));   // frame-rate-independent ring easing
       trail.push({ x: cx, y: cy });
-      if (trail.length > 24) trail.shift();
+      if (trail.length > 26) trail.shift();
 
-      ctx.clearRect(0, 0, W, H);
+      /* Clear only the dirty union (last frame + this frame's trail/particle
+         bounds) instead of the full screen — far cheaper at DPR 2. */
+      let minX = cx, minY = cy, maxX = cx, maxY = cy;
+      for (const q of trail) {
+        if (q.x < minX) minX = q.x; if (q.x > maxX) maxX = q.x;
+        if (q.y < minY) minY = q.y; if (q.y > maxY) maxY = q.y;
+      }
+      for (const p of parts) {
+        if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+      }
+      if (prevDirty) {
+        minX = Math.min(minX, prevDirty.minX); minY = Math.min(minY, prevDirty.minY);
+        maxX = Math.max(maxX, prevDirty.maxX); maxY = Math.max(maxY, prevDirty.maxY);
+      }
+      ctx.clearRect(minX - 20, minY - 20, (maxX - minX) + 40, (maxY - minY) + 40);
+      prevDirty = { minX, minY, maxX, maxY };
       for (let i = parts.length - 1; i >= 0; i--) {
         const p = parts[i];
         p.life += dt;
@@ -90,7 +107,8 @@
         ctx.arc(cx, cy, 1.8, 0, 6.2832);
         ctx.fill();
       }
-      const idle = Math.hypot(tx - cx, ty - cy) < 0.4 && parts.length === 0;
+      const collapsed = trail.every((q) => Math.hypot(q.x - cx, q.y - cy) < 2);
+      const idle = collapsed && parts.length === 0;
       if (!idle && !document.hidden) {
         raf = requestAnimationFrame(step);
       } else {
@@ -98,7 +116,9 @@
         lastT = 0;
       }
     };
-    const kick = () => { if (!raf && !document.hidden) { lastT = 0; raf = requestAnimationFrame(step); } };
+    /* Draw the first frame synchronously on pointermove — waiting for the next
+       rAF tick is up to a frame of pure latency before anything appears. */
+    const kick = () => { if (!raf && !document.hidden) { lastT = performance.now(); step(lastT); } };
     addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
       tx = e.clientX; ty = e.clientY;
