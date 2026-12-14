@@ -73,6 +73,7 @@
       font: 400 var(--fs-body, 17px)/var(--lh-body, 1.55) var(--sans);
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+      overflow-x: clip; /* clip (unlike hidden) never turns body into a scroll container — Lenis/ScrollTrigger drive the window */
     }
     /* fixed workshop backdrop: violet light + 24px technical grid (<=4% opacity) */
     .bg-stack { position: fixed; inset: 0; z-index: -2; pointer-events: none;
@@ -964,7 +965,7 @@
         s.onload = () => {
           if (typeof Lenis === 'undefined') return;
           window.__lenis = new Lenis({
-            autoRaf: typeof gsap === 'undefined',
+            autoRaf: true, /* self-driven: the GSAP-ticker wiring in motion.js races this async load and must not be load-bearing */
             anchors: { offset: -76 },
             lerp: 0.13,
             wheelMultiplier: 0.9,
@@ -972,6 +973,7 @@
             smoothTouch: false,
             respectReducedMotion: true
           });
+          window.__lenis.on('scroll', () => { if (window.ScrollTrigger) ScrollTrigger.update(); });
           document.documentElement.classList.add('lenis-on');
         };
         s.onerror = () => { /* offline/CDN blocked: native scroll untouched */ };
