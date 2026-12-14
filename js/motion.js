@@ -332,11 +332,7 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
     addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
 
-    // Hero image scrub: slow settle + drift across the hero section.
-    gsap.fromTo('.hero-bg img', { scale: 1.06, y: 0 }, {
-      scale: 1.0, y: -80, ease: 'none',
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.8 }
-    });
+    /* (Hero image scrub removed with the room poster.) */
 
     /* Resize: nothing is measured or masked any more, so the only job left is
        recalculating trigger positions after breakpoint layout shifts. */

@@ -60,6 +60,7 @@ nav.links a:hover::after { transform: scaleX(1); }
   transform: translateX(-101%); transition: transform var(--dur-meso) var(--ease);
 }
 .room-target:hover::before, .feature-cta:hover::before { transform: translateX(0); }
+/* .room-target is now the hero "View the work" anchor; class name kept for the sheen hook. */
 
 /* Gold line cursor canvas: the trail line + dust particles are drawn in JS. */
 .cursor-fx {

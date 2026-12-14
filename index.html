@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dinesh M / Creative developer</title>
-  <meta name="description" content="Dinesh M, CS graduate (2026) in Chennai. Useful web tools, interactive 3D, and a first-person room built with Three.js and Blender." />
+  <meta name="description" content="Dinesh M, CS graduate (2026) in Chennai. Useful web tools, interactive systems, and browser experiences — plus merged open-source work." />
   <meta name="theme-color" content="#0E0B08" />
   <meta name="author" content="Dinesh M" />
   <script>document.documentElement.classList.add('js');</script>
@@ -14,7 +14,7 @@
   <meta property="og:image" content="https://dinsesh-builds.github.io/my-portfolio/assets/og.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Dinesh M / Creative developer" />
-  <meta name="twitter:description" content="Useful web tools and interactive 3D. A first-person room built with Three.js and Blender, plus merged open-source work." />
+  <meta name="twitter:description" content="Useful web tools and interactive systems, plus merged open-source work. Python, JavaScript, Go." />
   <meta name="twitter:image" content="https://dinsesh-builds.github.io/my-portfolio/assets/og.jpg" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E0B08'/%3E%3Ccircle cx='16' cy='14' r='6' fill='%23C9A24B'/%3E%3Cpath d='M6 25h20' stroke='%23C06A3C' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
   <script type="application/ld+json">
@@ -34,7 +34,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="preload" as="image" href="assets/room-poster.jpg" fetchpriority="high" />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
@@ -155,18 +154,14 @@
     nav.links { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 30px); font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; }
     nav.links a { display: inline-flex; align-items: center; min-height: 48px; text-decoration: none; color: var(--muted); padding: 0; border-bottom: 1px solid transparent; transition: color var(--dur-micro) var(--ease), border-color var(--dur-micro) var(--ease), transform var(--dur-meso) var(--ease); }
     nav.links a:hover { color: var(--ink); border-bottom-color: var(--accent); }
-    nav.links a.nav-room { color: var(--ink); border-bottom-color: var(--line-w-strong); display: inline-flex; align-items: center; gap: 7px; }
-    nav.links a.nav-room svg { color: var(--accent); }
+
 
     /* hero — Living Workshop opening scene */
     .hero { position: relative; isolation: isolate; min-height: 100svh; max-height: 100svh; overflow: hidden;
       padding: clamp(28px, 5vh, 52px) 0 clamp(24px, 4vh, 44px); display: flex; flex-direction: column; justify-content: flex-start; }
     .hero > .wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; }
     .hero .proof-row { margin-top: auto; }
-    .hero-bg { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
-    .hero-bg img, .hero-bg video { width: 100%; height: 100%; object-fit: cover; object-position: 72% 38%; display: block; opacity: .95; filter: saturate(.9) brightness(.95); } /* full-bleed room frame, desk right; the cream band carries the poster + entry */
-    .hero-bg::after { content: ""; position: absolute; inset: 0;
-      background: linear-gradient(90deg, rgba(14,11,8,.94) 0%, rgba(14,11,8,.82) 38%, rgba(14,11,8,.42) 68%, rgba(14,11,8,.18) 100%); }
+    /* Hero ground is the fixed workshop backdrop (.bg-stack/.bg-grid) — no image layer. */
     .status-pill { display: inline-flex; align-items: baseline; gap: 8px; margin-top: 0;
       border: 1px solid var(--line-w-strong); border-radius: 999px; padding: 7px 16px;
       font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); width: fit-content; }
@@ -240,15 +235,10 @@
     .feature-grid { position: relative; display: grid; grid-template-columns: minmax(440px, 1.05fr) minmax(0, 0.95fr);
       gap: clamp(36px, 5vw, 72px); align-items: center; }
     .feature-media { position: relative; margin-bottom: 0; border-radius: 12px; overflow: hidden;
-      border: 1px solid rgba(23,20,14,.22); background: #17140E; aspect-ratio: 16 / 9; width: 100%; max-height: min(58vh, 540px); }
-    .feature-media img, .feature-media video { width: 100%; height: 100%; display: block; object-fit: cover; }
-    .hotspot { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; z-index: 3; }
-    .hotspot::before { content: ""; position: absolute; inset: 13px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(23,20,14,.28); } /* tight marker ring, no soft halo blob */
-    .hotspot .hot-label { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%) translateY(4px);
-      white-space: nowrap; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
-      color: var(--paper); background: rgba(14,11,8,.82); border: 1px solid var(--line-w-strong); border-radius: 999px;
-      padding: 6px 12px; opacity: 0; pointer-events: none; transition: opacity var(--dur-micro) var(--ease), transform var(--dur-micro) var(--ease); }
-    .hotspot:hover .hot-label, .hotspot:focus-visible .hot-label, .hotspot:focus .hot-label { opacity: 1; transform: translateX(-50%) translateY(0); }
+      border: 1px solid rgba(23,20,14,.22); background: #17140E; width: 100%; }
+    .feature-media .spec-table { border-top: 0; padding: 10px 18px; }
+    .feature .spec-table .spec-row { border-bottom-color: rgba(23,20,14,.18); }
+    .feature .spec-k { color: #7A5F26; } .feature .spec-v { color: #3E3A32; } /* spec rows readable on cream */
     .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
     .feature .kicker { color: #7A5F26; }
     .feature h2 { font-family: var(--serif); font-size: var(--fs-display); line-height: var(--lh-display);
@@ -487,8 +477,6 @@
     .feature-cta:hover { background: #E3BC63; }
     .feature-cta .arrow { font-size: 15px; }
     @media (max-width: 900px) {
-      .hero-bg { opacity: .55; }
-      .hero-bg::after { background: linear-gradient(180deg, rgba(14,11,8,.55) 0%, rgba(14,11,8,.78) 62%, rgba(14,11,8,.94) 100%); }
       .hero-scrollhint { display: none; }
     }
     @media (prefers-reduced-motion: reduce) { .hero-scrollhint span { animation: none; } }
@@ -525,11 +513,7 @@
       .stats { grid-template-columns: minmax(0,1fr); gap: 18px; border-top: 0; padding-top: 0; } .stat { padding: 0; } .stat + .stat { border-left: 0; border-top: 1px solid rgba(23,20,14,.18); padding-top: 14px; }
       .outcome { font-size: 17.5px; }
     }
-    .iris { position: fixed; inset: 0; z-index: 200; background: #0E0B08; pointer-events: none; opacity: 0;
-      clip-path: circle(0px at var(--ix, 50%) var(--iy, 50%)); }
-    .iris.go { opacity: 1; transition: clip-path var(--dur-meso) var(--ease); }
-    .iris.go.full { clip-path: circle(150vmax at var(--ix, 50%) var(--iy, 50%)); }
-    .feature-touchnote { display: none; margin-top: 14px; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: #5E594E; }
+
     .nav-toggle { display: none; background: none; border: 0; padding: 12px 10px; cursor: pointer; flex-direction: column; gap: 7px; }
     .nav-toggle span { display: block; width: 26px; height: 2px; background: var(--ink); transition: transform var(--dur-meso) var(--ease), opacity var(--dur-micro) var(--ease); }
     .nav-toggle[aria-expanded="true"] span:first-child { transform: translateY(4.5px) rotate(45deg); }
@@ -583,14 +567,12 @@
         <a href="#skills">Stack</a>
         <a href="#about">About</a>
         <a href="#contact">Contact</a>
-        <a class="nav-room" href="room.html"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg>Room</a>
       </nav>
     </div>
   </header>
 
   <main id="top" tabindex="-1">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-bg" aria-hidden="true"><img src="assets/room-poster.jpg" alt="" width="1600" height="900" fetchpriority="high"></div>
       <canvas class="hero-field" id="heroField" aria-hidden="true"></canvas>
       <div class="wrap">
         <p class="status-pill"><b>Creative developer</b> · Chennai</p>
@@ -598,19 +580,18 @@
 
         <div class="hero-grid">
           <div class="hero-copy">
-            <p class="lead">I build useful software, interactive systems and browser-based 3D experiences.</p>
+            <p class="lead">I build useful software and interactive systems for the browser.</p>
 
             
 
             <div class="hero-links">
-              <a class="room-target magnet" data-magnetic data-cursor="enter" href="room.html"><span class="target-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg></span>Walk into the room</a>
-              <a href="#projects" class="magnet" data-cursor="view">View projects</a>
+              <a class="room-target magnet" data-magnetic data-cursor="enter" href="#projects"><span class="target-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg></span>View the work</a>
+              <a href="#open-source" class="magnet" data-cursor="view">Upstream · 3 merged</a>
             </div>
 
             <ul class="proof-row" aria-label="Proof">
               <li><b>5</b> shipped projects</li>
               <li><b>3</b> merged open-source PRs</li>
-              <li>Interactive 3D room</li>
               <li><span class="amber">Open</span> to internships / hackathons</li>
             </ul>
 
@@ -623,29 +604,28 @@
       <div class="hero-scrollhint" aria-hidden="true">Scroll<span>↓</span></div>
     </section>
 
-    <section class="feature" id="room" data-cursor-tone="light" aria-labelledby="room-title">
-      <span class="feature-mark" aria-hidden="true">ROOM</span>
+    <section class="feature" data-cursor-tone="light" aria-labelledby="statement-title">
+      <span class="feature-mark" aria-hidden="true">WORK</span>
       <div class="wrap">
         <div class="feature-grid">
-        <figure class="feature-media">
-          <img src="assets/room-poster.jpg" alt="The interactive 3D room: desk, monitor, lamp and wall art in warm baked light" width="1600" height="900" loading="lazy" decoding="async">
-          <span class="hotspot" role="img" style="left:41%;top:62%" tabindex="0" aria-label="Walkable space — WASD and mouse to move"><span class="hot-label">Walkable space</span></span>
-          <span class="hotspot" role="img" style="left:55%;top:40%" tabindex="0" aria-label="FableOS monitor — press E at the desk to boot"><span class="hot-label">FableOS monitor</span></span>
-          <span class="hotspot" role="img" style="left:42%;top:35%" tabindex="0" aria-label="Baked lighting — one Blender lightmap, zero real-time lights"><span class="hot-label">Baked lighting</span></span>
-          <a class="feature-play" href="room.html" aria-label="Enter the 3D room"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></a>
-        </figure>
         <div class="feature-copy">
-          <p class="kicker">Interactive 3D Portfolio Room</p>
-          <h2 id="room-title" class="ch-bounce">Walk into the room</h2>
-          <p class="feature-p" data-filltext data-fill-from="#605949" data-fill-to="#3E3A32">The room is a first-person space you can move through. WASD and mouse to walk, E at the desk to sit down, and the computer boots into FableOS, an original desktop with a live clock, a calendar, and my projects. Shut it down and you stand back up.</p>
-          
+          <p class="kicker">How I work</p>
+          <h2 id="statement-title">Small tools,<br><em>finished properly.</em></h2>
+          <p class="feature-p" data-filltext data-fill-from="#605949" data-fill-to="#3E3A32">I pick one specific annoyance — a dataset that leaks, a revision plan nobody makes, a contribution stuck in review — and ship the fix. Python, JavaScript and Go, mostly local-first.</p>
+
           <div class="stats">
-            <div class="stat"><span class="n">0</span><span class="cap">real-time lights</span></div>
-            <div class="stat"><span class="n">6</span><span class="cap">collision zones</span></div>
-            <div class="stat"><span class="n">1</span><span class="cap">original desktop</span></div>
+            <div class="stat"><span class="n">5</span><span class="cap">shipped projects</span></div>
+            <div class="stat"><span class="n">3</span><span class="cap">merged upstream PRs</span></div>
+            <div class="stat"><span class="n">2</span><span class="cap">open contributions</span></div>
           </div>
-          <a class="feature-cta magnet" data-cursor="enter" href="room.html">Enter the room <span class="arrow">→</span></a>
-          <p class="feature-touchnote">Touch controls: left pad to move, drag to look</p>
+          <a class="feature-cta magnet" data-cursor="enter" href="#projects">See the work <span class="arrow">→</span></a>
+        </div>
+        <div class="feature-media" aria-label="What the work looks like">
+          <div class="spec-table">
+            <div class="spec-row"><span class="spec-k">Tools</span><span class="spec-v">Leakage checks, exam planners, habit tracking</span></div>
+            <div class="spec-row"><span class="spec-k">Interfaces</span><span class="spec-v">CLI reports, schedules, mobile apps, webcam ML</span></div>
+            <div class="spec-row"><span class="spec-k">Upstream</span><span class="spec-v">orm-lens · trustgraph · egui-charts · cobra · deedglass</span></div>
+          </div>
         </div>
         </div>
       </div>
@@ -851,7 +831,7 @@
           <h2 id="about-title" class="about-head ch-bounce">About</h2>
           <div class="about-body">
             <p data-filltext data-fill-from="#9C9484" data-fill-to="#E8E0CF">I am a CS graduate (2026) in Chennai. I work mostly in JavaScript, Python, and Go, and I like software that fixes one specific annoyance: a dataset that leaks, a revision plan that never gets made, a portfolio that is just another page of text.</p>
-            <p data-filltext data-fill-from="#9C9484" data-fill-to="#E8E0CF">Lately that means Three.js, Blender, and browser-based 3D. The room on this site is one baked lightmap, one original desktop, and no real-time lights. I want to keep building things people can move around in.</p>
+            <p data-filltext data-fill-from="#9C9484" data-fill-to="#E8E0CF">Most of my stack sits one layer under the page: data checks, document parsing, and small classifiers wired into tools people open every day. I want to keep shipping things that quietly remove friction.</p>
           </div>
           <ul class="about-facts">
             <li>Chennai, India</li>
@@ -872,12 +852,12 @@
         <div class="tb-cell"><dt>Email</dt><dd><a href="mailto:csdinesh1062006@gmail.com">csdinesh1062006@gmail.com</a></dd><span class="tb-arrow" aria-hidden="true">↗</span></div>
         <div class="tb-cell"><dt>GitHub</dt><dd><a target="_blank" rel="noopener noreferrer" href="https://github.com/dinsesh-builds">github.com/dinsesh-builds</a></dd><span class="tb-arrow" aria-hidden="true">↗</span></div>
         <div class="tb-cell"><dt>LinkedIn</dt><dd><a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/dinesh-m-cs/">linkedin.com/in/dinesh-m-cs</a></dd><span class="tb-arrow" aria-hidden="true">↗</span></div>
-        <div class="tb-cell"><dt>Room</dt><dd><a href="room.html">Enter the 3D room</a></dd><span class="tb-arrow" aria-hidden="true">↗</span></div>
+        <div class="tb-cell"><dt>Work</dt><dd><a href="#projects">Selected work</a></dd><span class="tb-arrow" aria-hidden="true">↗</span></div>
       </dl>
 
       <div class="foot-end">
         <span>Dinesh M, 2026</span>
-        <span>Built with Three.js and Blender</span>
+        <span>Python · JavaScript · Go</span>
         <a href="#top">Back to top ↑</a>
       </div>
     </div>
@@ -889,7 +869,7 @@
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const site = document.querySelector('header.site');
 
-      const featureSection = document.getElementById('room');
+      const featureSection = document.querySelector('.feature');
       const featureMark = document.querySelector('.feature-mark');
       const heroTitleEl = document.querySelector('.hero-title');
       const letsEl = document.querySelector('.lets');
@@ -1007,7 +987,7 @@
       } else {
         document.documentElement.classList.add('intro-lock');
         splitText(document.querySelector('.hero-title'));
-        splitText(document.querySelector('#room-title'));
+        splitText(document.querySelector('#statement-title'));
         splitText(document.querySelector('#about-title'));
         document.querySelectorAll('.proj-name.ch-bounce').forEach(splitLinks);
 
@@ -1049,7 +1029,7 @@
             el.addEventListener('pointerleave', () => { el.style.transform = ''; rect = null; });
           });
 
-          document.querySelectorAll('.hero-links a:not([data-magnetic]), .ink-link, .nav-room, .foot-end a').forEach((el) => {
+          document.querySelectorAll('.hero-links a:not([data-magnetic]), .ink-link, .foot-end a').forEach((el) => {
             let rect = null;
             el.addEventListener('pointerenter', () => { rect = el.getBoundingClientRect(); });
             el.addEventListener('pointermove', (e) => {
@@ -1135,7 +1115,6 @@
     })();
   </script>
 
-<div class="iris" id="iris" aria-hidden="true"></div>
 <script>
 (function () {
   var toggle = document.getElementById('navToggle');
@@ -1165,24 +1144,6 @@
     });
     matchMedia('(min-width: 761px)').addEventListener('change', function (e) {
       if (e.matches) closeMenu(false);
-    });
-  }
-  var iris = document.getElementById('iris');
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (iris && !reduce) {
-    document.querySelectorAll('a[href$="room.html"]').forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-        e.preventDefault();
-        var x = e.clientX || window.innerWidth / 2;
-        var y = e.clientY || window.innerHeight / 2;
-        iris.style.setProperty('--ix', x + 'px');
-        iris.style.setProperty('--iy', y + 'px');
-        iris.classList.add('go');
-        void iris.offsetWidth;
-        iris.classList.add('full');
-        setTimeout(function () { location.href = a.href; }, 560);
-      });
     });
   }
 })();

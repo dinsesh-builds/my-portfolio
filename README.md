@@ -1,27 +1,24 @@
 # Dinesh M — Portfolio
 
 Live site: <https://dinsesh-builds.github.io/my-portfolio/>
-3D room: <https://dinsesh-builds.github.io/my-portfolio/room.html>
 
-Creative-developer portfolio: selected projects, upstream open-source work,
-and a walkable first-person 3D room (Three.js + baked Blender lightmap) with
-an original in-room desktop called FableOS.
+Creative-developer portfolio: selected projects with example-output panels,
+upstream open-source work, a stack table, and contact. Single page, no build
+step — static HTML/CSS/JS served by GitHub Pages.
 
 ## Stack
 
 - Languages: Python, JavaScript, TypeScript, Go, Kotlin
-- Web & 3D: Three.js, WebGL, HTML/CSS, FastAPI, REST APIs
-- Modelling: Blender (baked lightmap, zero real-time lights), Sculta
+- Web: HTML/CSS, FastAPI, REST APIs
 - ML & vision: scikit-learn, NumPy, MediaPipe, ONNX, Tesseract OCR
 - Tools: Git, GitHub Pages, Godot (prototypes)
 
 ## Repo layout
 
-- `index.html` — homepage (inline CSS/JS design system in `css/motion.css`)
-- `room.html` — the 3D room + FableOS (`css/style.css`, `css/os.css`, `js/main.js`)
+- `index.html` — the whole site (inline CSS/JS design system, warm ink + cream paper + amber, Instrument Serif / Manrope / IBM Plex Mono)
+- `css/motion.css` — motion + type tokens, cursor FX
 - `js/motion.js`, `js/hero-field.js` — homepage motion system and ambient hero field
-- `blender/build_room.py` — room build + lightmap bake → `assets/room.glb`
-- `assets/` — baked room, poster, and social preview image
+- `assets/` — project screenshots when supplied (auto-swap into the example panels)
 
 ## Run locally
 
@@ -29,10 +26,6 @@ an original in-room desktop called FableOS.
 python -m http.server 8080
 # then open http://localhost:8080/
 ```
-
-Room models are authored with Sculta (declarative pipe scripts), imported
-into Blender, joined with the room shell, and baked to a single lightmap —
-no real-time lights, no shadow maps at runtime.
 
 ## Contact
 
