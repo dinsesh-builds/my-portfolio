@@ -105,63 +105,39 @@
     }
   }
 
-  // ---------- GSAP reveals: line-mask wipes on headings, fades on body/cards ----------
+  // ---------- GSAP reveals: rise+blur on headings, fades on body/cards ----------
+  /* Headings animate as whole elements — deliberately NO SplitText line masks:
+     masks are measured at one width/font, so a resize or webfont swap re-wraps
+     the text inside fixed overflow:hidden boxes and glyphs clip mid-page
+     (the classic "breaks in the middle" responsive bug). Whole-element
+     opacity/y/blur can never clip text at any display size. */
   if (hasGsap && window.ScrollTrigger && !reduce) {
     document.documentElement.classList.add('gsap-on');
     const HEADINGS = ['.hero-title', '.sec-title', '.feature h2', '.about-head', '.lets', '.proj-name'];
-    let splits = [];
 
-    function splitHeading(el) {
-      let lines = null;
-      if (window.SplitText) {
-        const st = SplitText.create(el, { type: 'lines', mask: 'lines' });
-        lines = st.lines;
-        /* SplitText hides split wrappers from AT and labels the heading — fine
-           for plain headings, broken when the heading contains a focusable
-           link (project names): the link would sit inside aria-hidden. Hand
-           linked headings back to the accessibility tree untouched. */
-        if (el.querySelector('a')) {
-          el.removeAttribute('aria-label');
-          el.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.removeAttribute('aria-hidden'));
-        }
-        splits.push({ el, st });
-        return lines;
-      }
-      return [el];
-    }
-    function killHeadings() {
-      for (const s of splits) { try { s.st.revert(); } catch (e) {} }
-      splits = [];
-      ScrollTrigger.getAll().forEach(t => { if (t.vars && t.vars.id === 'heading-reveal') t.kill(); });
-      document.querySelectorAll(HEADINGS.join(',')).forEach(el => gsap.set(el, { clearProps: 'transform,opacity,clipPath,filter' }));
-      document.querySelectorAll('.rv').forEach(el => gsap.set(el, { clearProps: 'transform,opacity' }));
-    }
     function setupHeadings(replayHero) {
       document.querySelectorAll(HEADINGS.join(',')).forEach((el) => {
-        const lines = splitHeading(el);
         const isHero = el.classList.contains('hero-title');
-        gsap.set(lines, { yPercent: 100, filter: 'blur(7px)' });
-        const tween = gsap.to(lines, {
-          yPercent: 0, filter: 'blur(0px)', duration: 0.95, stagger: 0.08, ease: 'expo.out',
-          scrollTrigger: isHero ? undefined : { trigger: el, start: 'top 78%', once: true, id: 'heading-reveal' },
+        gsap.fromTo(el, { opacity: 0, y: 28, filter: 'blur(6px)' }, {
+          opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.95, ease: 'expo.out',
+          scrollTrigger: isHero ? undefined : { trigger: el, start: 'top 82%', once: true, id: 'heading-reveal' },
           delay: isHero ? (replayHero ? 0.35 : 0) : 0
         });
-        if (isHero && !replayHero) tween.progress(1);
       });
     }
     function setupBody() {
       const els = gsap.utils.toArray('.rv');
       if (!els.length) return;
-      gsap.set(els, { opacity: 0, y: 12, clipPath: 'inset(0 0 100% 0)' });
+      gsap.set(els, { opacity: 0, y: 12 });
       ScrollTrigger.batch(els, {
         start: 'top 88%', once: true, id: 'body-reveal',
-        onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', duration: 0.82, stagger: 0.06, ease: 'expo.out', overwrite: true })
+        onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.82, stagger: 0.06, ease: 'expo.out', overwrite: true })
       });
       // Failsafe: never leave content hidden if a trigger misfires (mirrors the CSS-side net).
       setTimeout(() => {
         els.forEach((el) => {
           if (parseFloat(getComputedStyle(el).opacity) === 0) {
-            gsap.to(el, { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', duration: 0.6, ease: 'expo.out', overwrite: false });
+            gsap.to(el, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out', overwrite: false });
           }
         });
       }, 2600);
@@ -197,14 +173,12 @@
       scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.8 }
     });
 
+    /* Resize: nothing is measured or masked any more, so the only job left is
+       recalculating trigger positions after breakpoint layout shifts. */
     let resizeTimer = null;
     addEventListener('resize', () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        killHeadings();
-        setupHeadings(false);
-        ScrollTrigger.refresh();
-      }, 250);
+      resizeTimer = setTimeout(() => ScrollTrigger.refresh(), 200);
     }, { passive: true });
   }
 })();

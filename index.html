@@ -290,10 +290,11 @@
     .plate-proj.flip { direction: rtl; }
     .plate-proj.flip > * { direction: ltr; }
     .plate-proj:last-of-type { margin-bottom: 0; }
-    .proj-visual { border: 1px solid var(--line-w-strong); border-radius: 12px; aspect-ratio: 16 / 10; overflow: hidden; position: relative; background: var(--ink-soft); }
+    .proj-visual { border: 1px solid var(--line-w-strong); border-radius: 12px; overflow: hidden; position: relative; background: var(--ink-soft); } /* height follows the in-flow panel; .has-shot restores the fixed ratio for real screenshots */
+    .proj-visual.has-shot { aspect-ratio: 16 / 10; }
     .proj-visual picture, .proj-visual img.real-shot { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     .proj-visual img.real-shot { object-fit: cover; }
-    .project-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    .project-placeholder { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; /* in-flow: the visual grows with panel content at narrow widths instead of clipping it; aspect-ratio still sizes it when a real shot replaces the panel */
       gap: 10px; text-align: center; padding: 20px; border-top: 2px solid var(--acc, var(--accent));
       background:
         linear-gradient(rgba(232,224,210,.05) 1px, transparent 1px),
@@ -310,7 +311,7 @@
     .proj-visual.has-shot .project-placeholder { display: none; }
     /* Example-output panels: concrete artifacts (report / schedule / app screen)
        instead of abstract diagrams. Honest placeholders until real shots land in assets/. */
-    .ex-panel { width: min(94%, 540px); text-align: left; background: rgba(20,16,11,.72);
+    .ex-panel { width: min(94%, 600px); text-align: left; background: rgba(20,16,11,.72);
       border: 1px solid var(--line-w-strong); border-radius: 10px; padding: 16px 18px; }
     .ex-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
       font-family: var(--mono); font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink);
@@ -345,6 +346,12 @@
       font-family: var(--mono); font-size: 10.5px; color: var(--muted); flex: 1; }
     .ex-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(222,213,198,.25); }
     .ex-dot.on { background: var(--accent); }
+    @media (max-width: 620px) {
+      /* Panel rows stack: id + split chip on line one, quoted text full-width below */
+      .ex-row { flex-wrap: wrap; row-gap: 3px; }
+      .ex-row .ex-text { flex: 1 1 100%; order: 3; }
+      .ex-split { margin-left: auto; }
+    }
     /* animated demos inside placeholder panels (transform/opacity only) */
     .ph-demo { width: min(88%, 392px); height: auto; margin-bottom: 4px; }
     .demo-handwave { animation: demo-wave 4.8s ease-in-out infinite; transform-origin: 155px 70px; }
@@ -1221,6 +1228,6 @@
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous"></script>
 <script src="js/hero-field.js" defer></script>
-<script src="js/motion.js?v=5" defer></script>
+<script src="js/motion.js?v=6" defer></script>
 </body>
 </html>
