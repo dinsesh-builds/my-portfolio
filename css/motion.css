@@ -61,11 +61,10 @@ nav.links a:hover::after { transform: scaleX(1); }
 }
 .room-target:hover::before, .feature-cta:hover::before { transform: translateX(0); }
 
-/* Cursor canvases: dust behind, comet+halo in front. */
-.cursor-min {
-  position: fixed; left: 0; top: 0; width: 6px; height: 6px; border-radius: 50%;
-  background: #DED5C6; opacity: .75; mix-blend-mode: difference;
-  pointer-events: none; z-index: 9999; will-change: transform;
+/* Gold line cursor canvas: the trail line + dust particles are drawn in JS. */
+.cursor-fx {
+  position: fixed; left: 0; top: 0;
+  pointer-events: none; z-index: 9999;
 }
 /* Offscreen project previews cost nothing to paint until they approach. */
 .proj-visual { content-visibility: auto; }

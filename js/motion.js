@@ -1,5 +1,5 @@
-// Homepage motion system: minimal pointer dot, magnetic CTA,
-// GSAP line-mask reveals, hero scrub. All gated on reduced motion.
+// Homepage motion system: gold line cursor, magnetic CTA,
+// GSAP reveals, hero scrub. All gated on reduced motion.
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(pointer: fine)').matches;
@@ -10,39 +10,126 @@
     gsap.config({ nullTargetWarn: false });
   }
 
-  // ---------- Minimal pointer dot: 6px cream circle, difference blend, lerped ----------
+  // ---------- Gold line cursor: tapering comet trail + tiny dust particles ----------
+  /* Canvas overlay, fine pointers only, native cursor kept. The rAF loop runs
+     only while the pointer moves or particles are alive, then stops itself. */
   if (fine && !reduce) {
-    const dot = document.createElement('div');
-    dot.className = 'cursor-min';
-    dot.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(dot);
-    let tx = -100, ty = -100, cx = -100, cy = -100, scale = 1, tScale = 1, alpha = 0.75, tAlpha = 0.75;
-    let raf = null, shown = false;
-    const step = () => {
-      cx += (tx - cx) * 0.14;
-      cy += (ty - cy) * 0.14;
-      scale += (tScale - scale) * 0.18;
-      alpha += (tAlpha - alpha) * 0.18;
-      dot.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0) translate(-50%,-50%) scale(' + scale.toFixed(3) + ')';
-      dot.style.opacity = alpha.toFixed(3);
-      if (Math.abs(tx - cx) > 0.15 || Math.abs(ty - cy) > 0.15 || Math.abs(tScale - scale) > 0.005) {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'cursor-fx';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const DPR = Math.min(window.devicePixelRatio || 1, 2);
+    let W = 0, H = 0;
+    const resizeFx = () => {
+      W = innerWidth; H = innerHeight;
+      canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+      canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    };
+    resizeFx();
+    addEventListener('resize', resizeFx, { passive: true });
+
+    let tx = -100, ty = -100, cx = -100, cy = -100, shown = false;
+    let ring = 6, ringT = 6;
+    let raf = null, lastT = 0;
+    let lastRawX = -100, lastRawY = -100, spawnAcc = 0;
+    const trail = [];
+    const parts = [];
+    const spawn = (x, y) => {
+      if (parts.length > 240) parts.shift();
+      const a = Math.random() * Math.PI * 2, sp = 6 + Math.random() * 26;
+      parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 8, r: 0.6 + Math.random() * 1.4, life: 0, max: 480 + Math.random() * 520 });
+    };
+    const step = (t) => {
+      const dt = Math.min(50, t - (lastT || t));
+      lastT = t;
+      cx += (tx - cx) * 0.28;
+      cy += (ty - cy) * 0.28;
+      ring += (ringT - ring) * 0.18;
+      trail.push({ x: cx, y: cy });
+      if (trail.length > 24) trail.shift();
+
+      ctx.clearRect(0, 0, W, H);
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        p.life += dt;
+        if (p.life >= p.max) { parts.splice(i, 1); continue; }
+        const k = 1 - p.life / p.max;
+        p.x += p.vx * dt / 1000;
+        p.y += p.vy * dt / 1000;
+        p.vx *= 0.98; p.vy = p.vy * 0.98 - 0.0006 * dt;
+        ctx.globalAlpha = k * 0.9;
+        ctx.fillStyle = '#E8A45C';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(0.3, p.r * (0.5 + k * 0.5)), 0, 6.2832);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      if (trail.length > 1) {
+        ctx.lineCap = 'round';
+        for (let pass = 0; pass < 2; pass++) {
+          for (let i = 1; i < trail.length; i++) {
+            const f = i / (trail.length - 1);
+            ctx.strokeStyle = pass === 0 ? 'rgba(150,94,32,' + (0.35 * f).toFixed(3) + ')' : 'rgba(232,164,92,' + (0.85 * f).toFixed(3) + ')';
+            ctx.lineWidth = pass === 0 ? 1 + 2.2 * f : 0.6 + 1.6 * f;
+            ctx.beginPath();
+            ctx.moveTo(trail[i - 1].x, trail[i - 1].y);
+            ctx.lineTo(trail[i].x, trail[i].y);
+            ctx.stroke();
+          }
+        }
+        ctx.strokeStyle = 'rgba(232,164,92,0.9)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, ring, 0, 6.2832);
+        ctx.stroke();
+        ctx.fillStyle = '#F5D9A8';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 1.8, 0, 6.2832);
+        ctx.fill();
+      }
+      const idle = Math.hypot(tx - cx, ty - cy) < 0.4 && parts.length === 0;
+      if (!idle && !document.hidden) {
         raf = requestAnimationFrame(step);
       } else {
         raf = null;
+        lastT = 0;
       }
     };
-    const kick = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(step); };
+    const kick = () => { if (!raf && !document.hidden) { lastT = 0; raf = requestAnimationFrame(step); } };
     addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
       tx = e.clientX; ty = e.clientY;
-      if (!shown) { cx = tx; cy = ty; shown = true; }
+      if (!shown) {
+        cx = tx; cy = ty; shown = true;
+        trail.length = 0;
+        trail.push({ x: cx, y: cy });
+        lastRawX = cx; lastRawY = cy;
+      } else {
+        const jump = Math.hypot(tx - lastRawX, ty - lastRawY);
+        if (jump > 320) {   // pointer warp (tab switch, focus jump): restart the trail instead of streaking
+          cx = tx; cy = ty;
+          trail.length = 0;
+          trail.push({ x: cx, y: cy });
+          spawnAcc = 0;
+        } else {
+          spawnAcc += jump;
+          while (spawnAcc > 18) {
+            spawnAcc -= 18;
+            spawn(tx + (Math.random() - 0.5) * 8, ty + (Math.random() - 0.5) * 8);
+          }
+        }
+        lastRawX = tx; lastRawY = ty;
+      }
       const hot = e.target.closest && e.target.closest('a, button, [data-magnetic]');
-      tScale = hot ? 2.2 : 1;
-      tAlpha = hot ? 0.25 : 0.75;
+      ringT = hot ? 11 : 6;
       kick();
     }, { passive: true });
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && raf) { cancelAnimationFrame(raf); raf = null; }
+      if (document.hidden && raf) { cancelAnimationFrame(raf); raf = null; lastT = 0; }
+      else if (!document.hidden) kick();
     });
   }
 
