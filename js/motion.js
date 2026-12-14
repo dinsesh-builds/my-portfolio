@@ -10,9 +10,11 @@
     gsap.config({ nullTargetWarn: false });
   }
 
-  // ---------- Gold line cursor: tapering comet trail + tiny dust particles ----------
-  /* Canvas overlay, fine pointers only, native cursor kept. The rAF loop runs
-     only while the pointer moves or particles are alive, then stops itself. */
+  // ---------- Gold comet cursor: spring head, additive tapering trail, spark dust ----------
+  /* Modeled on award-site comet cursors: a critically-damped spring head (fast
+     enough that lag reads as weight, not delay), a midpoint-smoothed tapering
+     trail that thins with speed and retracts by age, and soft-sprite sparks
+     flung backward with mass-based drag. Fine pointers only; loop sleeps idle. */
   if (fine && !reduce) {
     const canvas = document.createElement('canvas');
     canvas.className = 'cursor-fx';
@@ -20,8 +22,7 @@
     document.body.appendChild(canvas);
     const ctx = canvas.getContext('2d');
     const DPR = Math.min(window.devicePixelRatio || 1, 2);
-    let W = 0, H = 0;
-    let prevDirty = null;
+    let W = 0, H = 0, prevDirty = null;
     const resizeFx = () => {
       W = innerWidth; H = innerHeight;
       canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
@@ -32,28 +33,60 @@
     resizeFx();
     addEventListener('resize', resizeFx, { passive: true });
 
-    let tx = -100, ty = -100, cx = -100, cy = -100, shown = false;
-    let ring = 6, ringT = 6;
+    /* Soft round sprite: hard-edged circles are what read as fake. */
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 64;
+    {
+      const sctx = sprite.getContext('2d');
+      const g = sctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, 'rgba(255,240,205,1)');
+      g.addColorStop(0.35, 'rgba(246,196,120,0.55)');
+      g.addColorStop(1, 'rgba(232,164,92,0)');
+      sctx.fillStyle = g;
+      sctx.fillRect(0, 0, 64, 64);
+    }
+
+    let tx = -100, ty = -100, shown = false;
+    let hx = -100, hy = -100, hvx = 0, hvy = 0;   // spring head position + velocity (px/s)
+    let pvx = 0, pvy = 0;                          // smoothed raw pointer velocity (px/s)
+    let lastMoveT = 0, lastRawX = -100, lastRawY = -100, spawnAcc = 0;
+    let glow = 24, glowT = 24;
     let raf = null, lastT = 0;
-    let lastRawX = -100, lastRawY = -100, spawnAcc = 0;
     const trail = [];
     const parts = [];
+    const STIFF = 340, DAMP = 2 * 1.02 * Math.sqrt(STIFF);   // near-critical damping: settles fast, no overshoot ring
     const spawn = (x, y) => {
-      if (parts.length > 240) parts.shift();
-      const a = Math.random() * Math.PI * 2, sp = 6 + Math.random() * 26;
-      parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 8, r: 0.6 + Math.random() * 1.4, life: 0, max: 480 + Math.random() * 520 });
+      if (parts.length > 130) parts.shift();
+      const sp = Math.hypot(pvx, pvy);
+      const back = Math.atan2(pvy, pvx) + Math.PI + (Math.random() - 0.5) * 2.1;
+      const mass = 0.6 + Math.pow(Math.random(), 2) * 1.5;
+      const spd = (18 + Math.random() * 70) * (0.35 + Math.min(1, sp / 900) * 0.9);
+      parts.push({
+        x, y,
+        vx: pvx * 0.18 + Math.cos(back) * spd,
+        vy: pvy * 0.18 + Math.sin(back) * spd,
+        m: mass, size: 4.5 + 5.5 * Math.cbrt(mass), life: 0, max: 420 + 360 * mass
+      });
     };
     const step = (t) => {
-      const dt = Math.min(50, t - (lastT || t));
+      const dtMs = Math.min(50, t - (lastT || t));
       lastT = t;
-      cx = tx; cy = ty;   // head rides the RAW pointer (zero positional lag; the old 0.28 lerp trailed several frames behind the native cursor)
-      ring += (ringT - ring) * (1 - Math.exp(-dt / 90));   // frame-rate-independent ring easing
-      trail.push({ x: cx, y: cy });
-      if (trail.length > 26) trail.shift();
+      const dt = dtMs / 1000;
+      const subs = dt > 0.02 ? 2 : 1, sdt = dt / subs;
+      for (let s = 0; s < subs; s++) {
+        hvx += ((tx - hx) * STIFF - hvx * DAMP) * sdt;
+        hvy += ((ty - hy) * STIFF - hvy * DAMP) * sdt;
+        hx += hvx * sdt; hy += hvy * sdt;
+      }
+      if (Math.hypot(tx - hx, ty - hy) < 0.05 && Math.hypot(hvx, hvy) < 2) { hx = tx; hy = ty; hvx = 0; hvy = 0; }
+      glow += (glowT - glow) * (1 - Math.exp(-dtMs / 110));
+      const now = t;
+      const lastPt = trail[trail.length - 1];
+      if (!lastPt || Math.hypot(hx - lastPt.x, hy - lastPt.y) > 2.5) trail.push({ x: hx, y: hy, t: now });
+      while (trail.length && now - trail[0].t > 430) trail.shift();
+      if (trail.length > 44) trail.splice(0, trail.length - 44);
 
-      /* Clear only the dirty union (last frame + this frame's trail/particle
-         bounds) instead of the full screen — far cheaper at DPR 2. */
-      let minX = cx, minY = cy, maxX = cx, maxY = cy;
+      let minX = hx, minY = hy, maxX = hx, maxY = hy;
       for (const q of trail) {
         if (q.x < minX) minX = q.x; if (q.x > maxX) maxX = q.x;
         if (q.y < minY) minY = q.y; if (q.y > maxY) maxY = q.y;
@@ -66,49 +99,56 @@
         minX = Math.min(minX, prevDirty.minX); minY = Math.min(minY, prevDirty.minY);
         maxX = Math.max(maxX, prevDirty.maxX); maxY = Math.max(maxY, prevDirty.maxY);
       }
-      ctx.clearRect(minX - 20, minY - 20, (maxX - minX) + 40, (maxY - minY) + 40);
+      ctx.clearRect(minX - 30, minY - 30, (maxX - minX) + 60, (maxY - minY) + 60);
       prevDirty = { minX, minY, maxX, maxY };
+
+      ctx.globalCompositeOperation = 'lighter';
       for (let i = parts.length - 1; i >= 0; i--) {
         const p = parts[i];
-        p.life += dt;
+        p.life += dtMs;
         if (p.life >= p.max) { parts.splice(i, 1); continue; }
-        const k = 1 - p.life / p.max;
-        p.x += p.vx * dt / 1000;
-        p.y += p.vy * dt / 1000;
-        p.vx *= 0.98; p.vy = p.vy * 0.98 - 0.0006 * dt;
-        ctx.globalAlpha = k * 0.9;
-        ctx.fillStyle = '#E8A45C';
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, Math.max(0.3, p.r * (0.5 + k * 0.5)), 0, 6.2832);
-        ctx.fill();
+        const drag = Math.exp(-dtMs / (150 + 170 * p.m));
+        p.vx *= drag; p.vy *= drag;
+        p.vy += 26 * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        const lf = p.life / p.max;
+        ctx.globalAlpha = Math.pow(Math.sin(Math.PI * Math.min(1, lf)), 0.8) * 0.6;
+        const size = p.size * (1.15 - 0.65 * lf);
+        ctx.drawImage(sprite, p.x - size / 2, p.y - size / 2, size, size);
       }
+      ctx.globalAlpha = 0.5;
+      ctx.drawImage(sprite, hx - glow / 2, hy - glow / 2, glow, glow);
+      ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
 
       if (trail.length > 1) {
+        const speed = Math.hypot(hvx, hvy);
+        const wScale = Math.min(1.25, Math.max(0.55, 1.25 - speed / 1400));
         ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const mids = [];
+        for (let i = 0; i < trail.length - 1; i++) mids.push({ x: (trail[i].x + trail[i + 1].x) / 2, y: (trail[i].y + trail[i + 1].y) / 2 });
+        const pts = [trail[0], ...mids, trail[trail.length - 1]];
         for (let pass = 0; pass < 2; pass++) {
-          for (let i = 1; i < trail.length; i++) {
-            const f = i / (trail.length - 1);
-            ctx.strokeStyle = pass === 0 ? 'rgba(150,94,32,' + (0.35 * f).toFixed(3) + ')' : 'rgba(232,164,92,' + (0.85 * f).toFixed(3) + ')';
-            ctx.lineWidth = pass === 0 ? 1 + 2.2 * f : 0.6 + 1.6 * f;
+          for (let i = 1; i < pts.length; i++) {
+            const f = i / (pts.length - 1);
+            const ageFade = Math.max(0, 1 - (now - trail[Math.min(trail.length - 1, i)].t) / 430);
+            ctx.strokeStyle = pass === 0
+              ? 'rgba(150,94,32,' + (0.30 * f * ageFade).toFixed(3) + ')'
+              : 'rgba(232,164,92,' + (0.9 * Math.pow(Math.max(0, f * ageFade), 1.3)).toFixed(3) + ')';
+            ctx.lineWidth = (pass === 0 ? 1.2 + 3.4 * f : 0.5 + 2.1 * Math.pow(f, 1.4)) * wScale * (0.4 + 0.6 * ageFade);
             ctx.beginPath();
-            ctx.moveTo(trail[i - 1].x, trail[i - 1].y);
-            ctx.lineTo(trail[i].x, trail[i].y);
+            ctx.moveTo(pts[i - 1].x, pts[i - 1].y);
+            ctx.lineTo(pts[i].x, pts[i].y);
             ctx.stroke();
           }
         }
-        ctx.strokeStyle = 'rgba(232,164,92,0.9)';
-        ctx.lineWidth = 1.4;
+        ctx.fillStyle = '#FFF1D6';
         ctx.beginPath();
-        ctx.arc(cx, cy, ring, 0, 6.2832);
-        ctx.stroke();
-        ctx.fillStyle = '#F5D9A8';
-        ctx.beginPath();
-        ctx.arc(cx, cy, 1.8, 0, 6.2832);
+        ctx.arc(hx, hy, 1.6, 0, 6.2832);
         ctx.fill();
       }
-      const collapsed = trail.every((q) => Math.hypot(q.x - cx, q.y - cy) < 2);
-      const idle = collapsed && parts.length === 0;
+      const idle = Math.hypot(hvx, hvy) < 2 && Math.hypot(tx - hx, ty - hy) < 0.6 && parts.length === 0 && trail.length === 0;
       if (!idle && !document.hidden) {
         raf = requestAnimationFrame(step);
       } else {
@@ -116,35 +156,39 @@
         lastT = 0;
       }
     };
-    /* Draw the first frame synchronously on pointermove — waiting for the next
-       rAF tick is up to a frame of pure latency before anything appears. */
     const kick = () => { if (!raf && !document.hidden) { lastT = performance.now(); step(lastT); } };
     addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
-      tx = e.clientX; ty = e.clientY;
+      const nx = e.clientX, ny = e.clientY;
+      const nowT = e.timeStamp || performance.now();
       if (!shown) {
-        cx = tx; cy = ty; shown = true;
-        trail.length = 0;
-        trail.push({ x: cx, y: cy });
-        lastRawX = cx; lastRawY = cy;
+        tx = nx; ty = ny; hx = nx; hy = ny; hvx = 0; hvy = 0;
+        shown = true;
+        lastRawX = nx; lastRawY = ny; lastMoveT = nowT;
       } else {
-        const jump = Math.hypot(tx - lastRawX, ty - lastRawY);
-        if (jump > 320) {   // pointer warp (tab switch, focus jump): restart the trail instead of streaking
-          cx = tx; cy = ty;
+        const jump = Math.hypot(nx - lastRawX, ny - lastRawY);
+        const mdt = Math.max(1, nowT - lastMoveT);
+        if (jump > 320) {
+          hx = nx; hy = ny; hvx = 0; hvy = 0;
           trail.length = 0;
-          trail.push({ x: cx, y: cy });
-          spawnAcc = 0;
+          spawnAcc = 0; pvx = 0; pvy = 0;
         } else {
+          pvx += ((nx - lastRawX) / mdt * 1000 - pvx) * 0.35;
+          pvy += ((ny - lastRawY) / mdt * 1000 - pvy) * 0.35;
           spawnAcc += jump;
-          while (spawnAcc > 18) {
-            spawnAcc -= 18;
-            spawn(tx + (Math.random() - 0.5) * 8, ty + (Math.random() - 0.5) * 8);
+          let bursts = 0;
+          while (spawnAcc > 20 && bursts < 3) {
+            spawnAcc -= 20;
+            bursts++;
+            spawn(hx + (Math.random() - 0.5) * 10, hy + (Math.random() - 0.5) * 10);
           }
+          if (bursts === 3) spawnAcc = 0;
         }
-        lastRawX = tx; lastRawY = ty;
+        lastRawX = nx; lastRawY = ny; lastMoveT = nowT;
       }
-      const hot = e.target.closest && e.target.closest('a, button, [data-magnetic]');
-      ringT = hot ? 11 : 6;
+      tx = nx; ty = ny;
+      const isHot = e.target.closest && e.target.closest('a, button, [data-magnetic]');
+      glowT = isHot ? 36 : 24;
       kick();
     }, { passive: true });
     document.addEventListener('visibilitychange', () => {
