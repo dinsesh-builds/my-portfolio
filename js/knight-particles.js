@@ -131,8 +131,8 @@
     }
     for (let i = 0; i < N; i++) {
       const p = cells[order[i % order.length]];
-      const jx = (Math.random() - 0.5) / sw;
-      const jy = (Math.random() - 0.5) / sh;
+      const jx = ((Math.random() - 0.5) * 0.7) / sw;
+      const jy = ((Math.random() - 0.5) * 0.7) / sh;
       const u = Math.min(1, Math.max(0, p.x / sw + jx));
       const v = Math.min(1, Math.max(0, p.y / sh + jy));
       /* world: x in [-1,1], y in [-1,1] mapped to ortho top=+1 (v=0 is top) */
@@ -248,8 +248,8 @@
           pos3.z += depth * (1.0 - ease) * 0.6;
           vec4 mv = modelViewMatrix * vec4(pos3, 1.0);
           gl_Position = projectionMatrix * mv;
-          float size = mix(2.0, 2.6, ease) * (0.95 + fract(seed * 0.37) * 0.2);
-          gl_PointSize = clamp(size * uPixelRatio * uScale, 1.0, 14.0);
+          float size = mix(1.8, 3.4, ease) * (0.95 + fract(seed * 0.37) * 0.2);
+          gl_PointSize = clamp(size * uPixelRatio * uScale, 1.0, 18.0);
           gl_PointSize *= (0.4 + 0.6 * ease);
           vec3 gold = vec3(0.93, 0.68, 0.30);
           /* luminance floor: the art is 74% near-black; lift darks to a readable
@@ -257,8 +257,8 @@
           float lumC = dot(color, vec3(0.2126, 0.7152, 0.0722));
           /* slight desaturation + gentle lift: the old 1.35x boost blew the
              maroon field into neon pink — the main "fake" cue in captures */
-          vec3 settledCol = mix(vec3(lumC), color, 0.88) * 1.12;
-          vec3 settled = settledCol + vec3(0.12, 0.115, 0.11) * smoothstep(0.18, 0.0, lumC);
+          vec3 settledCol = mix(vec3(lumC), color, 0.88) * 1.18;
+          vec3 settled = settledCol + vec3(0.15, 0.145, 0.14) * smoothstep(0.18, 0.0, lumC);
           vec3 mixed = mix(gold, settled, ease);
           mixed += vec3(1.0, 0.72, 0.38) * uFlash * 0.9;
           vColor = mixed;
@@ -275,7 +275,7 @@
           float fall = smoothstep(0.5, 0.08, d);
           /* settled points are opaque discs with a soft rim -> solid image;
              in-flight points are soft additive-feel glows */
-          float a = mix(fall * vFade * 0.85, smoothstep(0.5, 0.42, d), vSettled);
+          float a = mix(fall * vFade * 0.85, smoothstep(0.5, 0.30, d), vSettled);
           gl_FragColor = vec4(vColor, a);
         }`
     });
@@ -330,7 +330,7 @@
          Portrait: centred behind the stronger scrim instead. */
       const s = Math.max(a / srcAspect, 1);
       camera.left = -1; camera.right = 1; camera.top = 1; camera.bottom = -1;
-      const slotShift = a < 0.9 ? 0 : 0.22 * s;
+      const slotShift = a < 0.9 ? 0 : 0.30 * s; /* figure clears the headline column instead of sitting behind it */
       points.scale.set(s, 1, 1);
       points.position.x = slotShift;
       bolt.scale.set(s, 1, 1);

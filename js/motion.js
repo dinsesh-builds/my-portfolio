@@ -268,22 +268,21 @@
 
     function setupHeadings(replayHero) {
       document.querySelectorAll(HEADINGS.join(',')).forEach((el) => {
-        const isHero = el.classList.contains('hero-title');
-        gsap.fromTo(el, { opacity: 0, y: 28, filter: 'blur(6px)' }, {
-          opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.95, ease: 'expo.out',
-          clearProps: 'filter',   /* never leave a filter behind: interrupted tweens must not strand blurred text */
-          scrollTrigger: isHero ? undefined : { trigger: el, start: 'top 82%', once: true, id: 'heading-reveal' },
-          delay: isHero ? (replayHero ? 0.35 : 0) : 0
+        if (el.classList.contains('hero-title')) return; /* hero title is static: no tween, no blank frame, no competing CSS anim */
+        gsap.fromTo(el, { opacity: 0, y: 24 }, {
+          opacity: 1, y: 0, duration: 0.9, ease: 'expo.out',
+          clearProps: 'transform', /* no filter animation: blurring large serif text shimmers and reads fake */
+          scrollTrigger: { trigger: el, start: 'top 82%', once: true, id: 'heading-reveal' }
         });
       });
     }
-    /* Hard failsafe: 3s after load, force every heading fully visible and
-       filter-free — a heading scrolled past mid-blur can never stay blurred. */
+    /* Hard failsafe: 3s after load, force every heading fully visible — a
+       heading scrolled past mid-tween can never stay faded. */
     setTimeout(() => {
       document.querySelectorAll(HEADINGS.join(',')).forEach((el) => {
-        if (parseFloat(getComputedStyle(el).opacity) < 1 || getComputedStyle(el).filter !== 'none') {
+        if (parseFloat(getComputedStyle(el).opacity) < 1) {
           gsap.killTweensOf(el);
-          gsap.set(el, { opacity: 1, y: 0, filter: 'none' });
+          gsap.set(el, { opacity: 1, y: 0, clearProps: 'transform' });
         }
       });
     }, 3000);
@@ -307,28 +306,11 @@
         });
       }, 2600);
     }
-    /* Scroll-fill text: words brighten muted -> full as the paragraph reads
-       through the viewport. Key paragraphs only ([data-filltext]); both end
-       colors pass WCAG AA on their grounds (data-fill-from/to per element),
-       so the dimmed state stays readable — no near-invisible text. */
-    function setupFillText() {
-      if (!window.SplitText) return;
-      document.querySelectorAll('[data-filltext]').forEach((el) => {
-        const st = SplitText.create(el, { type: 'words' });
-        if (!st.words || !st.words.length) return;
-        /* SplitText labels the <p> and hides the words from AT; a <p> may not
-           carry aria-label, so hand the words back to the accessibility tree. */
-        el.removeAttribute('aria-label');
-        st.words.forEach((w) => w.removeAttribute('aria-hidden'));
-        gsap.fromTo(st.words, { color: el.dataset.fillFrom || '#9C9484' }, {
-          color: el.dataset.fillTo || '#E8E0CF', ease: 'none', stagger: 0.05,
-          scrollTrigger: { trigger: el, start: 'top 84%', end: 'bottom 42%', scrub: 0.4 }
-        });
-      });
-    }
+    /* Scroll-fill word scrub removed: text changing colour word-by-word
+       while scrolling read as a gimmick and fought the reveals. Paragraphs
+       now render at full contrast, always. */
     setupHeadings(true);
     setupBody();
-    setupFillText();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
     addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
 

@@ -181,12 +181,12 @@
       font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); width: fit-content; }
     .status-pill b { color: var(--accent); font-weight: 500; }
     /* mouse-reactive grid mask removed in the motion diet */
-    .hero-title .ch { display: inline-block; opacity: 0; transform: translateY(.16em) rotate(3deg);
-      animation: ch-in .85s var(--ease) forwards; animation-delay: calc(160ms + var(--i, 0) * 40ms); }
-    .js:not(.ready) .hero-title .ch,
-    .js:not(.hero-go) .hero-copy > * { animation-play-state: paused; }
-    .js:not(.hero-go) .hero-copy > * { opacity: 0; transform: translateY(18px); }
-    @keyframes ch-in { to { opacity: 1; transform: none; } }
+    /* Title entrance is ONE whole-element GSAP rise (motion.js). The old
+       per-letter rotate+drop CSS animation ran at the same time and made
+       the letters wobble — removed. Chars stay inline-block only so the
+       split markup keeps its spacing. */
+    .hero-title .ch { display: inline-block; }
+    .js:not(.hero-go) .hero-copy > *:not(.hero-title) { opacity: 0; transform: translateY(18px); } /* title never pre-hidden: it's static from first paint, particle formation is the entrance */
     .js:not(.ready) .hero-grid { animation-play-state: paused; }
     .hero-title { position: relative; font-family: var(--serif); font-weight: 400; letter-spacing: var(--track-tight); line-height: var(--lh-hero);
       font-size: clamp(52px, 7.8vw, 132px); margin-top: clamp(16px, 2.4vw, 28px); text-wrap: balance; will-change: transform; text-transform: uppercase; }
@@ -1170,11 +1170,11 @@
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous"></script>
 <script src="js/hero-field.js" defer></script>
-<script src="js/motion.js?v=11" defer></script>
+<script src="js/motion.js?v=12" defer></script>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
 </script>
-<script src="js/knight-particles.js?v=26" defer></script>
+<script src="js/knight-particles.js?v=27" defer></script>
 
 </body>
 </html>
