@@ -342,4 +342,30 @@
       resizeTimer = setTimeout(() => ScrollTrigger.refresh(), 200);
     }, { passive: true });
   }
+
+  // ---------- Real project screenshots (drop-in auto-swap) ----------
+  /* Panels ship with example-output artwork. When a real screenshot is
+     dropped into assets/, this swaps it in automatically — probed with a
+     HEAD request near the viewport instead of an <img src> that 404s in
+     the console on every visit until the file exists. */
+  const realShots = document.querySelectorAll('img.real-shot[data-src]');
+  if (realShots.length && 'IntersectionObserver' in window) {
+    const shotIO = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        shotIO.unobserve(en.target);
+        const img = en.target;
+        const src = img.dataset.src;
+        fetch(src, { method: 'HEAD' }).then((res) => {
+          if (!res.ok) return; /* not dropped in yet: example panel stays */
+          img.onload = () => {
+            const visual = img.closest('.proj-visual');
+            if (visual) visual.classList.add('has-shot');
+          };
+          img.src = src;
+        }).catch(() => { /* offline/file:// — example panel stays */ });
+      });
+    }, { rootMargin: '500px' });
+    realShots.forEach((s) => shotIO.observe(s));
+  }
 })();
