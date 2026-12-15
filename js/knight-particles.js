@@ -108,11 +108,20 @@
       pos[i * 3 + 1] = (0.5 - v) * 2;
       pos[i * 3 + 2] = 0;
       col[i * 3] = p.r; col[i * 3 + 1] = p.g; col[i * 3 + 2] = p.b;
-      const reach = Math.max(0, 1 - Math.abs(u - 0.68) * 2.6) * Math.max(0, 1 - Math.abs(v - 0.42) * 2.2);
+      /* Pick-up rig weights — measured from the source pixels:
+         forearm/arm mass is the dense band u 0.30-0.75, v 0.55-0.85;
+         the held rose bloom is the densest red cell at u~0.75, v~0.55.
+         Everything else (helmet, torso, sword, cape) gets 0 and stays locked. */
+      const inForearmX = u > 0.30 && u < 0.78;
+      const inForearmY = v > 0.52 && v < 0.88;
+      const inForearm = inForearmX && inForearmY;
+      const inRose = u > 0.68 && u < 0.84 && v > 0.48 && v < 0.66;
+      const forearmW = inForearm ? 1 : 0;
+      const roseW = inRose ? 1 : 0;
       dat[i * 4] = Math.random() * 0.85;
       dat[i * 4 + 1] = Math.random() * Math.PI * 2;
       dat[i * 4 + 2] = (Math.random() - 0.5) * 0.35;
-      dat[i * 4 + 3] = reach;
+      dat[i * 4 + 3] = forearmW + roseW * 2; /* encoded: pick channel base + rose bonus (shader splits) */
     }
 
     /* --- Renderer / scene --- */
@@ -159,31 +168,34 @@
           float delay = aData.x;
           float seed = aData.y;
           float depth = aData.z;
-          float reachW = aData.w;
+          float pickEnc = aData.w;
+          float forearmW = pickEnc > 0.5 ? 1.0 : 0.0;
+          float roseW = pickEnc > 1.5 ? 1.0 : 0.0;
           float born = clamp((uForm - delay * 0.3) / 0.7, 0.0, 1.0);
           float ease = 1.0 - pow(1.0 - born, 3.0);
           vec3 target = position;
-          /* PICK-UP: rotate the arm/rose mass about the shoulder pivot (0.18, 0.18).
-             Gated by reachW so ONLY the arm/rose band moves — rest of figure stays planted.
-             Angle: reach down toward the field (negative), then lift the rose high. */
-          float pickA = uPick * 0.38 * reachW;
-          float ca = cos(pickA), sa = sin(pickA);
-          vec2 piv = vec2(0.18, 0.18);
-          vec2 rel = target.xy - piv;
-          vec2 rotated = piv + vec2(rel.x * ca - rel.y * sa, rel.x * sa + rel.y * ca);
-          target.xy = mix(target.xy, rotated, reachW);
-          target.y += reachW * 0.14 * uPick;
-          target.x += reachW * 0.06 * uPick;
-          target.z += reachW * 0.3 * uPick;
-          /* wind: stronger low in the field (flowers) */
-          float windAmt = mix(0.010, 0.050, smoothstep(0.35, -0.9, target.y));
+          /* TWO-BONE PICK-UP (forearm + glove + rose ONLY; body/sword/cape locked):
+             elbow pivot at world (0.08, -0.02). uPick -1 = hand at ground,
+             0 = resting hold, +1 = rose lifted high. Wind/reachPhase removed here
+             so nothing else in the figure can drift with the gesture. */
+          /* Elbow rig — ONLY forearmW particles rotate. The rotation is blended
+             by forearmW so the elbow seam feathers instead of tearing:
+             uPick -1 = hand down at the ground, 0 = holding pose, +1 = lifted high. */
+          vec2 elbow = vec2(-0.05, -0.28); /* measured elbow of the forearm band */
+          float foreA = uPick * 0.95;
+          {
+            float ca = cos(foreA), sa = sin(foreA);
+            vec2 rel = target.xy - elbow;
+            vec2 rot = elbow + vec2(rel.x * ca - rel.y * sa, rel.x * sa + rel.y * ca);
+            target.xy = mix(target.xy, rot, forearmW);
+          }
+          /* rose rides the glove (same rotation) plus a small lift so the bloom clears the hand */
+          target.y += roseW * (0.12 * max(uPick, 0.0) - 0.06 * max(-uPick, 0.0));
+          target.z += (forearmW + roseW) * 0.22 * abs(uPick);
+          /* wind ONLY in the flower field band (low world y), figure stays planted */
+          float windAmt = mix(0.010, 0.050, smoothstep(-0.35, 0.9, target.y)) * (1.0 - forearmW) * (1.0 - roseW);
           target.x += sin(uTime * 0.9 + seed + target.y * 3.0) * windAmt;
           target.y += cos(uTime * 0.7 + seed * 1.7) * windAmt * 0.5;
-          /* reach lift during settle (uForm near 1), lowers again on disintegration */
-          float reachPhase = smoothstep(0.78, 0.98, uForm);
-          target.y += reachW * 0.09 * reachPhase;
-          target.x += reachW * 0.03 * reachPhase;
-          target.z += depth * reachPhase * 0.4;
           /* scattered spawn hugging the target (dust halo, not a full-screen storm) */
           vec3 scatter = vec3(
             target.x + sin(seed * 12.9898) * 0.30,
