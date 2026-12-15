@@ -130,6 +130,7 @@
       const j = (Math.random() * (i + 1)) | 0;
       const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
     }
+    const sstep = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     for (let i = 0; i < N; i++) {
       const p = cells[order[i % order.length]];
       const jx = ((Math.random() - 0.5) * 0.7) / sw;
@@ -153,12 +154,19 @@
       const segT = Math.min(1, Math.max(0, ((u - 0.36) * segDX + (v - 0.575) * segDY) / (segDX * segDX + segDY * segDY)));
       const segDist = Math.hypot(u - (0.36 + segDX * segT), v - (0.575 + segDY * segT));
       const pxRed = p.r > 0.42 && p.r > p.g + 0.16;
-      const inGlove = u > 0.395 && u < 0.44 && v > 0.57 && v < 0.625;
-      const inForearm = (segDist < 0.030 || inGlove) && !pxRed;
+      /* Feathered weights (frame-by-frame catch): a binary gate tore a visible
+         seam where the rotating forearm met the static torso. Weight now
+         falls off smoothly with distance from the forearm segment / glove. */
+      const gdx = Math.max(0.395 - u, 0, u - 0.44);
+      const gdy = Math.max(0.57 - v, 0, v - 0.625);
+      const gloveD = Math.hypot(gdx, gdy);
+      const segW = 1 - sstep(segDist, 0.030, 0.065);
+      const gloveW = 1 - sstep(gloveD, 0.0, 0.035);
+      const inForearm = Math.max(segW, gloveW) * (pxRed ? 0 : 1);
       const roseEll = Math.pow((u - 0.428) / 0.038, 2) + Math.pow((v - 0.445) / 0.048, 2) < 1;
       const inStem = Math.abs(u - 0.425) < 0.012 && v > 0.44 && v < 0.60;
       const inRose = roseEll || inStem;
-      const forearmW = inForearm ? 1 : 0;
+      const forearmW = inForearm; /* fractional 0..1 — shader extracts it directly below the rose bonus */
       const roseW = inRose ? 1 : 0;
       dat[i * 4] = Math.random() * 0.85;
       dat[i * 4 + 1] = Math.random() * Math.PI * 2;
@@ -211,8 +219,8 @@
           float seed = aData.y;
           float depth = aData.z;
           float pickEnc = aData.w;
-          float forearmW = pickEnc > 0.5 ? 1.0 : 0.0;
-          float roseW = pickEnc > 1.5 ? 1.0 : 0.0;
+          float forearmW = pickEnc >= 1.5 ? 1.0 : clamp(pickEnc, 0.0, 1.0); /* fractional forearm (feathered seam), rose pixels carry +2 */
+          float roseW = pickEnc >= 1.5 ? 1.0 : 0.0;
           float born = clamp((uForm - delay * 0.3) / 0.7, 0.0, 1.0);
           float ease = 1.0 - pow(1.0 - born, 3.0);
           vec3 target = position;
@@ -249,7 +257,7 @@
           pos3.z += depth * (1.0 - ease) * 0.6;
           vec4 mv = modelViewMatrix * vec4(pos3, 1.0);
           gl_Position = projectionMatrix * mv;
-          float size = mix(1.8, 2.8, ease) * (0.95 + fract(seed * 0.37) * 0.2);
+          float size = mix(1.8, 3.2, ease) * (0.95 + fract(seed * 0.37) * 0.2);
           gl_PointSize = clamp(size * uPixelRatio * uScale, 1.0, 18.0);
           gl_PointSize *= (0.4 + 0.6 * ease);
           vec3 gold = vec3(0.93, 0.68, 0.30);
@@ -261,7 +269,7 @@
           vec3 settledCol = mix(vec3(lumC), color, 0.78) * 1.14;
           vec3 settled = settledCol + vec3(0.15, 0.145, 0.14) * smoothstep(0.18, 0.0, lumC);
           vec3 mixed = mix(gold, settled, ease);
-          mixed += vec3(1.0, 0.72, 0.38) * uFlash * 0.9;
+          mixed += vec3(1.0, 0.72, 0.38) * uFlash * 0.7;
           vColor = mixed;
           vFade = (0.10 + 0.90 * ease) * (0.96 + 0.04 * sin(seed * 5.0 + uTime * 1.3));
           vSettled = ease;
@@ -276,7 +284,7 @@
           float fall = smoothstep(0.5, 0.08, d);
           /* settled points are opaque discs with a soft rim -> solid image;
              in-flight points are soft additive-feel glows */
-          float a = mix(fall * vFade * 0.85, smoothstep(0.5, 0.30, d), vSettled);
+          float a = mix(fall * vFade * 0.85, smoothstep(0.5, 0.22, d), vSettled);
           gl_FragColor = vec4(vColor, a);
         }`
     });
@@ -360,7 +368,7 @@
     };
     const flashAt = (t) => {
       const hit = (c) => Math.exp(-Math.pow((t - c) / 0.16, 2));
-      return Math.min(1, hit(11.4) * 0.9 + hit(11.65) * 0.55 + hit(18.2) * 0.3);
+      return Math.min(1, hit(11.4) * 0.75 + hit(11.65) * 0.45 + hit(18.2) * 0.25); /* gentler: the old peak washed whole frames milky in captures */
     };
     /* Hand-with-flower arc: holding pose (rest) -> lower hand+rose toward the
        ground (7-9.5s) -> lift back up past rest (9.5-12.5s) -> hold -> settle
