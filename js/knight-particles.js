@@ -174,23 +174,21 @@
           float born = clamp((uForm - delay * 0.3) / 0.7, 0.0, 1.0);
           float ease = 1.0 - pow(1.0 - born, 3.0);
           vec3 target = position;
-          /* TWO-BONE PICK-UP (forearm + glove + rose ONLY; body/sword/cape locked):
-             elbow pivot at world (0.08, -0.02). uPick -1 = hand at ground,
-             0 = resting hold, +1 = rose lifted high. Wind/reachPhase removed here
-             so nothing else in the figure can drift with the gesture. */
-          /* Elbow rig — ONLY forearmW particles rotate. The rotation is blended
-             by forearmW so the elbow seam feathers instead of tearing:
-             uPick -1 = hand down at the ground, 0 = holding pose, +1 = lifted high. */
+          /* HAND-WITH-FLOWER rig (forearm + glove + rose ONLY; body/sword/cape locked):
+             The hand ALREADY holds the rose in the art. uPick moves the whole
+             forearm+rose assembly about the elbow: 0 = holding pose (rest),
+             -0.55 = hand lowered toward the ground WITH the rose in the glove,
+             +0.35 = rose raised a little higher. Rose never leaves the hand. */
           vec2 elbow = vec2(-0.05, -0.28); /* measured elbow of the forearm band */
-          float foreA = uPick * 0.95;
+          float foreA = uPick * 0.9;
           {
             float ca = cos(foreA), sa = sin(foreA);
             vec2 rel = target.xy - elbow;
             vec2 rot = elbow + vec2(rel.x * ca - rel.y * sa, rel.x * sa + rel.y * ca);
             target.xy = mix(target.xy, rot, forearmW);
           }
-          /* rose rides the glove (same rotation) plus a small lift so the bloom clears the hand */
-          target.y += roseW * (0.12 * max(uPick, 0.0) - 0.06 * max(-uPick, 0.0));
+          /* rose stays glued to the glove: same rotation, tiny extra rise only */
+          target.y += roseW * 0.05 * max(uPick, 0.0);
           target.z += (forearmW + roseW) * 0.22 * abs(uPick);
           /* wind ONLY in the flower field band (low world y), figure stays planted */
           float windAmt = mix(0.010, 0.050, smoothstep(-0.35, 0.9, target.y)) * (1.0 - forearmW) * (1.0 - roseW);
@@ -310,14 +308,15 @@
       const hit = (c) => Math.exp(-Math.pow((t - c) / 0.16, 2));
       return Math.min(1, hit(11.4) * 0.9 + hit(11.65) * 0.55 + hit(18.2) * 0.3);
     };
-    /* Pick-up arc: reach down (7-9.5s), lift rose (9.5-12.5s), hold through
-       lightning, lower as the field disintegrates (14-17s). */
+    /* Hand-with-flower arc: holding pose (rest) -> lower hand+rose toward the
+       ground (7-9.5s) -> lift back up past rest (9.5-12.5s) -> hold -> settle
+       home as the field disintegrates. Rose never leaves the glove. */
     const pickAt = (t) => {
       if (t < 7) return 0;
-      if (t < 9.5) return easeIO((t - 7) / 2.5) * -0.55;      /* dip toward ground */
-      if (t < 12.5) return -0.55 + easeIO((t - 9.5) / 3) * 1.55;
-      if (t < 16) return 1.0;
-      if (t < 19) return 1 - easeIO((t - 16) / 3);
+      if (t < 9.5) return easeIO((t - 7) / 2.5) * -0.55;      /* lower hand+rose toward ground */
+      if (t < 12.5) return -0.55 + easeIO((t - 9.5) / 3) * 0.9; /* lift back up, slightly past rest */
+      if (t < 16) return 0.35;
+      if (t < 19) return 0.35 - easeIO((t - 16) / 3) * 0.35; /* settle home */
       return 0;
     };
     const frame = (now) => {
