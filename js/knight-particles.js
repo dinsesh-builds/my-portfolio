@@ -138,6 +138,7 @@
       uTime: { value: 0 },
       uForm: { value: 0 },
       uFlash: { value: 0 },
+      uPick: { value: 0 },         /* 0 = hand resting, 1 = rose lifted */
       uPixelRatio: { value: dpr },
       uScale: { value: 3.2 },
       uAspect: { value: 1 }
@@ -150,7 +151,7 @@
       vertexShader: `
         attribute vec3 color;
         attribute vec4 aData;
-        uniform float uTime, uForm, uFlash, uPixelRatio, uAspect, uScale;
+        uniform float uTime, uForm, uFlash, uPick, uPixelRatio, uAspect, uScale;
         varying vec3 vColor;
         varying float vFade;
         varying float vSettled;
@@ -162,6 +163,18 @@
           float born = clamp((uForm - delay * 0.3) / 0.7, 0.0, 1.0);
           float ease = 1.0 - pow(1.0 - born, 3.0);
           vec3 target = position;
+          /* PICK-UP: rotate the arm/rose mass about the shoulder pivot (0.18, 0.18).
+             Gated by reachW so ONLY the arm/rose band moves — rest of figure stays planted.
+             Angle: reach down toward the field (negative), then lift the rose high. */
+          float pickA = uPick * 0.38 * reachW;
+          float ca = cos(pickA), sa = sin(pickA);
+          vec2 piv = vec2(0.18, 0.18);
+          vec2 rel = target.xy - piv;
+          vec2 rotated = piv + vec2(rel.x * ca - rel.y * sa, rel.x * sa + rel.y * ca);
+          target.xy = mix(target.xy, rotated, reachW);
+          target.y += reachW * 0.14 * uPick;
+          target.x += reachW * 0.06 * uPick;
+          target.z += reachW * 0.3 * uPick;
           /* wind: stronger low in the field (flowers) */
           float windAmt = mix(0.010, 0.050, smoothstep(0.35, -0.9, target.y));
           target.x += sin(uTime * 0.9 + seed + target.y * 3.0) * windAmt;
@@ -180,7 +193,7 @@
           pos3.z += depth * (1.0 - ease) * 0.6;
           vec4 mv = modelViewMatrix * vec4(pos3, 1.0);
           gl_Position = projectionMatrix * mv;
-          float size = mix(2.8, 2.0, ease) * (0.7 + fract(seed * 0.37) * 0.7);
+          float size = mix(2.8, 2.9, ease) * (0.7 + fract(seed * 0.37) * 0.7);
           gl_PointSize = clamp(size * uPixelRatio * uScale, 1.0, 20.0);
           gl_PointSize *= (0.4 + 0.6 * ease);
           vec3 gold = vec3(0.93, 0.68, 0.30);
@@ -285,12 +298,23 @@
       const hit = (c) => Math.exp(-Math.pow((t - c) / 0.16, 2));
       return Math.min(1, hit(11.4) * 0.9 + hit(11.65) * 0.55 + hit(18.2) * 0.3);
     };
+    /* Pick-up arc: reach down (7-9.5s), lift rose (9.5-12.5s), hold through
+       lightning, lower as the field disintegrates (14-17s). */
+    const pickAt = (t) => {
+      if (t < 7) return 0;
+      if (t < 9.5) return easeIO((t - 7) / 2.5) * -0.55;      /* dip toward ground */
+      if (t < 12.5) return -0.55 + easeIO((t - 9.5) / 3) * 1.55;
+      if (t < 16) return 1.0;
+      if (t < 19) return 1 - easeIO((t - 16) / 3);
+      return 0;
+    };
     const frame = (now) => {
       if (!running) return;
       raf = requestAnimationFrame(frame);
       const t = ((now - startT) / 1000 + elapsed) % LOOP;
       uniforms.uTime.value = now / 1000;
       uniforms.uForm.value = phaseAt(t);
+      uniforms.uPick.value = pickAt(t);
       uniforms.uFlash.value = flashAt(t) * 0.8;
       boltMat.opacity = flashAt(t) * 0.9;
       haloMat.opacity = flashAt(t) * 0.28;
