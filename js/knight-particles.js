@@ -114,27 +114,23 @@
       }
     }
     if (cells.length < 200) return;
-    const totalW = cells.reduce((s, p) => s + p.w, 0);
     const N = Math.min(targetCount, cells.length * 3);
     const pos = new Float32Array(N * 3);
     const col = new Float32Array(N * 3);
     const dat = new Float32Array(N * 4); /* delay, seed, depth, reachWeight */
 
-    /* cumulative weights for binary-search picks */
-    const cum = new Float32Array(cells.length);
-    let acc = 0;
-    for (let i = 0; i < cells.length; i++) { acc += cells[i].w; cum[i] = acc; }
-    const pick = () => {
-      const t = Math.random() * totalW;
-      let lo = 0, hi = cells.length - 1;
-      while (lo < hi) {
-        const mid = (lo + hi) >> 1;
-        if (cum[mid] < t) lo = mid + 1; else hi = mid;
-      }
-      return cells[lo];
-    };
+    /* Stratified assignment: shuffle the sampled cells and cycle through
+       them so every cell gets an even share of particles. Random weighted
+       picks Poisson-clump into holes + confetti blobs — the "fake" look
+       visible in settled frames. */
+    const order = new Uint32Array(cells.length);
+    for (let i = 0; i < order.length; i++) order[i] = i;
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+    }
     for (let i = 0; i < N; i++) {
-      const p = pick();
+      const p = cells[order[i % order.length]];
       const jx = (Math.random() - 0.5) / sw;
       const jy = (Math.random() - 0.5) / sh;
       const u = Math.min(1, Math.max(0, p.x / sw + jx));
@@ -236,31 +232,37 @@
           /* rose stays glued to the glove: same rotation, tiny extra rise only */
           target.y += roseW * 0.05 * max(uPick, 0.0);
           target.z += (forearmW + roseW) * 0.22 * abs(uPick);
-          /* wind ONLY in the flower field band (low world y), figure stays planted */
-          float windAmt = mix(0.010, 0.050, smoothstep(-0.35, 0.9, target.y)) * (1.0 - forearmW) * (1.0 - roseW);
+          /* wind ONLY in the flower field band (low world y, fieldBand->1 at
+             the bottom), figure stays planted. (Was inverted: smoothstep
+             peaked at the helmet, making the whole figure wobble.) */
+          float fieldBand = 1.0 - smoothstep(-0.9, -0.2, target.y);
+          float windAmt = mix(0.006, 0.040, fieldBand) * (1.0 - forearmW) * (1.0 - roseW);
           target.x += sin(uTime * 0.9 + seed + target.y * 3.0) * windAmt;
           target.y += cos(uTime * 0.7 + seed * 1.7) * windAmt * 0.5;
           /* scattered spawn hugging the target (dust halo, not a full-screen storm) */
           vec3 scatter = vec3(
-            target.x + sin(seed * 12.9898) * 0.20,
-            target.y + cos(seed * 7.233) * 0.15 + sin(uTime * 0.35 + seed) * 0.05,
+            target.x + sin(seed * 12.9898) * 0.14,
+            target.y + cos(seed * 7.233) * 0.11 + sin(uTime * 0.35 + seed) * 0.05,
             depth * 2.2 + sin(seed * 3.1) * 0.5);
           vec3 pos3 = mix(scatter, target, ease);
           pos3.z += depth * (1.0 - ease) * 0.6;
           vec4 mv = modelViewMatrix * vec4(pos3, 1.0);
           gl_Position = projectionMatrix * mv;
-          float size = mix(2.8, 2.9, ease) * (0.7 + fract(seed * 0.37) * 0.7);
-          gl_PointSize = clamp(size * uPixelRatio * uScale, 1.0, 20.0);
+          float size = mix(2.0, 2.6, ease) * (0.95 + fract(seed * 0.37) * 0.2);
+          gl_PointSize = clamp(size * uPixelRatio * uScale, 1.0, 14.0);
           gl_PointSize *= (0.4 + 0.6 * ease);
           vec3 gold = vec3(0.93, 0.68, 0.30);
           /* luminance floor: the art is 74% near-black; lift darks to a readable
              graphite so the figure mass survives on the ink ground */
           float lumC = dot(color, vec3(0.2126, 0.7152, 0.0722));
-          vec3 settled = color * 1.35 + vec3(0.16, 0.15, 0.14) * smoothstep(0.18, 0.0, lumC);
+          /* slight desaturation + gentle lift: the old 1.35x boost blew the
+             maroon field into neon pink — the main "fake" cue in captures */
+          vec3 settledCol = mix(vec3(lumC), color, 0.88) * 1.12;
+          vec3 settled = settledCol + vec3(0.12, 0.115, 0.11) * smoothstep(0.18, 0.0, lumC);
           vec3 mixed = mix(gold, settled, ease);
           mixed += vec3(1.0, 0.72, 0.38) * uFlash * 0.9;
           vColor = mixed;
-          vFade = (0.10 + 0.90 * ease) * (0.85 + 0.15 * sin(seed * 5.0 + uTime * 1.3));
+          vFade = (0.10 + 0.90 * ease) * (0.96 + 0.04 * sin(seed * 5.0 + uTime * 1.3));
           vSettled = ease;
         }`,
       fragmentShader: `
@@ -305,9 +307,11 @@
     const boltMat = new T.MeshBasicMaterial({ color: 0xffe9b0, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
     const bolt = new T.Mesh(boltGeo, boltMat);
     bolt.frustumCulled = false;
+    bolt.visible = false; /* ribbon read as a crude gray zigzag in captures — the particle flash alone carries the strike */
     scene.add(bolt);
     const haloMat = new T.MeshBasicMaterial({ color: 0xff9a3c, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
     const halo = new T.Mesh(boltGeo, haloMat);
+    halo.visible = false; /* paired with the bolt — see above */
     halo.scale.set(1.9, 1, 1);
     halo.position.z = 0.35;
     halo.frustumCulled = false;
@@ -330,9 +334,9 @@
       points.scale.set(s, 1, 1);
       points.position.x = slotShift;
       bolt.scale.set(s, 1, 1);
-      bolt.position.x = slotShift;
+      bolt.position.x = slotShift - 0.5 * s; /* was slotShift: bolt sat mostly offscreen, only gold slivers visible at the right edge */
       halo.scale.set(s * 1.9, 1, 1);
-      halo.position.x = slotShift;
+      halo.position.x = slotShift - 0.5 * s;
       camera.updateProjectionMatrix();
       uniforms.uScale.value = Math.max(1, (h / 2) * 0.0022);
     };
