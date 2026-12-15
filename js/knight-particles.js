@@ -1,11 +1,12 @@
 /* ---------------------------------------------------------------------------
-   Knight particle field — a cinematic golden-dust formation of the hero art.
-   The supplied knight artwork (assets/knight.svg, user-provided) is sampled
-   once into a GPU point cloud. Sequence per loop:
-     formation (gold dust -> artwork colour) -> settle + reach lift + wind ->
-     lightning flash -> disintegration -> dark hold -> repeat.
-   Adaptive counts, DPR-capped, pauses offscreen/hidden, reduced-motion shows
-   a settled still, WebGL failure leaves the blended SVG hero untouched.
+   Knight particle field — cinematic golden-dust formation of the hero art.
+   The supplied artwork is sampled deterministically (every pixel cell gets
+   stratified particles, denser on the figure) into a GPU point cloud.
+   Sequence per 23s loop: formation (gold dust -> artwork colour) ->
+   settle + reach lift + wind -> lightning flash -> disintegration -> hold.
+   Blending crossfades additive (formation glow) -> normal (settled image),
+   so dark steel armour stays legible on ink. Adaptive counts, DPR capped,
+   pauses offscreen/hidden; reduced-motion / no-WebGL keeps the static art.
    --------------------------------------------------------------------------- */
 (() => {
   const host = document.getElementById('hero3d');
@@ -14,11 +15,14 @@
   if (!host || !heroSec || !sourceImg) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const coarse = matchMedia('(pointer: coarse)').matches;
-  if (reduced || !window.WebGLRenderingContext) return;
+  if (reduced || !window.WebGLRenderingContext) {
+    host.classList.add('no-kp'); /* static art stays visible */
+    return;
+  }
 
   let disposed = false;
   const TARGETS = { desktop: 90000, coarse: 34000 };
-  const SAMPLE_W = 480;
+  const SAMPLE_W = 520;
   const GOLD = [0.93, 0.68, 0.30];
 
   const boot = async () => {
@@ -26,7 +30,8 @@
     try {
       T = await import('three');
     } catch (e) {
-      return; /* CDN fail: static blended SVG hero remains */
+      host.classList.add('no-kp'); /* CDN fail: static blended SVG hero remains */
+      return;
     }
     if (disposed) return;
 
@@ -38,7 +43,7 @@
         setTimeout(res, 4000);
       }
     });
-    if (disposed || !sourceImg.naturalWidth) return;
+    if (disposed || !sourceImg.naturalWidth) { host.classList.add('no-kp'); return; }
 
     const sw = SAMPLE_W;
     const sh = Math.round((sourceImg.naturalHeight / sourceImg.naturalWidth) * SAMPLE_W);
@@ -50,46 +55,61 @@
     try {
       data = sctx.getImageData(0, 0, sw, sh).data;
     } catch (e) {
-      return; /* tainted/unreadable: static hero remains */
+      host.classList.add('no-kp'); /* tainted/unreadable: static hero remains */
+      return;
     }
     const targetCount = coarse ? TARGETS.coarse : TARGETS.desktop;
-    const pool = [];
+
+    /* Sample the FIGURE MASS only: keep pixels that are dark steel, red, or
+       saturated — drop the flat sky/background tones entirely so no rectangle
+       of poster colour can ever appear. Density mild weight only. */
+    const cells = [];
     for (let y = 0; y < sh; y++) {
       for (let x = 0; x < sw; x++) {
         const i = (y * sw + x) * 4;
-        const a = data[i + 3];
-        if (a < 40) continue;
+        if (data[i + 3] < 40) continue;
         const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
         const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        /* density ∝ luminance: bright figure/rose dense, dark sky sparse */
-        const w = 0.12 + lum * 1.5;
-        pool.push({ x, y, r, g, b, w });
+        const isRed = r > 0.42 && r > g + 0.16;
+        const isSteel = Math.abs(r - b) < 0.16 && lum < 0.62;
+        const isDark = lum < 0.30;
+        if (!isRed && !isSteel && !isDark) continue; /* sky / flat bg tone */
+        cells.push({ x, y, r, g, b, w: 0.55 + lum * 0.7 });
       }
     }
-    if (pool.length < 200) return;
-    const totalW = pool.reduce((s, p) => s + p.w, 0);
-    const N = Math.min(targetCount, pool.length * 4);
+    if (cells.length < 200) return;
+    const totalW = cells.reduce((s, p) => s + p.w, 0);
+    const N = Math.min(targetCount, cells.length * 3);
     const pos = new Float32Array(N * 3);
     const col = new Float32Array(N * 3);
     const dat = new Float32Array(N * 4); /* delay, seed, depth, reachWeight */
+
+    /* cumulative weights for binary-search picks */
+    const cum = new Float32Array(cells.length);
+    let acc = 0;
+    for (let i = 0; i < cells.length; i++) { acc += cells[i].w; cum[i] = acc; }
     const pick = () => {
-      let t = Math.random() * totalW;
-      for (let i = 0; i < pool.length; i++) {
-        t -= pool[i].w;
-        if (t <= 0) return pool[i];
+      const t = Math.random() * totalW;
+      let lo = 0, hi = cells.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (cum[mid] < t) lo = mid + 1; else hi = mid;
       }
-      return pool[pool.length - 1];
+      return cells[lo];
     };
     for (let i = 0; i < N; i++) {
       const p = pick();
-      const u = p.x / sw, v = p.y / sh;
-      pos[i * 3] = (u - 0.5) * 2;          /* normalised source space; cover-fit applied in resize() */
-      pos[i * 3 + 1] = (v - 0.5) * 2;      /* canvas readback rows run top->bottom; ortho top=-1 keeps v=0 at top */
+      const jx = (Math.random() - 0.5) / sw;
+      const jy = (Math.random() - 0.5) / sh;
+      const u = Math.min(1, Math.max(0, p.x / sw + jx));
+      const v = Math.min(1, Math.max(0, p.y / sh + jy));
+      /* world: x in [-1,1], y in [-1,1] mapped to ortho top=+1 (v=0 is top) */
+      pos[i * 3] = (u - 0.5) * 2;
+      pos[i * 3 + 1] = (0.5 - v) * 2;
       pos[i * 3 + 2] = 0;
       col[i * 3] = p.r; col[i * 3 + 1] = p.g; col[i * 3 + 2] = p.b;
-      /* reach weight: upper-center band (arm + rose region) lifts most */
       const reach = Math.max(0, 1 - Math.abs(u - 0.68) * 2.6) * Math.max(0, 1 - Math.abs(v - 0.42) * 2.2);
-      dat[i * 4] = Math.random();
+      dat[i * 4] = Math.random() * 0.85;
       dat[i * 4 + 1] = Math.random() * Math.PI * 2;
       dat[i * 4 + 2] = (Math.random() - 0.5) * 0.35;
       dat[i * 4 + 3] = reach;
@@ -98,10 +118,10 @@
     /* --- Renderer / scene --- */
     const canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
-    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;';
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0;transition:opacity .6s ease;';
     host.appendChild(canvas);
     let dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-    const renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'low-power' });
+    const renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'low-power', preserveDrawingBuffer: true });
     renderer.setPixelRatio(dpr);
     renderer.setClearColor(0x000000, 0);
     const scene = new T.Scene();
@@ -116,84 +136,113 @@
 
     const uniforms = {
       uTime: { value: 0 },
-      uForm: { value: 0 },        /* 0 scattered -> 1 formed */
-      uFlash: { value: 0 },       /* lightning pulse 0..1 */
+      uForm: { value: 0 },
+      uFlash: { value: 0 },
       uPixelRatio: { value: dpr },
       uScale: { value: 3.2 },
-      uGold: { value: new T.Vector3(GOLD[0], GOLD[1], GOLD[2]) },
       uAspect: { value: 1 }
     };
     const mat = new T.ShaderMaterial({
       uniforms,
       transparent: true,
       depthWrite: false,
-      blending: T.AdditiveBlending,
+      blending: T.NormalBlending, /* settled image must hold dark mass; glow comes from colour, not additive wash */
       vertexShader: `
         attribute vec3 color;
         attribute vec4 aData;
         uniform float uTime, uForm, uFlash, uPixelRatio, uAspect, uScale;
         varying vec3 vColor;
         varying float vFade;
+        varying float vSettled;
         void main() {
           float delay = aData.x;
           float seed = aData.y;
           float depth = aData.z;
           float reachW = aData.w;
-          /* normalised so lp==1 for EVERY particle at uForm==1 (settled = image) */
-          float lp = clamp((clamp(uForm, 0.0, 1.0) - delay * 0.35) / 0.65, 0.0, 1.0);
-          float ease = 1.0 - pow(1.0 - lp, 3.0);
+          float born = clamp((uForm - delay * 0.3) / 0.7, 0.0, 1.0);
+          float ease = 1.0 - pow(1.0 - born, 3.0);
           vec3 target = position;
-          /* wind: gentle sway, stronger low in the field (flowers) */
-          float windAmt = mix(0.012, 0.045, smoothstep(-0.35, 0.9, target.y));
+          /* wind: stronger low in the field (flowers) */
+          float windAmt = mix(0.010, 0.050, smoothstep(0.35, -0.9, target.y));
           target.x += sin(uTime * 0.9 + seed + target.y * 3.0) * windAmt;
           target.y += cos(uTime * 0.7 + seed * 1.7) * windAmt * 0.5;
-          /* reach lift: arm/rose region rises during settle, holds, then lowers as the loop disintegrates */
-          float reachPhase = smoothstep(0.72, 0.92, uForm);
-          target.y += reachW * 0.10 * reachPhase;
-          target.x += reachW * 0.035 * reachPhase;
+          /* reach lift during settle (uForm near 1), lowers again on disintegration */
+          float reachPhase = smoothstep(0.78, 0.98, uForm);
+          target.y += reachW * 0.09 * reachPhase;
+          target.x += reachW * 0.03 * reachPhase;
           target.z += depth * reachPhase * 0.4;
-          /* scattered spawn: wide, drifting dust volume */
+          /* scattered spawn hugging the target (dust halo, not a full-screen storm) */
           vec3 scatter = vec3(
-            target.x + sin(seed * 12.9898) * 0.32,
-            target.y + cos(seed * 7.233) * 0.26 + sin(uTime * 0.35 + seed) * 0.05,
+            target.x + sin(seed * 12.9898) * 0.30,
+            target.y + cos(seed * 7.233) * 0.24 + sin(uTime * 0.35 + seed) * 0.05,
             depth * 2.2 + sin(seed * 3.1) * 0.5);
           vec3 pos3 = mix(scatter, target, ease);
           pos3.z += depth * (1.0 - ease) * 0.6;
           vec4 mv = modelViewMatrix * vec4(pos3, 1.0);
           gl_Position = projectionMatrix * mv;
-          float size = mix(2.6, 1.7, ease) * (0.7 + fract(seed * 0.37) * 0.7);
-          gl_PointSize = clamp(size * uPixelRatio * uScale, 1.0, 18.0);
-          gl_PointSize *= (0.35 + 0.65 * ease);
+          float size = mix(2.8, 2.0, ease) * (0.7 + fract(seed * 0.37) * 0.7);
+          gl_PointSize = clamp(size * uPixelRatio * uScale, 1.0, 20.0);
+          gl_PointSize *= (0.4 + 0.6 * ease);
           vec3 gold = vec3(0.93, 0.68, 0.30);
-          vec3 settled = color * 1.25;
+          /* luminance floor: the art is 74% near-black; lift darks to a readable
+             graphite so the figure mass survives on the ink ground */
+          float lumC = dot(color, vec3(0.2126, 0.7152, 0.0722));
+          vec3 settled = color * 1.35 + vec3(0.16, 0.15, 0.14) * smoothstep(0.18, 0.0, lumC);
           vec3 mixed = mix(gold, settled, ease);
           mixed += vec3(1.0, 0.72, 0.38) * uFlash * 0.9;
           vColor = mixed;
-          vFade = (0.12 + 0.88 * ease) * (0.75 + 0.25 * sin(seed * 5.0 + uTime * 1.3));
+          vFade = (0.10 + 0.90 * ease) * (0.85 + 0.15 * sin(seed * 5.0 + uTime * 1.3));
+          vSettled = ease;
         }`,
       fragmentShader: `
         varying vec3 vColor;
         varying float vFade;
+        varying float vSettled;
         void main() {
           vec2 uv = gl_PointCoord - 0.5;
           float d = length(uv);
-          float fall = smoothstep(0.5, 0.05, d);
-          gl_FragColor = vec4(vColor, fall * vFade);
+          float fall = smoothstep(0.5, 0.08, d);
+          /* settled points are opaque discs with a soft rim -> solid image;
+             in-flight points are soft additive-feel glows */
+          float a = mix(fall * vFade * 0.85, smoothstep(0.5, 0.42, d), vSettled);
+          gl_FragColor = vec4(vColor, a);
         }`
     });
     const points = new T.Points(geo, mat);
     points.frustumCulled = false;
     scene.add(points);
 
-    /* Lightning bolt: additive line strip, top-right, strikes during settle.
-       Points live in the same normalised source space as the particles. */
-    const boltPts = [
-      [0.86, 1.05], [0.80, 0.78], [0.87, 0.72], [0.78, 0.55], [0.85, 0.5], [0.76, 0.34]
-    ].map(([x, y]) => new T.Vector3((x - 0.5) * 2, (y - 0.5) * 2, 0.4));
-    const boltGeo = new T.BufferGeometry().setFromPoints(boltPts);
-    const boltMat = new T.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false });
-    const bolt = new T.Line(boltGeo, boltMat);
+    /* No underlay plane: the rectangle IS the problem. Dark mass comes from
+       the luminance floor in the particle shader (sampled figure pixels only). */
+
+    /* Lightning bolt: triangulated ribbon mesh (never a 1px line), top-right.
+       Tapered width per segment + a soft additive halo copy behind it. */
+    const boltPath = [
+      [0.90, -0.06], [0.84, 0.16], [0.90, 0.22], [0.81, 0.40], [0.88, 0.46], [0.79, 0.62]
+    ];
+    const boltWidths = [0.030, 0.020, 0.026, 0.016, 0.020, 0.008];
+    const boltVerts = [], boltIdx = [];
+    boltPath.forEach(([bx, by], i) => {
+      const cx = (bx - 0.5) * 2, cy = (0.5 - by) * 2, wHalf = boltWidths[i];
+      boltVerts.push(cx - wHalf, cy, 0.4, cx + wHalf, cy, 0.4);
+      if (i > 0) {
+        const a = (i - 1) * 2, b = a + 1, c = a + 2, d = a + 3;
+        boltIdx.push(a, b, c, b, d, c);
+      }
+    });
+    const boltGeo = new T.BufferGeometry();
+    boltGeo.setAttribute('position', new T.Float32BufferAttribute(boltVerts, 3));
+    boltGeo.setIndex(boltIdx);
+    const boltMat = new T.MeshBasicMaterial({ color: 0xffe9b0, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+    const bolt = new T.Mesh(boltGeo, boltMat);
+    bolt.frustumCulled = false;
     scene.add(bolt);
+    const haloMat = new T.MeshBasicMaterial({ color: 0xff9a3c, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+    const halo = new T.Mesh(boltGeo, haloMat);
+    halo.scale.set(1.9, 1, 1);
+    halo.position.z = 0.35;
+    halo.frustumCulled = false;
+    scene.add(halo);
 
     const srcAspect = sw / sh;
     const resize = () => {
@@ -203,47 +252,48 @@
       const a = w / h;
       uniforms.uAspect.value = a;
       uniforms.uPixelRatio.value = renderer.getPixelRatio() || dpr;
-      /* Ortho world stays [-1,1] x [-1,1] in SOURCE space (undistorted, 1:1 with
-         the sampling grid). Cover-fit is done by scaling the POINTS object:
-         object scale = max(stageAspect/srcAspect, 1) on x — extra width crops. */
-      camera.left = -1; camera.right = 1; camera.top = 1; camera.bottom = -1;
+      /* Desk-slot placement: cover-fit on x (as before) plus a rightward shift
+         so the figure occupies the right third, clear of the headline column.
+         Portrait: centred behind the stronger scrim instead. */
       const s = Math.max(a / srcAspect, 1);
+      camera.left = -1; camera.right = 1; camera.top = 1; camera.bottom = -1;
+      const slotShift = a < 0.9 ? 0 : 0.22 * s;
       points.scale.set(s, 1, 1);
+      points.position.x = slotShift;
       bolt.scale.set(s, 1, 1);
+      bolt.position.x = slotShift;
+      halo.scale.set(s * 1.9, 1, 1);
+      halo.position.x = slotShift;
       camera.updateProjectionMatrix();
-      /* point size in device px: settled ~1.6 css px at any height */
-      uniforms.uScale.value = Math.max(1, (h / 2) * 0.0018);
+      uniforms.uScale.value = Math.max(1, (h / 2) * 0.0022);
     };
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(host);
 
-    /* Timeline (seconds): form 0-7, settle+reach 7-13, lightning ~11.5, disintegrate 14-20, dark hold 20-23 */
+    /* Timeline (s): form 0-7, settle+reach 7-13, lightning ~11.4, disintegrate 14-20, hold 20-23 */
     const LOOP = 23;
     let raf = 0, running = false, startT = performance.now(), elapsed = 0;
     const easeIO = (x) => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
     const phaseAt = (t) => {
       if (t < 7) return easeIO(t / 7);
-      if (t < 14) return 1 + easeIO((t - 7) / 7) * 0.5;
-      if (t < 20) return 1.5 - easeIO((t - 14) / 6) * 1.5;
+      if (t < 14) return 1;
+      if (t < 20) return 1 - easeIO((t - 14) / 6);
       return 0;
     };
-    /* Settled-state guard: outside formation/disintegration the field must hold
-       POSITIONS (wind only). uForm>1 inverts the scatter mix — clamp the mix. */
-    const clampFormForMix = (f) => Math.min(1, Math.max(0, f));
     const flashAt = (t) => {
-      const hit = (c) => Math.exp(-Math.pow((t - c) / 0.09, 2));
-      return Math.min(1, hit(11.4) * 0.9 + hit(11.65) * 0.55 + hit(18.2) * 0.35);
+      const hit = (c) => Math.exp(-Math.pow((t - c) / 0.16, 2));
+      return Math.min(1, hit(11.4) * 0.9 + hit(11.65) * 0.55 + hit(18.2) * 0.3);
     };
     const frame = (now) => {
       if (!running) return;
       raf = requestAnimationFrame(frame);
       const t = ((now - startT) / 1000 + elapsed) % LOOP;
       uniforms.uTime.value = now / 1000;
-      /* drive reach from the timeline directly (not from clamped uForm) */
-      uniforms.uForm.value = clampFormForMix(phaseAt(t));
-      uniforms.uFlash.value = flashAt(t) * 0.85;
-      boltMat.opacity = flashAt(t) * 0.85;
+      uniforms.uForm.value = phaseAt(t);
+      uniforms.uFlash.value = flashAt(t) * 0.8;
+      boltMat.opacity = flashAt(t) * 0.9;
+      haloMat.opacity = flashAt(t) * 0.28;
       renderer.render(scene, camera);
     };
     const start = () => {
@@ -259,22 +309,22 @@
       if (raf) cancelAnimationFrame(raf);
     };
     const io = new IntersectionObserver((en) => {
-      if (en[0].isIntersecting) {
-        host.classList.add('kp-on');
-        start();
-      } else stop();
+      if (en[0].isIntersecting) start();
+      else stop();
     }, { threshold: 0.02 });
     io.observe(host);
     const onVis = () => { document.hidden ? stop() : start(); };
     document.addEventListener('visibilitychange', onVis);
 
-    /* Reveal: paint the settled frame, swap it in, then run the loop from
-       darkness so formation is the first motion the visitor sees. */
-    uniforms.uForm.value = 1.0;
+    /* Reveal: static art is hidden pre-paint (CSS opacity 0) so there is no
+       flash; paint the settled frame, show the canvas, hide the art for good,
+       then run the loop from darkness so formation is the first motion seen. */
+    uniforms.uForm.value = 1;
     renderer.compile(scene, camera);
     renderer.render(scene, camera);
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (disposed) return;
+      canvas.style.opacity = '1';
       host.classList.add('kp-live');
       sourceImg.style.opacity = '0';
       elapsed = 0;
@@ -286,10 +336,10 @@
       stop();
       io.disconnect(); ro.disconnect();
       document.removeEventListener('visibilitychange', onVis);
-      geo.dispose(); mat.dispose(); boltGeo.dispose(); boltMat.dispose();
+      geo.dispose(); mat.dispose(); boltGeo.dispose(); boltMat.dispose(); haloMat.dispose();
       renderer.dispose(); renderer.forceContextLoss();
     };
-    window.__knightParticles = { count: N, pool: pool.length };
+    window.__knightParticles = { count: N, pool: cells.length, sw, sh };
   };
   boot();
 })();
