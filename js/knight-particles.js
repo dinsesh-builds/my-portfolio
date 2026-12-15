@@ -65,8 +65,9 @@
        of poster colour can ever appear. Density mild weight only.
        Debris policy (measured on this artwork at sample res): the trace has
        broken-off specks and a filter-fringe mass in the top-right corner.
-       Connected-component filter: only masses >= 100px survive (the held
-       rose petals measure 121-220px; every speck measures <= 93px). Region
+       Connected-component filter: only masses >= 180px survive (every
+       detached fragment measured <= 163px; the held rose is connected to
+       the upper figure). Region
        gates drop the corner fringe (u>0.83, v<0.20) and the right-edge
        sliver (u>0.93), where no figure mass exists. */
     const mask = new Uint8Array(sw * sh);
@@ -104,7 +105,7 @@
           if (y > 0 && mask[p - sw] && !seen[p - sw]) { seen[p - sw] = 1; stack.push(p - sw); }
           if (y < sh - 1 && mask[p + sw] && !seen[p + sw]) { seen[p + sw] = 1; stack.push(p + sw); }
         }
-        if (members.length < 100) continue; /* trace speck: never a particle */
+        if (members.length < 180) continue; /* trace speck / detached fragment: never a particle (smallest legit mass kept measures 181px; the held rose is connected to the upper figure comp) */
         for (const p of members) {
           const i = p * 4;
           const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
@@ -241,14 +242,14 @@
           target.y += cos(uTime * 0.7 + seed * 1.7) * windAmt * 0.5;
           /* scattered spawn hugging the target (dust halo, not a full-screen storm) */
           vec3 scatter = vec3(
-            target.x + sin(seed * 12.9898) * 0.10,
-            target.y + cos(seed * 7.233) * 0.08 + sin(uTime * 0.35 + seed) * 0.05,
+            target.x + sin(seed * 12.9898) * 0.07,
+            target.y + cos(seed * 7.233) * 0.06 + sin(uTime * 0.35 + seed) * 0.05,
             depth * 2.2 + sin(seed * 3.1) * 0.5);
           vec3 pos3 = mix(scatter, target, ease);
           pos3.z += depth * (1.0 - ease) * 0.6;
           vec4 mv = modelViewMatrix * vec4(pos3, 1.0);
           gl_Position = projectionMatrix * mv;
-          float size = mix(1.8, 3.0, ease) * (0.95 + fract(seed * 0.37) * 0.2);
+          float size = mix(1.8, 2.8, ease) * (0.95 + fract(seed * 0.37) * 0.2);
           gl_PointSize = clamp(size * uPixelRatio * uScale, 1.0, 18.0);
           gl_PointSize *= (0.4 + 0.6 * ease);
           vec3 gold = vec3(0.93, 0.68, 0.30);
@@ -257,7 +258,7 @@
           float lumC = dot(color, vec3(0.2126, 0.7152, 0.0722));
           /* slight desaturation + gentle lift: the old 1.35x boost blew the
              maroon field into neon pink — the main "fake" cue in captures */
-          vec3 settledCol = mix(vec3(lumC), color, 0.82) * 1.14;
+          vec3 settledCol = mix(vec3(lumC), color, 0.78) * 1.14;
           vec3 settled = settledCol + vec3(0.15, 0.145, 0.14) * smoothstep(0.18, 0.0, lumC);
           vec3 mixed = mix(gold, settled, ease);
           mixed += vec3(1.0, 0.72, 0.38) * uFlash * 0.9;
@@ -332,10 +333,10 @@
       const portrait = a < 0.9;
       const s = portrait ? 1.2 : Math.max(a / srcAspect, 1);
       camera.left = -1; camera.right = 1; camera.top = 1; camera.bottom = -1;
-      const slotShift = portrait ? 0.30 * s : 0.30 * s;
+      const slotShift = portrait ? 0.36 * s : 0.30 * s;
       points.scale.set(s, portrait ? 1.1 : 1, 1);
       points.position.x = slotShift;
-      points.position.y = portrait ? -0.05 : 0;
+      points.position.y = portrait ? -0.12 : 0;
       bolt.scale.set(s, 1, 1);
       bolt.position.x = slotShift - 0.5 * s; /* was slotShift: bolt sat mostly offscreen, only gold slivers visible at the right edge */
       halo.scale.set(s * 1.9, 1, 1);
