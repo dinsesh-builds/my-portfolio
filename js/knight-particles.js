@@ -22,7 +22,9 @@
 
   let disposed = false;
   const TARGETS = { desktop: 90000, coarse: 34000 };
-  const SAMPLE_W = 520;
+  const SAMPLE_W = 640; /* was 520: the binary mask staircase at 520 left a
+                            visibly blocky silhouette edge; 640 halves the
+                            stair step while the pool stays well under N */
   const GOLD = [0.93, 0.68, 0.30];
 
   const boot = async () => {
@@ -105,12 +107,19 @@
           if (y > 0 && mask[p - sw] && !seen[p - sw]) { seen[p - sw] = 1; stack.push(p - sw); }
           if (y < sh - 1 && mask[p + sw] && !seen[p + sw]) { seen[p + sw] = 1; stack.push(p + sw); }
         }
-        if (members.length < 180) continue; /* trace speck / detached fragment: never a particle (smallest legit mass kept measures 181px; the held rose is connected to the upper figure comp) */
+        const scale640 = (640 / 520) * (640 / 520); /* CC areas measured at 520 res scale with area */
+        if (members.length < 180 * scale640) continue; /* trace speck / detached fragment: never a particle (smallest legit mass kept measures 181px at 520; the held rose is connected to the upper figure comp) */
         for (const p of members) {
           const i = p * 4;
           const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
           const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-          cells.push({ x: p % sw, y: (p / sw) | 0, r, g, b, w: 0.55 + lum * 0.7 });
+          const x = p % sw, y = (p / sw) | 0;
+          /* boundary cell = any 4-neighbour outside the mask: these get full
+             ±0.5-cell jitter so the mask staircase dithers into a soft,
+             probabilistic contour instead of a blocky edge */
+          const edge = (x === 0 || !mask[p - 1] || x === sw - 1 || !mask[p + 1] ||
+            y === 0 || !mask[p - sw] || y === sh - 1 || !mask[p + sw]) ? 1 : 0;
+          cells.push({ x, y, r, g, b, w: 0.55 + lum * 0.7, e: edge });
         }
       }
     }
@@ -133,8 +142,9 @@
     const sstep = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     for (let i = 0; i < N; i++) {
       const p = cells[order[i % order.length]];
-      const jx = ((Math.random() - 0.5) * 0.7) / sw;
-      const jy = ((Math.random() - 0.5) * 0.7) / sh;
+      const jAmp = p.e ? 1.0 : 0.7; /* edge cells jitter full-width: dithers the staircase */
+      const jx = ((Math.random() - 0.5) * jAmp) / sw;
+      const jy = ((Math.random() - 0.5) * jAmp) / sh;
       const u = Math.min(1, Math.max(0, p.x / sw + jx));
       const v = Math.min(1, Math.max(0, p.y / sh + jy));
       /* world: x in [-1,1], y in [-1,1] mapped to ortho top=+1 (v=0 is top) */
@@ -224,23 +234,33 @@
           float born = clamp((uForm - delay * 0.3) / 0.7, 0.0, 1.0);
           float ease = 1.0 - pow(1.0 - born, 3.0);
           vec3 target = position;
-          /* HAND-WITH-FLOWER rig (forearm + glove + rose ONLY; body/sword/cape locked):
-             The hand ALREADY holds the rose in the art. uPick rotates the whole
-             forearm+rose assembly about the elbow (world (-0.28,-0.15) =
-             uv (0.36,0.575) in the sample): 0 = holding pose (rest),
-             -0.62 = hand lowered toward the ground WITH the rose in the glove,
-             +0.38 = rose raised a little higher. Rose never leaves the hand. */
+          /* HAND-WITH-FLOWER rig (forearm + glove + rose ONLY; body/sword/cape locked).
+             v2, rebuilt after a frame-by-frame critique: the old swing rotated the
+             forearm -0.62 rad about the elbow — a stiff pendulum that tucked the hand
+             INTO the torso — and the rose pixels were gated OFF the transform (red
+             excluded from inForearm), so the flower floated while the hand swung.
+             Now: rose + glove + forearm share ONE transform (follow), so the flower
+             can never detach from the hand; uPick < 0 = reach down-RIGHT on an arc
+             that carries the bloom to the top edge of the flower field (the pick
+             beat), uPick > 0 = lift back with a counter-rotation and a breathing
+             hold. Rotation is rigid (no stretch); only the feathered forearm
+             fraction stretches, which reads as the arm extending. */
           vec2 elbow = vec2(-0.28, -0.15); /* measured elbow: uv (0.36, 0.575) */
-          float foreA = uPick * 1.15;
+          float reach = max(-uPick, 0.0);
+          float lift = max(uPick, 0.0);
+          float follow = max(forearmW, roseW);
           {
-            float ca = cos(foreA), sa = sin(foreA);
+            /* rotation carries the motion (rigid = zero stretch); the small
+               translate only adds reach. Old mix (0.10,-0.20) translate made
+               the forearm read as a stretched rope across the dark gap. */
+            float ang = -reach * 0.95 + lift * 0.45;
+            float ca = cos(ang), sa = sin(ang);
             vec2 rel = target.xy - elbow;
             vec2 rot = elbow + vec2(rel.x * ca - rel.y * sa, rel.x * sa + rel.y * ca);
-            target.xy = mix(target.xy, rot, forearmW);
+            rot += vec2(0.06 * reach + 0.02 * lift, -0.14 * reach + 0.10 * lift);
+            target.xy = mix(target.xy, rot, follow);
           }
-          /* rose stays glued to the glove: same rotation, tiny extra rise only */
-          target.y += roseW * 0.05 * max(uPick, 0.0);
-          target.z += (forearmW + roseW) * 0.22 * abs(uPick);
+          target.z += follow * 0.20 * abs(uPick);
           /* wind ONLY in the flower field band (low world y, fieldBand->1 at
              the bottom), figure stays planted. (Was inverted: smoothstep
              peaked at the helmet, making the whole figure wobble.) */
@@ -364,6 +384,8 @@
     const LOOP = 23;
     let raf = 0, running = false, startT = performance.now(), elapsed = 0;
     const easeIO = (x) => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+    const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
+    const easeOutBack = (x) => { const c1 = 1.20158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
     const phaseAt = (t) => {
       if (t < 7) return easeIO(t / 7);
       if (t < 14) return 1;
@@ -374,15 +396,20 @@
       const hit = (c) => Math.exp(-Math.pow((t - c) / 0.16, 2));
       return Math.min(1, hit(11.4) * 0.75 + hit(11.65) * 0.45 + hit(18.2) * 0.25); /* gentler: the old peak washed whole frames milky in captures */
     };
-    /* Hand-with-flower arc: holding pose (rest) -> lower hand+rose toward the
-       ground (7-9.5s) -> lift back up past rest (9.5-12.5s) -> hold -> settle
-       home as the field disintegrates. Rose never leaves the glove. */
+    /* Pick choreography (v2, rebuilt after frame critique): rest -> reach
+       DOWN-RIGHT to the flower-field edge (7-9.2, easeOutCubic: quick start,
+       soft arrival) -> press + settle beat AT the field (9.2-9.9 — the close-
+       around-the-stem moment the old timeline never had) -> lift with an
+       overshoot (9.9-12.7, easeOutBack peaks past rest then settles) ->
+       breathing hold aloft (12.7-16) -> settle home (16-19) -> rest.
+       Signed reach for the shader: -1 = full reach, +0.4 = lifted. */
     const pickAt = (t) => {
       if (t < 7) return 0;
-      if (t < 9.5) return easeIO((t - 7) / 2.5) * -0.62;      /* lower hand+rose toward ground */
-      if (t < 12.5) return -0.62 + easeIO((t - 9.5) / 3) * 1.0; /* lift back up, slightly past rest */
-      if (t < 16) return 0.38;
-      if (t < 19) return 0.38 - easeIO((t - 16) / 3) * 0.38; /* settle home */
+      if (t < 9.2) return -easeOutCubic((t - 7) / 2.2);
+      if (t < 9.9) return -1 - 0.05 * Math.sin(((t - 9.2) / 0.7) * Math.PI);
+      if (t < 12.7) return -1 + easeOutBack((t - 9.9) / 2.8) * 1.4;
+      if (t < 16) return 0.4 + 0.02 * Math.sin((t - 12.7) * 1.6);
+      if (t < 19) return (0.4 + 0.02 * Math.sin((16 - 12.7) * 1.6)) * (1 - easeIO((t - 16) / 3)); /* starts exactly at the sway's t=16 value: no pop */
       return 0;
     };
     const frame = (now) => {
