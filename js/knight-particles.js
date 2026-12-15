@@ -241,14 +241,14 @@
           target.y += cos(uTime * 0.7 + seed * 1.7) * windAmt * 0.5;
           /* scattered spawn hugging the target (dust halo, not a full-screen storm) */
           vec3 scatter = vec3(
-            target.x + sin(seed * 12.9898) * 0.14,
-            target.y + cos(seed * 7.233) * 0.11 + sin(uTime * 0.35 + seed) * 0.05,
+            target.x + sin(seed * 12.9898) * 0.10,
+            target.y + cos(seed * 7.233) * 0.08 + sin(uTime * 0.35 + seed) * 0.05,
             depth * 2.2 + sin(seed * 3.1) * 0.5);
           vec3 pos3 = mix(scatter, target, ease);
           pos3.z += depth * (1.0 - ease) * 0.6;
           vec4 mv = modelViewMatrix * vec4(pos3, 1.0);
           gl_Position = projectionMatrix * mv;
-          float size = mix(1.8, 3.4, ease) * (0.95 + fract(seed * 0.37) * 0.2);
+          float size = mix(1.8, 3.0, ease) * (0.95 + fract(seed * 0.37) * 0.2);
           gl_PointSize = clamp(size * uPixelRatio * uScale, 1.0, 18.0);
           gl_PointSize *= (0.4 + 0.6 * ease);
           vec3 gold = vec3(0.93, 0.68, 0.30);
@@ -257,7 +257,7 @@
           float lumC = dot(color, vec3(0.2126, 0.7152, 0.0722));
           /* slight desaturation + gentle lift: the old 1.35x boost blew the
              maroon field into neon pink — the main "fake" cue in captures */
-          vec3 settledCol = mix(vec3(lumC), color, 0.88) * 1.18;
+          vec3 settledCol = mix(vec3(lumC), color, 0.82) * 1.14;
           vec3 settled = settledCol + vec3(0.15, 0.145, 0.14) * smoothstep(0.18, 0.0, lumC);
           vec3 mixed = mix(gold, settled, ease);
           mixed += vec3(1.0, 0.72, 0.38) * uFlash * 0.9;
@@ -325,14 +325,17 @@
       const a = w / h;
       uniforms.uAspect.value = a;
       uniforms.uPixelRatio.value = renderer.getPixelRatio() || dpr;
-      /* Desk-slot placement: cover-fit on x (as before) plus a rightward shift
-         so the figure occupies the right third, clear of the headline column.
-         Portrait: centred behind the stronger scrim instead. */
-      const s = Math.max(a / srcAspect, 1);
+      /* Desk-slot placement: cover-fit on x plus a rightward shift so the
+         figure occupies the right third, clear of the headline column.
+         Portrait: scale up (crop sides/top-bottom) and shift right/down so
+         the knight reads beside the stacked text instead of hiding behind it. */
+      const portrait = a < 0.9;
+      const s = portrait ? 1.2 : Math.max(a / srcAspect, 1);
       camera.left = -1; camera.right = 1; camera.top = 1; camera.bottom = -1;
-      const slotShift = a < 0.9 ? 0 : 0.30 * s; /* figure clears the headline column instead of sitting behind it */
-      points.scale.set(s, 1, 1);
+      const slotShift = portrait ? 0.30 * s : 0.30 * s;
+      points.scale.set(s, portrait ? 1.1 : 1, 1);
       points.position.x = slotShift;
+      points.position.y = portrait ? -0.05 : 0;
       bolt.scale.set(s, 1, 1);
       bolt.position.x = slotShift - 0.5 * s; /* was slotShift: bolt sat mostly offscreen, only gold slivers visible at the right edge */
       halo.scale.set(s * 1.9, 1, 1);

@@ -65,7 +65,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     @view-transition { navigation: auto; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; color-scheme: dark; -webkit-tap-highlight-color: rgba(232,164,92,.18); }
     html.lenis-on, html.lenis { scroll-behavior: auto; }
     body {
       background: var(--ink-bg); color: var(--ink);
@@ -73,6 +73,7 @@
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
       overflow-x: clip; /* clip (unlike hidden) never turns body into a scroll container — Lenis/ScrollTrigger drive the window */
+      touch-action: manipulation; /* no double-tap zoom delay on buttons/links */
     }
     /* fixed workshop backdrop: violet light + 24px technical grid (<=4% opacity) */
     .bg-stack { position: fixed; inset: 0; z-index: -2; pointer-events: none;
@@ -163,7 +164,9 @@
     .hero .proof-row { margin-top: auto; }
     /* Hero motion-graphics stage: the knight scene in the exact slot the desk
        occupied (right side), as a layered SVG with pointer parallax. */
-    #hero3d { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+    #hero3d { position: absolute; inset: 0; z-index: -1; overflow: hidden;
+      /* soft dark ground pool under the figure/field so distant clusters sit ON something instead of floating on transparent gaps */
+      background: radial-gradient(ellipse 58% 44% at 64% 78%, rgba(6,4,2,.60), rgba(6,4,2,0) 68%); }
     .hero-scene { position: absolute; top: 54%; right: -6%; transform: translateY(-50%); height: 92%; width: auto; display: block;
       -webkit-mask-image: radial-gradient(ellipse 72% 78% at 58% 50%, #000 52%, rgba(0,0,0,.62) 76%, transparent 98%);
       mask-image: radial-gradient(ellipse 72% 78% at 58% 50%, #000 52%, rgba(0,0,0,.62) 76%, transparent 98%);
@@ -325,7 +328,7 @@
     .ex-flag { color: #171209; background: var(--accent); border-radius: 4px; padding: 3px 10px; font-weight: 600; letter-spacing: .06em; }
     .ex-row { display: flex; align-items: baseline; gap: 12px; padding: 8px 10px; border-bottom: 1px solid var(--line-soft); font-size: 13.5px; }
     .ex-row.dup { background: rgba(232,164,92,.15); box-shadow: inset 3px 0 0 var(--accent); }
-    .ex-id { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 54px; flex: none; }
+    .ex-id { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 54px; flex: none; font-variant-numeric: tabular-nums; }
     .ex-text { flex: 1; min-width: 0; color: var(--body); overflow-wrap: anywhere; }
     .ex-split { font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-2); flex: none; }
     .ex-row.dup .ex-split { color: var(--accent); font-weight: 600; }
@@ -1174,7 +1177,7 @@
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
 </script>
-<script src="js/knight-particles.js?v=27" defer></script>
+<script src="js/knight-particles.js?v=28" defer></script>
 
 </body>
 </html>
