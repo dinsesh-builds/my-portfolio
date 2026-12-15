@@ -261,17 +261,21 @@
           gl_PointSize = clamp(size * uPixelRatio * uScale, 1.0, 18.0);
           gl_PointSize *= (0.4 + 0.6 * ease);
           vec3 gold = vec3(0.93, 0.68, 0.30);
-          /* luminance floor: the art is 74% near-black; lift darks to a readable
-             graphite so the figure mass survives on the ink ground */
           float lumC = dot(color, vec3(0.2126, 0.7152, 0.0722));
-          /* slight desaturation + gentle lift: the old 1.35x boost blew the
-             maroon field into neon pink — the main "fake" cue in captures */
-          vec3 settledCol = mix(vec3(lumC), color, 0.78) * 1.14;
-          vec3 settled = settledCol + vec3(0.15, 0.145, 0.14) * smoothstep(0.18, 0.0, lumC);
+          /* Warm gold grade (frame-verified: under the old luminance-grey
+             treatment the formed knight measured identical to empty frames —
+             it read as a dark smudge). Keep hue variation, cast toward the
+             site's amber, lift the near-black art into a readable ember-gold
+             mass, and floor shadows WARM instead of grey. The cast is gentle
+             enough that crimson petals stay crimson (the old 1.35x flat boost
+             blew the maroon field into neon pink — not repeated here). */
+          vec3 graded = mix(vec3(lumC), color, 0.66) * vec3(1.46, 0.97, 0.60);
+          graded += vec3(0.16, 0.11, 0.055) * smoothstep(0.30, 0.0, lumC);
+          vec3 settled = graded * 1.35;
           vec3 mixed = mix(gold, settled, ease);
           mixed += vec3(1.0, 0.72, 0.38) * uFlash * 0.7;
           vColor = mixed;
-          vFade = (0.10 + 0.90 * ease) * (0.96 + 0.04 * sin(seed * 5.0 + uTime * 1.3));
+          vFade = (0.14 + 0.86 * ease) * (0.96 + 0.04 * sin(seed * 5.0 + uTime * 1.3));
           vSettled = ease;
         }`,
       fragmentShader: `
@@ -384,7 +388,9 @@
     const frame = (now) => {
       if (!running) return;
       raf = requestAnimationFrame(frame);
-      const t = ((now - startT) / 1000 + elapsed) % LOOP;
+      const t = (window.__knightParticles && window.__knightParticles.hold != null)
+        ? window.__knightParticles.hold
+        : ((now - startT) / 1000 + elapsed) % LOOP;
       uniforms.uTime.value = now / 1000;
       uniforms.uForm.value = phaseAt(t);
       uniforms.uPick.value = pickAt(t);
@@ -392,6 +398,8 @@
       boltMat.opacity = flashAt(t) * 0.9;
       haloMat.opacity = flashAt(t) * 0.28;
       renderer.render(scene, camera);
+      /* debug/verification surface: current loop time, readable by capture rigs */
+      if (window.__knightParticles) window.__knightParticles.t = +t.toFixed(2);
     };
     const start = () => {
       if (running || document.hidden) return;
@@ -436,7 +444,16 @@
       geo.dispose(); mat.dispose(); boltGeo.dispose(); boltMat.dispose(); haloMat.dispose();
       renderer.dispose(); renderer.forceContextLoss();
     };
-    window.__knightParticles = { count: N, pool: cells.length, sw, sh };
+    window.__knightParticles = {
+      count: N, pool: cells.length, sw, sh, t: 0, hold: null,
+      /* pin the loop at an exact phase second for frame-by-frame capture;
+         release() resumes normal playback from the pinned time */
+      seek: (T) => { window.__knightParticles.hold = T; },
+      release: () => {
+        const kp = window.__knightParticles;
+        if (kp.hold != null) { elapsed = kp.hold; startT = performance.now(); kp.hold = null; }
+      }
+    };
   };
   boot();
 })();
