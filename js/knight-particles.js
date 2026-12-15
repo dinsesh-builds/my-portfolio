@@ -62,8 +62,14 @@
 
     /* Sample the FIGURE MASS only: keep pixels that are dark steel, red, or
        saturated — drop the flat sky/background tones entirely so no rectangle
-       of poster colour can ever appear. Density mild weight only. */
-    const cells = [];
+       of poster colour can ever appear. Density mild weight only.
+       Debris policy (measured on this artwork at sample res): the trace has
+       broken-off specks and a filter-fringe mass in the top-right corner.
+       Connected-component filter: only masses >= 100px survive (the held
+       rose petals measure 121-220px; every speck measures <= 93px). Region
+       gates drop the corner fringe (u>0.83, v<0.20) and the right-edge
+       sliver (u>0.93), where no figure mass exists. */
+    const mask = new Uint8Array(sw * sh);
     for (let y = 0; y < sh; y++) {
       for (let x = 0; x < sw; x++) {
         const i = (y * sw + x) * 4;
@@ -74,7 +80,37 @@
         const isSteel = Math.abs(r - b) < 0.16 && lum < 0.62;
         const isDark = lum < 0.30;
         if (!isRed && !isSteel && !isDark) continue; /* sky / flat bg tone */
-        cells.push({ x, y, r, g, b, w: 0.55 + lum * 0.7 });
+        if ((x > sw * 0.83 && y < sh * 0.20) || x > sw * 0.93) continue; /* fringe zones */
+        mask[y * sw + x] = 1;
+      }
+    }
+    const cells = [];
+    {
+      const seen = new Uint8Array(sw * sh);
+      const stack = [];
+      const members = [];
+      for (let s = 0; s < sw * sh; s++) {
+        if (!mask[s] || seen[s]) continue;
+        members.length = 0;
+        stack.length = 0;
+        stack.push(s);
+        seen[s] = 1;
+        while (stack.length) {
+          const p = stack.pop();
+          members.push(p);
+          const x = p % sw, y = (p / sw) | 0;
+          if (x > 0 && mask[p - 1] && !seen[p - 1]) { seen[p - 1] = 1; stack.push(p - 1); }
+          if (x < sw - 1 && mask[p + 1] && !seen[p + 1]) { seen[p + 1] = 1; stack.push(p + 1); }
+          if (y > 0 && mask[p - sw] && !seen[p - sw]) { seen[p - sw] = 1; stack.push(p - sw); }
+          if (y < sh - 1 && mask[p + sw] && !seen[p + sw]) { seen[p + sw] = 1; stack.push(p + sw); }
+        }
+        if (members.length < 100) continue; /* trace speck: never a particle */
+        for (const p of members) {
+          const i = p * 4;
+          const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
+          const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          cells.push({ x: p % sw, y: (p / sw) | 0, r, g, b, w: 0.55 + lum * 0.7 });
+        }
       }
     }
     if (cells.length < 200) return;
@@ -108,14 +144,23 @@
       pos[i * 3 + 1] = (0.5 - v) * 2;
       pos[i * 3 + 2] = 0;
       col[i * 3] = p.r; col[i * 3 + 1] = p.g; col[i * 3 + 2] = p.b;
-      /* Pick-up rig weights — measured from the source pixels:
-         forearm/arm mass is the dense band u 0.30-0.75, v 0.55-0.85;
-         the held rose bloom is the densest red cell at u~0.75, v~0.55.
-         Everything else (helmet, torso, sword, cape) gets 0 and stays locked. */
-      const inForearmX = u > 0.30 && u < 0.78;
-      const inForearmY = v > 0.52 && v < 0.88;
-      const inForearm = inForearmX && inForearmY;
-      const inRose = u > 0.68 && u < 0.84 && v > 0.48 && v < 0.66;
+      /* Pick-up rig weights — measured from the rendered artwork (static
+         fallback capture, 1000x781 canvas): the glove gripping the stem
+         sits at u~0.42, v~0.59; the held rose bloom at u~0.428, v~0.445 on
+         a near-vertical stem at u~0.425; the forearm runs elbow
+         (0.36,0.575) -> wrist (0.415,0.595). The previous gates sat on the
+         red flower FIELD (u 0.68-0.84), so field blooms swung into the air
+         as floating fragments. Now only the hand assembly moves; helmet,
+         torso, sword, cape, field and distant soldiers stay locked. */
+      const segDX = 0.415 - 0.36, segDY = 0.595 - 0.575;
+      const segT = Math.min(1, Math.max(0, ((u - 0.36) * segDX + (v - 0.575) * segDY) / (segDX * segDX + segDY * segDY)));
+      const segDist = Math.hypot(u - (0.36 + segDX * segT), v - (0.575 + segDY * segT));
+      const pxRed = p.r > 0.42 && p.r > p.g + 0.16;
+      const inGlove = u > 0.395 && u < 0.44 && v > 0.57 && v < 0.625;
+      const inForearm = (segDist < 0.030 || inGlove) && !pxRed;
+      const roseEll = Math.pow((u - 0.428) / 0.038, 2) + Math.pow((v - 0.445) / 0.048, 2) < 1;
+      const inStem = Math.abs(u - 0.425) < 0.012 && v > 0.44 && v < 0.60;
+      const inRose = roseEll || inStem;
       const forearmW = inForearm ? 1 : 0;
       const roseW = inRose ? 1 : 0;
       dat[i * 4] = Math.random() * 0.85;
@@ -175,12 +220,13 @@
           float ease = 1.0 - pow(1.0 - born, 3.0);
           vec3 target = position;
           /* HAND-WITH-FLOWER rig (forearm + glove + rose ONLY; body/sword/cape locked):
-             The hand ALREADY holds the rose in the art. uPick moves the whole
-             forearm+rose assembly about the elbow: 0 = holding pose (rest),
-             -0.55 = hand lowered toward the ground WITH the rose in the glove,
-             +0.35 = rose raised a little higher. Rose never leaves the hand. */
-          vec2 elbow = vec2(-0.05, -0.28); /* measured elbow of the forearm band */
-          float foreA = uPick * 0.9;
+             The hand ALREADY holds the rose in the art. uPick rotates the whole
+             forearm+rose assembly about the elbow (world (-0.28,-0.15) =
+             uv (0.36,0.575) in the sample): 0 = holding pose (rest),
+             -0.62 = hand lowered toward the ground WITH the rose in the glove,
+             +0.38 = rose raised a little higher. Rose never leaves the hand. */
+          vec2 elbow = vec2(-0.28, -0.15); /* measured elbow: uv (0.36, 0.575) */
+          float foreA = uPick * 1.15;
           {
             float ca = cos(foreA), sa = sin(foreA);
             vec2 rel = target.xy - elbow;
@@ -196,8 +242,8 @@
           target.y += cos(uTime * 0.7 + seed * 1.7) * windAmt * 0.5;
           /* scattered spawn hugging the target (dust halo, not a full-screen storm) */
           vec3 scatter = vec3(
-            target.x + sin(seed * 12.9898) * 0.30,
-            target.y + cos(seed * 7.233) * 0.24 + sin(uTime * 0.35 + seed) * 0.05,
+            target.x + sin(seed * 12.9898) * 0.20,
+            target.y + cos(seed * 7.233) * 0.15 + sin(uTime * 0.35 + seed) * 0.05,
             depth * 2.2 + sin(seed * 3.1) * 0.5);
           vec3 pos3 = mix(scatter, target, ease);
           pos3.z += depth * (1.0 - ease) * 0.6;
@@ -313,10 +359,10 @@
        home as the field disintegrates. Rose never leaves the glove. */
     const pickAt = (t) => {
       if (t < 7) return 0;
-      if (t < 9.5) return easeIO((t - 7) / 2.5) * -0.55;      /* lower hand+rose toward ground */
-      if (t < 12.5) return -0.55 + easeIO((t - 9.5) / 3) * 0.9; /* lift back up, slightly past rest */
-      if (t < 16) return 0.35;
-      if (t < 19) return 0.35 - easeIO((t - 16) / 3) * 0.35; /* settle home */
+      if (t < 9.5) return easeIO((t - 7) / 2.5) * -0.62;      /* lower hand+rose toward ground */
+      if (t < 12.5) return -0.62 + easeIO((t - 9.5) / 3) * 1.0; /* lift back up, slightly past rest */
+      if (t < 16) return 0.38;
+      if (t < 19) return 0.38 - easeIO((t - 16) / 3) * 0.38; /* settle home */
       return 0;
     };
     const frame = (now) => {
