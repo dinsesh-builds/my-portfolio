@@ -232,7 +232,9 @@
       uPick: { value: 0 },         /* 0 = hand resting, 1 = rose lifted */
       uPixelRatio: { value: dpr },
       uScale: { value: 3.2 },
-      uAspect: { value: 1 }
+      uAspect: { value: 1 },
+      uMouse: { value: new T.Vector2(9, 9) }, /* world-space cursor; far away = no effect */
+      uMouseAmt: { value: 0 }                /* fine pointers only */
     };
     const mat = new T.ShaderMaterial({
       uniforms,
@@ -242,7 +244,8 @@
       vertexShader: `
         attribute vec3 color;
         attribute vec4 aData;
-        uniform float uTime, uForm, uFlash, uPick, uPixelRatio, uAspect, uScale;
+        uniform float uTime, uForm, uFlash, uPick, uPixelRatio, uAspect, uScale, uMouseAmt;
+        uniform vec2 uMouse;
         varying vec3 vColor;
         varying float vFade;
         varying float vSettled;
@@ -292,6 +295,10 @@
           float windAmt = mix(0.006, 0.040, fieldBand) * (1.0 - forearmW) * (1.0 - roseW);
           target.x += sin(uTime * 0.9 + seed + target.y * 3.0) * windAmt;
           target.y += cos(uTime * 0.7 + seed * 1.7) * windAmt * 0.5;
+          /* subtle mouse interaction: dust near the cursor drifts away from it */
+          vec2 mdir = target.xy - uMouse;
+          float mlen = length(mdir);
+          target.xy += (mdir / max(mlen, 1e-4)) * smoothstep(0.30, 0.0, mlen) * 0.045 * uMouseAmt;
           /* scattered spawn hugging the target (dust halo, not a full-screen storm) */
           vec3 scatter = vec3(
             target.x + sin(seed * 12.9898) * 0.07,
@@ -339,6 +346,66 @@
     const points = new T.Points(geo, mat);
     points.frustumCulled = false;
     scene.add(points);
+
+    /* Floating petals (operator direction: subtle drifting rose petals
+       during the hold). Independent point cloud in the same world space:
+       soft crimson ellipses tumbling slowly across the stage, fading in
+       with the formation and out with the disintegration. */
+    const PETALS = 160;
+    const petalPos = new Float32Array(PETALS * 3);
+    const petalSeed = new Float32Array(PETALS * 2);
+    for (let i = 0; i < PETALS; i++) {
+      petalPos[i * 3] = (Math.random() - 0.5) * 2.6;
+      petalPos[i * 3 + 1] = (Math.random() - 0.5) * 2.2;
+      petalPos[i * 3 + 2] = 0.5 + Math.random() * 0.4;
+      petalSeed[i * 2] = Math.random() * Math.PI * 2;
+      petalSeed[i * 2 + 1] = Math.random();
+    }
+    const petalGeo = new T.BufferGeometry();
+    petalGeo.setAttribute('position', new T.BufferAttribute(petalPos, 3));
+    petalGeo.setAttribute('aSeed', new T.BufferAttribute(petalSeed, 2));
+    petalGeo.boundingSphere = new T.Sphere(new T.Vector3(), 4);
+    const petalUniforms = {
+      uTime: { value: 0 }, uForm: { value: 0 }, uPixelRatio: { value: dpr },
+      uScale: { value: 3.2 }, uAspect: { value: 1 }
+    };
+    const petalMat = new T.ShaderMaterial({
+      uniforms: petalUniforms, transparent: true, depthWrite: false,
+      blending: T.NormalBlending,
+      vertexShader: `
+        attribute vec2 aSeed;
+        uniform float uTime, uForm, uPixelRatio, uScale;
+        varying float vA;
+        varying vec3 vC;
+        varying float vAng;
+        void main() {
+          float span = 2.7;
+          float x = mod(position.x + uTime * (0.018 + aSeed.y * 0.02) + span, span) - span * 0.5;
+          float y = position.y + sin(uTime * 0.25 + aSeed.x * 5.0) * 0.06
+                    - uTime * 0.012 * (0.4 + aSeed.y);
+          vec4 mv = modelViewMatrix * vec4(x, y, position.z, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = clamp((9.0 + aSeed.y * 11.0) * uPixelRatio * uScale, 1.0, 34.0);
+          vAng = aSeed.x + uTime * (0.25 + aSeed.y * 0.35);
+          vA = smoothstep(0.55, 0.95, uForm) * (0.45 + aSeed.y * 0.35); /* petals live only while formed */
+          vC = mix(vec3(0.62, 0.10, 0.12), vec3(0.80, 0.16, 0.18), aSeed.y);
+        }`,
+      fragmentShader: `
+        varying float vA;
+        varying vec3 vC;
+        varying float vAng;
+        void main() {
+          vec2 q = gl_PointCoord - 0.5;
+          float c = cos(vAng), s = sin(vAng);
+          q = mat2(c, s, -s, c) * q;
+          float d = length(vec2(q.x * 1.6, q.y * 3.0));
+          float a = smoothstep(0.5, 0.12, d) * vA;
+          gl_FragColor = vec4(vC, a);
+        }`
+    });
+    const petals = new T.Points(petalGeo, petalMat);
+    petals.frustumCulled = false;
+    scene.add(petals);
 
     /* No underlay plane: the rectangle IS the problem. Dark mass comes from
        the luminance floor in the particle shader (sampled figure pixels only). */
@@ -405,12 +472,36 @@
       halo.scale.set(sx * 1.9, sy, 1);
       halo.position.x = points.position.x;
       halo.position.y = points.position.y;
+      petals.scale.set(sx, sy, 1);
+      petals.position.x = points.position.x;
+      petals.position.y = points.position.y;
+      petalUniforms.uPixelRatio.value = uniforms.uPixelRatio.value;
+      petalUniforms.uAspect.value = a;
       camera.updateProjectionMatrix();
       uniforms.uScale.value = Math.max(1, (h / 2) * 0.0022);
+      petalUniforms.uScale.value = uniforms.uScale.value;
     };
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(host);
+
+    /* Mouse interaction (operator direction): subtle dust repulsion around
+       the cursor. Fine pointers only; touch keeps the pure timeline. */
+    const finePointer = matchMedia('(pointer: fine)').matches;
+    const mouseWorld = new T.Vector2(9, 9);
+    const mouseTarget = new T.Vector2(9, 9);
+    let mouseNdc = null;
+    if (finePointer) {
+      heroSec.addEventListener('pointermove', (e) => {
+        const r = host.getBoundingClientRect();
+        mouseNdc = {
+          x: ((e.clientX - r.left) / r.width) * 2 - 1,
+          y: 1 - ((e.clientY - r.top) / r.height) * 2
+        };
+      }, { passive: true });
+      heroSec.addEventListener('pointerleave', () => { mouseNdc = null; mouseTarget.set(9, 9); });
+      uniforms.uMouseAmt.value = 1;
+    }
 
     /* Timeline (s): form 0-7 (in ground pose), hold, SLOW lift 9.5-14.5, settle, normal hold, disintegrate 15.5-21.5, hold 21.5-23 */
     const LOOP = 23;
@@ -456,6 +547,15 @@
       uniforms.uFlash.value = flashAt(t) * 0.8;
       boltMat.opacity = flashAt(t) * 0.9;
       haloMat.opacity = flashAt(t) * 0.28;
+      if (mouseNdc) {
+        mouseTarget.set(
+          (mouseNdc.x - points.position.x) / points.scale.x,
+          (mouseNdc.y - points.position.y) / points.scale.y);
+      }
+      mouseWorld.lerp(mouseTarget, 0.08);
+      uniforms.uMouse.value.copy(mouseWorld);
+      petalUniforms.uTime.value = now / 1000;
+      petalUniforms.uForm.value = uniforms.uForm.value;
       renderer.render(scene, camera);
       /* debug/verification surface: current loop time, readable by capture rigs */
       if (window.__knightParticles) window.__knightParticles.t = +t.toFixed(2);
