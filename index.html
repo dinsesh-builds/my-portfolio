@@ -64,6 +64,10 @@
       --pad: clamp(24px, 4vw, 48px);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* Site text is not selectable (operator rule): kill drag-select
+       everywhere; form fields stay editable/selectable. */
+    html { -webkit-user-select: none; user-select: none; }
+    input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; }
     @view-transition { navigation: auto; }
     html { scroll-behavior: smooth; color-scheme: dark; -webkit-tap-highlight-color: rgba(232,164,92,.18); }
     html.lenis-on, html.lenis { scroll-behavior: auto; }
@@ -594,7 +598,7 @@
   <main id="top" tabindex="-1">
     <section class="hero" aria-labelledby="hero-title">
       <div id="hero3d" aria-hidden="true">
-        <img class="hero-scene" src="assets/knight.svg?v=33" alt="" width="1000" height="781" fetchpriority="high" decoding="async">
+        <img class="hero-scene" src="assets/knight.svg?v=34" alt="" width="1000" height="781" fetchpriority="high" decoding="async">
       </div>
       <canvas class="hero-field" id="heroField" aria-hidden="true"></canvas>
       <div class="wrap">
@@ -1177,7 +1181,7 @@
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
 </script>
-<script src="js/knight-particles.js?v=33" defer></script>
+<script src="js/knight-particles.js?v=34" defer></script>
 
 </body>
 </html>

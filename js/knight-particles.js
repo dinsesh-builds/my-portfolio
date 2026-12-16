@@ -129,6 +129,18 @@
         }
       }
     }
+    /* Feed the knight (v4): duplicate figure-region cells ×2 extra so the
+       stratified cycle lands ~3× share on the knight vs field/sky-mass.
+       Operator: "knight isnt smooth, we need to feed that" — denser mass
+       reads solid instead of speckled at full-browser sizes. */
+    {
+      const n0 = cells.length;
+      for (let k = 0; k < 2; k++)
+        for (let i = 0; i < n0; i++) {
+          const c = cells[i];
+          if (c.x / sw < 0.52 && c.y / sh < 0.70) cells.push(c);
+        }
+    }
     if (cells.length < 200) return;
     const N = Math.min(targetCount, cells.length * 3);
     const pos = new Float32Array(N * 3);
@@ -158,32 +170,33 @@
       pos[i * 3 + 1] = (0.5 - v) * 2;
       pos[i * 3 + 2] = 0;
       col[i * 3] = p.r; col[i * 3 + 1] = p.g; col[i * 3 + 2] = p.b;
-      /* Pick-up rig weights — RE-MEASURED from the artwork raster at native
-         res (v3): the old gates were measured on a misread capture and sat
-         ~0.11 BELOW the bloom in empty air (elbow pivot in a void, rose
-         gate on bare forearm) — the flower physically could not move.
-         True anatomy: bloom core uv (0.419,0.334) bbox u0.400-0.438 /
-         v0.325-0.344; stem at u~0.417 running v0.34->0.50; the raised
-         forearm is the vertical column u0.385-0.438, elbow at its junction
-         with the horizontal upper-arm band (0.395,0.505), wrist/grip at
-         (0.42,0.415). Torso red trim (u0.28-0.33) stays >0.06 from the
-         segment, so segW is exactly 0 there. Only hand+stem+bloom move. */
-      const segDX = 0.42 - 0.395, segDY = 0.415 - 0.505;
-      const segT = Math.min(1, Math.max(0, ((u - 0.395) * segDX + (v - 0.505) * segDY) / (segDX * segDX + segDY * segDY)));
-      const segDist = Math.hypot(u - (0.395 + segDX * segT), v - (0.505 + segDY * segT));
-      /* Feathered weights: a binary gate tore a visible seam where the
-         rotating forearm met the static torso. Weight falls off smoothly
-         with distance from the forearm segment / glove grip zone.
-         NO red exclusion (v1 bug): reds inside the segment follow via
-         forearmW, bloom/stem via roseW — nothing floats. */
-      const gdx = Math.max(0.392 - u, 0, u - 0.448);
-      const gdy = Math.max(0.405 - v, 0, v - 0.495);
+      /* Pick-up rig weights — measured from the artwork raster + the
+         operator's hand-path diagram (v4): the forearm is the HORIZONTAL
+         band at v~0.51 running from the anatomical elbow (0.29,0.515) to
+         the grip at (0.42,0.50); the stem rises from the grip to the bloom
+         (core uv (0.419,0.334)). The v3 pivot at the wrist end (0.395,…)
+         flipped the assembly 160° like a hinge on the hand — wrong joint.
+         Now the segment starts just right of the chest trim with a ramp
+         over its first third (plus a red exclusion there) so the trim
+         stays locked while the forearm swings from the true elbow. */
+      const segDX = 0.42 - 0.315, segDY = 0.50 - 0.512;
+      const segT = Math.min(1, Math.max(0, ((u - 0.315) * segDX + (v - 0.512) * segDY) / (segDX * segDX + segDY * segDY)));
+      const segDist = Math.hypot(u - (0.315 + segDX * segT), v - (0.512 + segDY * segT));
+      const pxRed = p.r > 0.42 && p.r > p.g + 0.16;
+      const gdx = Math.max(0.395 - u, 0, u - 0.452);
+      const gdy = Math.max(0.455 - v, 0, v - 0.545);
       const gloveD = Math.hypot(gdx, gdy);
-      const segW = 1 - sstep(segDist, 0.024, 0.042); /* narrow feather: across a 2.8rad swing a wide partial band paints a swept halo arc */
+      const segW = (1 - sstep(segDist, 0.040, 0.058)) * sstep(segT, 0.02, 0.32) * (pxRed && segT < 0.35 ? 0 : 1); /* wide core: every arm-mass pixel swings rigid; feather sits in empty bg so no lag-trail ghosts along the rest band */
       const gloveW = 1 - sstep(gloveD, 0.0, 0.014);
       const inForearm = Math.max(segW, gloveW);
-      const roseEll = Math.pow((u - 0.419) / 0.034, 2) + Math.pow((v - 0.334) / 0.030, 2) < 1; /* generous: petal/sepal fringe below the red core must ride rigidly too, else it ghosts at the rest spot when the bloom swings down */
-      const inStem = Math.abs(u - 0.417) < 0.014 && v > 0.34 && v < 0.505;
+      const roseEll = Math.pow((u - 0.419) / 0.036, 2) + Math.pow((v - 0.334) / 0.040, 2) < 1; /* generous: petal/sepal fringe + traced-rose overlay (v0.298-0.370) must ride rigidly too, else it ghosts at the rest spot when the bloom swings down */
+      /* Stem gate (v4, cell-truth): the held column (stem + grip fingers)
+         measures u0.388-0.448 — the old ±0.014 gate left its rusty edges
+         static, ghosting at the rest column when the arm swung down.
+         Below the grip the stem continues to v~0.61 at u~0.403 (cape edge
+         at u<0.39 stays locked). */
+      const inStem = (Math.abs(u - 0.418) < 0.030 && v > 0.34 && v < 0.505) ||
+        (Math.abs(u - 0.403) < 0.022 && v >= 0.505 && v < 0.615);
       const inRose = roseEll || inStem;
       const forearmW = inForearm; /* fractional 0..1 — shader extracts it directly below the rose bonus */
       const roseW = inRose ? 1 : 0;
@@ -244,30 +257,31 @@
           float ease = 1.0 - pow(1.0 - born, 3.0);
           vec3 target = position;
           /* HAND-WITH-FLOWER rig (forearm + glove + stem + bloom ONLY;
-             body/sword/cape locked). v3: the raised forearm rotates about
-             the TRUE elbow uv (0.395,0.505) — hand OFF the segment/torso
-             junction it already articulates at. uPick is a signed elbow
-             angle / 2.8: -1 = forearm swung fully DOWN, hand at the ground
-             in the flower field with the picked rose (the pose the figure
-             FORMS in); 0 = the artwork's normal holding pose; small + =
-             overshoot past vertical as the lift settles. One rigid
-             rotation for the whole assembly (follow): no stretch, no
-             detach — the bloom cannot leave the glove. */
-          vec2 elbow = vec2(-0.21, -0.01); /* uv (0.395, 0.505), measured */
+             body/sword/cape locked). v4: pivot at the anatomical elbow
+             uv (0.29,0.515) per the operator's hand-path diagram — the
+             horizontal forearm lowers ~95° to the ground. uPick is a
+             signed elbow angle / 1.65: -1 = hand down in the flower field
+             with the picked rose (the pose the figure FORMS in); 0 = the
+             artwork's normal holding pose; small + = overshoot as the
+             lift settles. One rigid rotation for the whole assembly
+             (follow): no stretch, no detach — bloom never leaves glove. */
+          vec2 elbow = vec2(-0.42, -0.03); /* uv (0.29, 0.515): anatomical elbow, per operator diagram */
           float reach = max(-uPick, 0.0);
           float follow = max(forearmW, roseW);
           {
             /* Interpolate the ANGLE by a snapped follow (follow³): mixing
                positions smeared chords; linear angle painted a swept arc
                halo from the feather band. follow³ keeps partial pixels
-               hugging the rest column while the core (follow=1) swings
-               rigidly — the seam sits inside the column mass, invisible. */
+               hugging the rest pose while the core (follow=1) swings
+               rigidly — the seam sits inside the arm mass, invisible.
+               Full down = -1.65rad (~95°): forearm hangs to the ground
+               beside the knee, bloom lands in the field edge. */
             float fA = follow * follow * follow;
-            float ang = uPick * 2.8 * fA;
+            float ang = uPick * 1.65 * fA;
             float ca = cos(ang), sa = sin(ang);
             vec2 rel = target.xy - elbow;
             vec2 rot = elbow + vec2(rel.x * ca - rel.y * sa, rel.x * sa + rel.y * ca);
-            rot += vec2(0.05, -0.07) * reach * fA; /* settle the bloom into the field edge at full down */
+            rot += vec2(0.03, -0.04) * reach * fA; /* settle hand+bloom into the flowers at full down */
             target.xy = rot;
           }
           target.z += follow * 0.15 * abs(uPick);
@@ -398,35 +412,35 @@
     const ro = new ResizeObserver(resize);
     ro.observe(host);
 
-    /* Timeline (s): form 0-7, settle+reach 7-13, lightning ~11.4, disintegrate 14-20, hold 20-23 */
+    /* Timeline (s): form 0-7 (in ground pose), hold, SLOW lift 9.5-14.5, settle, normal hold, disintegrate 15.5-21.5, hold 21.5-23 */
     const LOOP = 23;
     let raf = 0, running = false, startT = performance.now(), elapsed = 0;
     const easeIO = (x) => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
     const phaseAt = (t) => {
       if (t < 7) return easeIO(t / 7);
-      if (t < 14) return 1;
-      if (t < 20) return 1 - easeIO((t - 14) / 6);
+      if (t < 15.5) return 1;
+      if (t < 21.5) return 1 - easeIO((t - 15.5) / 6);
       return 0;
     };
     const flashAt = (t) => {
       const hit = (c) => Math.exp(-Math.pow((t - c) / 0.16, 2));
       return Math.min(1, hit(11.4) * 0.75 + hit(11.65) * 0.45 + hit(18.2) * 0.25); /* gentler: the old peak washed whole frames milky in captures */
     };
-    /* Rose lift (v3, per direction): the figure FORMS in the ground pose —
-       hand down in the flower field holding the picked rose (uPick=-1) —
-       holds a beat, then LIFTS on a natural elbow arc to the artwork's
+    /* Rose lift (v4, per operator diagram + "move slow not fast"): the
+       figure FORMS in the ground pose — forearm lowered ~95° from the
+       elbow, hand in the flowers holding the picked rose (uPick=-1) —
+       holds, then LIFTS SLOWLY (5s, ease in-out) on the elbow arc to the
        normal holding pose (0) with a small overshoot settle, breathes
-       there, and lowers back to the ground pose as the dust dissolves so
-       the 23s loop reforms seamlessly. Lightning (11.4) lands near the
-       top of the lift. */
+       there, and lowers back as the dust dissolves so the loop reforms
+       seamlessly. Lightning (11.4) lands mid-lift. */
     const pickAt = (t) => {
-      if (t < 8.6) return -1;
-      if (t < 11.6) return -1 + easeIO((t - 8.6) / 3);
-      if (t < 12.6) return 0.07 * Math.sin(((t - 11.6) / 1) * Math.PI);
-      if (t < 16.5) return 0.018 * Math.sin((t - 12.6) * 1.4);
-      if (t < 20.5) {
-        const from = 0.018 * Math.sin((16.5 - 12.6) * 1.4);
-        return from + (-1 - from) * easeIO((t - 16.5) / 4);
+      if (t < 9.5) return -1;
+      if (t < 14.5) return -1 + easeIO((t - 9.5) / 5);
+      if (t < 15.5) return 0.07 * Math.sin(((t - 14.5) / 1) * Math.PI);
+      if (t < 18) return 0.018 * Math.sin((t - 15.5) * 1.4);
+      if (t < 21.5) {
+        const from = 0.018 * Math.sin((18 - 15.5) * 1.4);
+        return from + (-1 - from) * easeIO((t - 18) / 3.5);
       }
       return -1;
     };
