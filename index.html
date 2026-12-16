@@ -43,19 +43,19 @@
       --ink-soft: #1B1512;
       --paper: #DED5C6;
       --paper-muted: #9C9484;
-      --accent: #E8A45C; /* dossier gold */
-      --accent-2: #9FB4CC; /* moonlight */
-      --line-w: rgba(232,164,92,0.20);
-      --line-w-strong: rgba(232,164,92,0.42);
+      --accent: #C4575D; /* crimson accent (operator direction: charcoal + burgundy) */
+      --accent-2: #D9A0A4; /* dusty rose */
+      --line-w: rgba(196,87,93,0.20);
+      --line-w-strong: rgba(196,87,93,0.42);
       /* legacy aliases (rest of page keeps working) */
       --bg: #14110F;
       --ink: #DED5C6;
       --body: #CFC6B2;
       --muted: #9C9484;
-      --line: rgba(232,164,92,0.18);
-      --line-soft: rgba(232,164,92,0.09);
+      --line: rgba(196,87,93,0.18);
+      --line-soft: rgba(196,87,93,0.09);
       --paper-ink: #17140E;
-      --paper-line: rgba(232,164,92,0.18);
+      --paper-line: rgba(196,87,93,0.18);
       --amber: #E8A45C;
       --serif: "Instrument Serif", Georgia, serif;
       --sans: "Manrope", system-ui, sans-serif;
@@ -421,8 +421,11 @@
 
 
     /* upstream cards (rules above) */
-    .pr-status.merged { color: var(--amber); }
-    .pr-status.open { color: var(--accent-2); }
+    /* merged = a completed achievement (filled burgundy chip, check);
+       open = still in review (dashed outline chip). */
+    .pr-status.merged { color: #EFC3C6; background: #57202A; border: 1px solid #83333C; padding: 3px 10px; border-radius: 999px; }
+    .pr-status.merged::before { content: "✓ "; }
+    .pr-status.open { color: var(--accent-2); border: 1px dashed rgba(217,160,164,.55); padding: 3px 10px; border-radius: 999px; }
 
     /* stack marquee: slow signal band, pauses on hover */
     .stack-marquee { overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
@@ -677,7 +680,7 @@
         <div class="chapters">
 
         <article class="plate-proj">
-          <div class="proj-visual" style="--acc:#E8A45C">
+          <div class="proj-visual" style="--acc:#C4575D">
             <img class="real-shot" data-src="assets/splitguard.png" alt="SplitGuard leakage report output" width="800" height="500" decoding="async">
             <div class="project-placeholder" aria-hidden="true">
               <div class="ex-panel">
@@ -704,7 +707,7 @@
         </article>
 
         <article class="plate-proj flip">
-          <div class="proj-visual" style="--acc:#C06A3C">
+          <div class="proj-visual" style="--acc:#C98A4E">
             <img class="real-shot" data-src="assets/exam-ai.png" alt="Exam Reminder AI generated schedule" width="800" height="500" decoding="async">
             <div class="project-placeholder" aria-hidden="true">
               <div class="ex-panel">
@@ -731,7 +734,7 @@
         </article>
 
         <article class="plate-proj">
-          <div class="proj-visual" style="--acc:#DED5C6">
+          <div class="proj-visual" style="--acc:#D9A0A4">
             <img class="real-shot" data-src="assets/regainplus.png" alt="RegainPlus app screen" width="800" height="500" decoding="async">
             <div class="project-placeholder" aria-hidden="true">
               <div class="ex-phone">
@@ -762,7 +765,7 @@
         </article>
 
         <article class="plate-proj flip">
-          <div class="proj-visual" style="--acc:#A8843C">
+          <div class="proj-visual" style="--acc:#9FB4CC">
             <img class="real-shot" data-src="assets/asl.gif" alt="ASL webcam recognition demo" width="800" height="500" decoding="async">
             <div class="project-placeholder" aria-hidden="true">
               <div class="ex-panel">
@@ -1181,11 +1184,8 @@
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous"></script>
 <script src="js/hero-field.js" defer></script>
-<script src="js/motion.js?v=12" defer></script>
-<script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
-</script>
-<script src="js/knight-particles.js?v=35" defer></script>
+<script src="js/motion.js?v=13" defer></script>
+<script src="js/knight-particles.js?v=36" defer></script>
 
 </body>
 </html>
