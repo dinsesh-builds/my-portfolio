@@ -25,7 +25,7 @@
   }
 
   let disposed = false;
-  const SAMPLE_W = 560;
+  const SAMPLE_W = 780;
   const LOOP = 20;
   let croppedAspect = 1;
 
@@ -92,7 +92,7 @@
           if (y > 0 && mask[p - sw] && !seen[p - sw]) { seen[p - sw] = 1; stack.push(p - sw); }
           if (y < sh - 1 && mask[p + sw] && !seen[p + sw]) { seen[p + sw] = 1; stack.push(p + sw); }
         }
-        if (members.length < 209) continue; /* trace speck / detached fragment */
+        if (members.length < 70) continue; /* trace speck / detached fragment */
         for (const p of members) {
           const i = p * 4;
           const r = data[i], g = data[i + 1], b = data[i + 2];
@@ -133,6 +133,21 @@
       croppedAspect = (du * sw) / (dv * sh);
     }
 
+    /* Local source density: dense regions get larger dots (they merge into
+       solid shapes), sparse regions stay fine. Makes the formed image read
+       like the artwork instead of a uniform dot cloud. */
+    const GX = 64, GY = 48, dens = new Float32Array(GX * GY);
+    for (const c of cells) {
+      const gx = Math.min(GX - 1, (c.u * GX) | 0), gy = Math.min(GY - 1, (c.v * GY) | 0);
+      dens[gy * GX + gx]++;
+    }
+    let dMax = 1;
+    for (let i = 0; i < dens.length; i++) if (dens[i] > dMax) dMax = dens[i];
+    for (const c of cells) {
+      const gx = Math.min(GX - 1, (c.u * GX) | 0), gy = Math.min(GY - 1, (c.v * GY) | 0);
+      c.d = Math.sqrt(dens[gy * GX + gx] / dMax);
+    }
+
     /* Density follows stage area. The batched draw path measures ~3ms at
        20k in software raster, so these budgets keep 60fps with headroom. */
     const hr0 = host.getBoundingClientRect();
@@ -161,7 +176,7 @@
       parts[i] = {
         u: c.u, v: c.v,
         r: c.r, g: c.g, b: c.b,
-        size: (c.hot ? 2.3 : 1.8) + Math.random() * 1.9, /* fine grain: more particles, smaller dots */
+        size: ((c.hot ? 2.2 : 1.6) + Math.random() * 1.6) * (0.7 + 0.7 * c.d), /* dense areas read solid */
         /* reconstruction order (operator direction): the rose valley
            appears first (v high = bottom), then the knight, then the
            remaining scene - plus jitter so it still reads organic. */
