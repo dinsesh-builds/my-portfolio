@@ -138,8 +138,8 @@
     const hr0 = host.getBoundingClientRect();
     const areaPx = Math.max(1, hr0.width * hr0.height);
     const N = coarse
-      ? Math.round(Math.min(5200, Math.max(3000, areaPx / 260)))
-      : Math.round(Math.min(18000, Math.max(8000, areaPx / 78)));
+      ? Math.round(Math.min(6400, Math.max(3600, areaPx / 220)))
+      : Math.round(Math.min(26000, Math.max(11000, areaPx / 52)));
 
     /* Stratified assignment: shuffle cells, cycle through so every cell gets
        an even share (no Poisson clumps / confetti holes). */
@@ -161,7 +161,7 @@
       parts[i] = {
         u: c.u, v: c.v,
         r: c.r, g: c.g, b: c.b,
-        size: (c.hot ? 2.6 : 2.0) + Math.random() * 2.2, /* rose/highlights read bigger */
+        size: (c.hot ? 2.3 : 1.8) + Math.random() * 1.9, /* fine grain: more particles, smaller dots */
         /* reconstruction order (operator direction): the rose valley
            appears first (v high = bottom), then the knight, then the
            remaining scene - plus jitter so it still reads organic. */
@@ -353,8 +353,10 @@
         if (finePointer && uf > 0.5) {
           const dx = x - mouseX, dy = y - mouseY;
           const dl = Math.sqrt(dx * dx + dy * dy);
-          if (dl < 140 && dl > 0.01) {
-            const push = (1 - dl / 140) * 16 * uf;
+          /* Gentle wake, not a shove: the cursor should ripple the field,
+             never tear a hole in the artwork. */
+          if (dl < 110 && dl > 0.01) {
+            const push = (1 - dl / 110) * 4.5 * uf;
             x += (dx / dl) * push;
             y += (dy / dl) * push;
           }
