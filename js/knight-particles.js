@@ -27,6 +27,7 @@
   let disposed = false;
   const SAMPLE_W = 560;
   const LOOP = 20;
+  let croppedAspect = 1;
 
   const boot = async () => {
     await new Promise((res) => {
@@ -94,22 +95,51 @@
         if (members.length < 209) continue; /* trace speck / detached fragment */
         for (const p of members) {
           const i = p * 4;
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+          /* Hue-preserving luminance lift: dark steel sat invisible on the
+             midnight stage (dark-on-dark). Scale each channel by the same
+             factor so hue is untouched, stronger for darker pixels. */
+          const boost = 1 + 0.9 * (1 - lum);
+          const hot = (r / 255 > 0.42 && r > g + 40) || lum > 0.5;
           cells.push({
             u: (p % sw) / sw, v: ((p / sw) | 0) / sh,
-            r: data[i], g: data[i + 1], b: data[i + 2]
+            r: Math.min(255, Math.round(r * boost + 16)),
+            g: Math.min(255, Math.round(g * boost + 14)),
+            b: Math.min(255, Math.round(b * boost + 12)),
+            hot
           });
         }
       }
     }
     if (cells.length < 200) { host.classList.add('no-kp'); return; }
 
+    /* Auto-zoom to the composition: the artwork carries dead margins, which
+       shrank the knight inside the stage. Normalise the kept figure's own
+       bounding box (small margin) to [0,1], preserving aspect via the
+       cropped pixel box. */
+    {
+      let u0 = 1, v0 = 1, u1 = 0, v1 = 0;
+      for (const c of cells) {
+        if (c.u < u0) u0 = c.u; if (c.u > u1) u1 = c.u;
+        if (c.v < v0) v0 = c.v; if (c.v > v1) v1 = c.v;
+      }
+      const pad = 0.02;
+      const du = (u1 - u0) + pad * 2, dv = (v1 - v0) + pad * 2;
+      for (const c of cells) {
+        c.u = (c.u - (u0 - pad)) / du;
+        c.v = (c.v - (v0 - pad)) / dv;
+      }
+      croppedAspect = (du * sw) / (dv * sh);
+    }
+
     /* Density follows stage area. The batched draw path measures ~3ms at
        20k in software raster, so these budgets keep 60fps with headroom. */
     const hr0 = host.getBoundingClientRect();
     const areaPx = Math.max(1, hr0.width * hr0.height);
     const N = coarse
-      ? Math.round(Math.min(4600, Math.max(2600, areaPx / 300)))
-      : Math.round(Math.min(11000, Math.max(6000, areaPx / 110)));
+      ? Math.round(Math.min(5200, Math.max(3000, areaPx / 260)))
+      : Math.round(Math.min(18000, Math.max(8000, areaPx / 78)));
 
     /* Stratified assignment: shuffle cells, cycle through so every cell gets
        an even share (no Poisson clumps / confetti holes). */
@@ -131,7 +161,7 @@
       parts[i] = {
         u: c.u, v: c.v,
         r: c.r, g: c.g, b: c.b,
-        size: 1.6 + Math.random() * 1.9,
+        size: (c.hot ? 2.6 : 2.0) + Math.random() * 2.2, /* rose/highlights read bigger */
         /* reconstruction order (operator direction): the rose valley
            appears first (v high = bottom), then the knight, then the
            remaining scene - plus jitter so it still reads organic. */
@@ -194,7 +224,7 @@
     }));
 
     /* --- Layout: aspect-correct fit of the artwork into the stage --- */
-    const srcAspect = sw / sh;
+    const srcAspect = croppedAspect;
     let fitScale = 1;
     const layout = () => {
       const r = host.getBoundingClientRect();
@@ -208,10 +238,13 @@
       const fitK = srcAspect / a;
       let sx, sy;
       if (portrait) { sx = 2.05; sy = sx / fitK; }
-      else { sy = 0.97; sx = Math.min(sy * fitK, 1.08); sy = sx / fitK; }
-      const artW = sx * W, artH = sy * H;
+      else { sy = 0.98; sx = sy * fitK; } /* height-fill at the composition's own aspect */
+      let artW = sx * W, artH = sy * H;
+      /* hard no-clip clamp: the composition must always fit the hero */
+      const shrink = Math.min(1, (H * 0.96) / artH, (W * 1.16) / artW);
+      artW *= shrink; artH *= shrink;
       const cx = W / 2 + (portrait ? 0.34 : 0.375) * (W / 2);
-      const cy = H / 2 + (portrait ? 0.04 : 0.02) * (H / 2);
+      const cy = H / 2; /* centred: no bottom clipping */
       const x0 = cx - artW / 2, y0 = cy - artH / 2;
       for (const p of parts) {
         p.tx = x0 + p.u * artW;
@@ -386,6 +419,7 @@
       const t = api.hold != null ? api.hold : ((now - startT) / 1000 + elapsed) % LOOP;
       render(t, dt);
       api.t = +t.toFixed(2);
+      api.drawn = drawN; /* verification surface */
     };
     const start = () => {
       if (running || document.hidden) return;

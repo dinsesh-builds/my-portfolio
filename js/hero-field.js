@@ -15,11 +15,13 @@
 
   function resize() {
     const r = hero.getBoundingClientRect();
-    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    /* DPR 1 is intentional: the dust dots are subpixel and soft, so extra
+       resolution is invisible while the per-frame texture upload is not.
+       This canvas shares the hero with the particle field - keep it cheap. */
     W = r.width; H = r.height;
-    canvas.width = Math.max(1, Math.round(W * dpr));
-    canvas.height = Math.max(1, Math.round(H * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    canvas.width = Math.max(1, Math.round(W));
+    canvas.height = Math.max(1, Math.round(H));
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
   function seed() {
     parts = [];
@@ -53,13 +55,19 @@
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
   }
+  let accDt = 0, tick = 0;
   function frame(t) {
     if (!running) return;
     if (document.hidden) { stop(); return; }
     const dt = Math.min((t - lastT) / 1000, 0.05); lastT = t;
-    frames++;
-    if (window.__heroField) window.__heroField.frames = frames;
-    draw(t, dt);
+    accDt += dt; tick++;
+    /* 30 Hz: ambient drift is slow enough that half rate is invisible,
+       and it halves this canvas's share of the frame budget. */
+    if (tick % 2 === 0) {
+      draw(t, accDt); accDt = 0;
+      frames++;
+      if (window.__heroField) window.__heroField.frames = frames;
+    }
     raf = requestAnimationFrame(frame);
   }
   function start() {
