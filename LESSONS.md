@@ -20,7 +20,7 @@ instead of patching again.
 
 | Symptom | Root cause | Fix | Check that catches it |
 |---|---|---|---|
-| Mobile hero was confetti over text, then a red noise band; knight unreadable | 9k chunky dots at 390px cannot resolve a 250px figure; the portrait scrim also veiled the art at 0.8–0.95 ink | Portrait now shows the baked WebP directly in the same band; dust stays in the art band; desktop keeps the particle loop | Native-size screenshot at t=0.8/2.5/6/11, not a pinned `seek(8)` frame |
+| Mobile/desktop hero was confetti over text (26k squares could not resolve a 250px figure; scrim veiled it further) | Whole-image particle reconstruction is the wrong rendering primitive at this scale; ~17s of a 20s loop had no readable figure | Art-forward: baked WebP visible on every viewport; canvas reduced to ~2k sampled highlight dots + drifting petals; no scatter/erasure | Natural-timeline contact sheet at t=0.8…16 — knight present in every frame |
 | Gold rule struck through the contact paragraph | Scroll parallax translated `.lets`, carrying `::after` down into static text | Reversed the drift sign; rule now moves up into section padding | Sweep every scroll offset near the footer; min clearance 6px, zero negatives |
 | Marquee text hard-cut at viewport edges | `overflow:hidden` with no mask | Edge fade mask on `.stack-marquee` | Computed `maskImage` + edge screenshot |
 | Four 404s on every visit | HEAD probes of screenshots that do not exist yet | `assets/shots.json` manifest; probe only listed files | Console errors + failed responses must both be 0 |
@@ -91,8 +91,7 @@ instead of patching again.
 
 ## Known limits (do not claim otherwise)
 
+- Full-image particle reconstruction was removed: at this display scale it never resolved the knight. The canvas now adds only a sampled highlight shimmer; restoring the old loop is a separate design decision.
 - Field Web Vitals are unavailable; lab LCP desktop 1.48s / mobile 1.81s only.
-- Portrait→desktop resize keeps the static art for that page load (decision at boot);
-  a full reload restores the particle path. Low impact, documented, not auto-swapped.
 - The reference image exists only in chat; generated art is unavailable here.
 - Headless software raster frame rates are noisy; compare deltas, not absolutes.

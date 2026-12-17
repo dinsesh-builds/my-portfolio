@@ -184,6 +184,8 @@
       filter: brightness(.94) saturate(1.02); transition: opacity .8s ease; opacity: 0; } /* hidden pre-paint: no static flash; revealed only if WebGL is unavailable */
     #hero3d.no-kp .hero-scene { opacity: 1; } /* graceful fallback: static blended art */
     #hero3d.kp-live .hero-scene { opacity: 0; } /* particle field owns the slot once live */
+    #hero3d.art-on .hero-scene { opacity: 1; } /* art-forward: art always readable, canvas only shimmers */
+    #hero3d.art-on.kp-live .hero-scene { opacity: 1; } /* art-forward wins over kp-live */
     .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
       background:
         linear-gradient(90deg, rgba(10,14,21,.97) 0%, rgba(10,14,21,.86) 34%, rgba(10,14,21,.34) 58%, rgba(10,14,21,.1) 82%, rgba(10,14,21,.22) 100%),
@@ -1255,7 +1257,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous"></script>
 <script src="js/hero-field.js?v=37" defer></script>
 <script src="js/motion.js?v=15" defer></script>
-<script src="js/knight-particles.js?v=40" defer></script>
+<script src="js/knight-particles.js?v=41" defer></script>
 
 </body>
 </html>

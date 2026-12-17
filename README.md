@@ -17,7 +17,7 @@ step — static HTML/CSS/JS served by GitHub Pages.
 
 - `index.html` — the whole site (inline CSS/JS design system, warm ink + cream paper + amber, Instrument Serif / Manrope / IBM Plex Mono)
 - `css/motion.css` — motion + type tokens, cursor FX
-- `js/motion.js`, `js/hero-field.js`, `js/knight-particles.js` — homepage motion system, ambient hero dust, and the particle knight (formation → hold → disintegration loop on wide screens; portrait uses the baked scene directly so the figure stays legible on a phone)
+- `js/motion.js`, `js/hero-field.js`, `js/knight-particles.js` — homepage motion system, ambient hero dust, and the art-forward hero: the baked knight scene stays readable on every viewport while a small sampled highlight shimmer and drifting petals add life (reduced motion = static art)
 - `assets/knight-v2.svg` → `assets/knight-hero.webp` — hand-authored midnight knight scene, baked to the particle sampling source (`assets/knight.svg` is the original supplied artwork, static fallback)
 - `assets/` — project screenshots when supplied: drop the file in **and** list its filename in `assets/shots.json` to swap it into the example panel
 
