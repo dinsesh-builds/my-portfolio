@@ -333,10 +333,13 @@
      visit until files actually exist. */
   const realShots = document.querySelectorAll('img.real-shot[data-src]');
   if (realShots.length && 'IntersectionObserver' in window) {
-    fetch('assets/shots.json', { cache: 'no-cache' })
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), 4000) : 0;
+    fetch('assets/shots.json', { cache: 'no-cache', signal: ctl ? ctl.signal : undefined })
       .then((res) => (res.ok ? res.json() : []))
       .catch(() => [])
       .then((listed) => {
+        if (timer) clearTimeout(timer);
         const avail = new Set(Array.isArray(listed) ? listed : []);
         const shotIO = new IntersectionObserver((entries) => {
           entries.forEach((en) => {

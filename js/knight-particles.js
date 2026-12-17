@@ -69,7 +69,7 @@
         'px;height:' + ah + 'px;max-width:none;right:auto;transform:none;object-fit:fill;opacity:1;';
     };
     place();
-    new ResizeObserver(place).observe(host);
+    new ResizeObserver(() => { if (!disposed) place(); }).observe(host);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
     window.__knightParticles = {
       hold: null, t: 0, seek() {}, release() {}, drawn: 0, staticArt: true,
@@ -397,7 +397,7 @@
     };
     let xbuf = null, bkt = null, cnt = null, off = null, sorted = null;
     layout();
-    const ro = new ResizeObserver(layout);
+    const ro = new ResizeObserver(() => { if (!disposed) layout(); });
     ro.observe(host);
     /* Web fonts reflow the hero copy after first layout — re-measure so the
        portrait drop below the copy uses the final text height. */

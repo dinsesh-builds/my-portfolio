@@ -279,7 +279,7 @@
     .ink-link:hover { color: #C06A3C; border-bottom-color: #C06A3C; }
     .ink-link .arrow { color: #C06A3C; transition: transform var(--dur-meso) var(--ease); }
     .ink-link:hover .arrow { transform: translate(4px, -4px); }
-    .feature a:focus-visible { outline-color: #C06A3C; } /* amber outline is only 2.17:1 on paper */
+    .feature a:focus-visible { outline-color: #8A4B18; } /* 4.66:1 on paper; amber #D8A657 is 1.52:1 */
     .stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin-top: 36px; border-top: 1px solid rgba(23,20,14,.18); padding-top: 26px; }
     .stat { padding: 0 20px; }
     .stat:first-child { padding-left: 0; }
@@ -436,6 +436,12 @@
       padding: 14px 0; margin-bottom: clamp(28px, 4vw, 44px);
       -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
       mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); }
+    /* Short phones: a one-screen hero leaves no room for the figure below the
+       copy. Let the stage grow; the art is then placed in the reserved band
+       instead of being bottom-anchored behind the buttons. */
+    @media (max-width: 900px) and (max-height: 720px) {
+      .hero { max-height: none; padding-bottom: min(56svh, 420px); }
+    }
     .stack-track { display: flex; gap: 48px; width: max-content; white-space: nowrap; will-change: transform;
       animation: stack-scroll 38s linear infinite; }
     .stack-marquee:hover .stack-track { animation-play-state: paused; }
@@ -614,6 +620,7 @@
     .chapters > .plate-proj:nth-of-type(4) .ex-panel { border-radius: 0;
       clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
   </style>
+  <noscript><style>.hero-scene { opacity: 1; }</style></noscript>
   <link rel="stylesheet" href="css/motion.css?v=4" />
 </head>
 <body>
@@ -1006,6 +1013,7 @@
           });
           window.__lenis.on('scroll', () => { if (window.ScrollTrigger) ScrollTrigger.update(); });
           document.documentElement.classList.add('lenis-on');
+          jumpToHash(); /* Lenis init can reset a native fragment scroll — re-apply once */
         };
         s.onerror = () => { /* offline/CDN blocked: native scroll untouched */ };
         document.head.appendChild(s);
@@ -1014,10 +1022,23 @@
       const stackTrack = document.getElementById('stackTrack');
       if (stackTrack) stackTrack.innerHTML += stackTrack.innerHTML;
 
+      const jumpToHash = () => {
+        if (!location.hash) return;
+        let id = location.hash.slice(1);
+        try { id = decodeURIComponent(id); } catch (e) {}
+        const el = document.getElementById(id);
+        if (!el) return;
+        /* one coordinate, no CSS scroll-margin + Lenis offset double-count */
+        const y = Math.max(0, Math.round(scrollY + el.getBoundingClientRect().top - 76));
+        if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true });
+        else window.scrollTo({ top: y, behavior: 'instant' });
+      };
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(jumpToHash);
       const finishIntro = (instant) => {
         document.documentElement.classList.add('ready');
         document.documentElement.classList.remove('intro-lock');
         document.documentElement.classList.add('hero-go');
+        requestAnimationFrame(jumpToHash); /* fragment jump can race the intro lock */
         if (!intro || intro.dataset.done) return;
         intro.dataset.done = '1';
         if (instant) { intro.remove(); return; }
@@ -1233,8 +1254,8 @@
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous"></script>
 <script src="js/hero-field.js?v=37" defer></script>
-<script src="js/motion.js?v=14" defer></script>
-<script src="js/knight-particles.js?v=39" defer></script>
+<script src="js/motion.js?v=15" defer></script>
+<script src="js/knight-particles.js?v=40" defer></script>
 
 </body>
 </html>
