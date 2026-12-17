@@ -39,24 +39,27 @@
     :root {
       /* Dossier tokens — warm ink ground, gold hairlines, cream type, orange secondary.
          Deep plum #3A2A55 lives only inside the FableOS desktop UI (css/os.css). */
-      --ink-bg: #14110F;
-      --ink-soft: #1B1512;
+      --ink-bg: #0C1119;
+      --ink-soft: #121A26;
       --paper: #DED5C6;
-      --paper-muted: #9C9484;
-      --accent: #C4575D; /* crimson accent (operator direction: charcoal + burgundy) */
-      --accent-2: #D9A0A4; /* dusty rose */
-      --line-w: rgba(196,87,93,0.20);
-      --line-w-strong: rgba(196,87,93,0.42);
+      --paper-muted: #99A2B1;
+      --accent: #B0454F; /* deep crimson */
+      --accent-2: #8FA6C4; /* blue-grey mist */
+      --line-w: rgba(143,166,196,0.18);
+      --line-w-strong: rgba(143,166,196,0.36);
       /* legacy aliases (rest of page keeps working) */
-      --bg: #14110F;
-      --ink: #DED5C6;
+      --bg: #0C1119;
+      --ink: #E7DFD0;
       --body: #CFC6B2;
-      --muted: #9C9484;
-      --line: rgba(196,87,93,0.18);
-      --line-soft: rgba(196,87,93,0.09);
+      --muted: #99A2B1;
+      --line: rgba(143,166,196,0.16);
+      --line-soft: rgba(143,166,196,0.08);
       --paper-ink: #17140E;
-      --paper-line: rgba(196,87,93,0.18);
-      --amber: #E8A45C;
+      --paper-line: rgba(120,90,50,0.18);
+      --amber: #D8A657;
+      --gold: #D8A657; /* warm golden lighting */
+      --mist: #8FA6C4; /* atmospheric blue-grey */
+      --sage: #7C986F; /* natural dark foliage */
       --serif: "Instrument Serif", Georgia, serif;
       --sans: "Manrope", system-ui, sans-serif;
       --mono: "IBM Plex Mono", ui-monospace, monospace;
@@ -69,7 +72,7 @@
     html { -webkit-user-select: none; user-select: none; }
     input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; }
     @view-transition { navigation: auto; }
-    html { scroll-behavior: smooth; color-scheme: dark; -webkit-tap-highlight-color: rgba(232,164,92,.18); }
+    html { scroll-behavior: smooth; color-scheme: dark; -webkit-tap-highlight-color: rgba(216,166,87,.18); }
     html.lenis-on, html.lenis { scroll-behavior: auto; }
     body {
       background: var(--ink-bg); color: var(--ink);
@@ -83,18 +86,18 @@
     .bg-stack { position: fixed; inset: 0; z-index: -2; pointer-events: none;
       background:
         radial-gradient(1.6px circle at 12% 16%, rgba(232,223,207,.85), transparent 60%),
-        radial-gradient(1.2px circle at 31% 9%, rgba(232,164,92,.9), transparent 60%),
+        radial-gradient(1.2px circle at 31% 9%, rgba(143,166,196,.9), transparent 60%),
         radial-gradient(1.4px circle at 47% 22%, rgba(232,223,207,.7), transparent 60%),
         radial-gradient(1.1px circle at 63% 12%, rgba(232,223,207,.8), transparent 60%),
-        radial-gradient(1.5px circle at 78% 20%, rgba(232,164,92,.85), transparent 60%),
+        radial-gradient(1.5px circle at 78% 20%, rgba(216,166,87,.85), transparent 60%),
         radial-gradient(1.2px circle at 89% 8%, rgba(232,223,207,.75), transparent 60%),
-        radial-gradient(700px circle at 18% 82%, rgba(192,106,60,0.05), transparent 60%),
-        radial-gradient(900px circle at 68% 22%, rgba(232,164,92,0.12), transparent 62%),
+        radial-gradient(700px circle at 18% 82%, rgba(110,42,54,0.07), transparent 60%),
+        radial-gradient(900px circle at 68% 22%, rgba(143,166,196,0.10), transparent 62%),
         var(--ink-bg); }
     .bg-grid { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .05;
       background-image:
-        linear-gradient(rgba(232,164,92,.55) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(232,164,92,.55) 1px, transparent 1px);
+        linear-gradient(rgba(143,166,196,.5) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(143,166,196,.5) 1px, transparent 1px);
       background-size: 24px 24px; }
     ::selection { background: var(--amber); color: #15100A; }
     a { color: inherit; }
@@ -148,7 +151,7 @@
     @keyframes intro-failsafe { to { opacity: 0; visibility: hidden; } }
 
     /* masthead: restrained workshop index, solid translucent (no glass blur) */
-    header.site { position: sticky; top: 0; z-index: 50; background: rgba(14,11,8,0.88);
+    header.site { position: sticky; top: 0; z-index: 50; background: rgba(12,17,25,0.88);
       border-bottom: 1px solid var(--line-w); transition: border-color var(--dur-meso) var(--ease); }
     header.site.scrolled { border-bottom-color: var(--line-w-strong); }
     .nav-inner { height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
@@ -173,8 +176,8 @@
          transparency) with a darker ground pool under the figure/field so
          distant clusters sit ON something instead of floating on ink. */
       background:
-        radial-gradient(ellipse 62% 56% at 62% 56%, rgba(94,87,80,.55) 0%, rgba(58,52,47,.38) 44%, rgba(20,17,15,0) 80%),
-        radial-gradient(ellipse 58% 44% at 64% 78%, rgba(6,4,2,.60), rgba(6,4,2,0) 68%); }
+        radial-gradient(ellipse 62% 56% at 62% 52%, rgba(74,90,120,.42) 0%, rgba(40,52,76,.26) 44%, rgba(12,17,25,0) 80%),
+        radial-gradient(ellipse 58% 44% at 64% 78%, rgba(3,5,9,.62), rgba(3,5,9,0) 68%); }
     .hero-scene { position: absolute; top: 54%; right: -6%; transform: translateY(-50%); height: 92%; width: auto; display: block;
       -webkit-mask-image: radial-gradient(ellipse 72% 78% at 58% 50%, #000 52%, rgba(0,0,0,.62) 76%, transparent 98%);
       mask-image: radial-gradient(ellipse 72% 78% at 58% 50%, #000 52%, rgba(0,0,0,.62) 76%, transparent 98%);
@@ -183,8 +186,8 @@
     #hero3d.kp-live .hero-scene { opacity: 0; } /* particle field owns the slot once live */
     .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
       background:
-        linear-gradient(90deg, rgba(14,11,8,.97) 0%, rgba(14,11,8,.86) 34%, rgba(14,11,8,.34) 58%, rgba(14,11,8,.1) 82%, rgba(14,11,8,.22) 100%),
-        linear-gradient(180deg, rgba(14,11,8,.34) 0%, rgba(14,11,8,0) 26%, rgba(14,11,8,0) 74%, rgba(14,11,8,.4) 100%);
+        linear-gradient(90deg, rgba(10,14,21,.97) 0%, rgba(10,14,21,.86) 34%, rgba(10,14,21,.34) 58%, rgba(10,14,21,.1) 82%, rgba(10,14,21,.22) 100%),
+        linear-gradient(180deg, rgba(10,14,21,.34) 0%, rgba(10,14,21,0) 26%, rgba(10,14,21,0) 74%, rgba(10,14,21,.4) 100%);
       -webkit-mask-image: radial-gradient(120% 105% at 68% 50%, #000 52%, rgba(0,0,0,.55) 78%, transparent 100%);
       mask-image: radial-gradient(120% 105% at 68% 50%, #000 52%, rgba(0,0,0,.55) 78%, transparent 100%); } /* layered scrim: text side flat ink, artwork edge dissolves into the page */
     .status-pill { display: inline-flex; align-items: baseline; gap: 8px; margin-top: 0;
@@ -202,12 +205,12 @@
     .hero-title { position: relative; font-family: var(--serif); font-weight: 400; letter-spacing: var(--track-tight); line-height: var(--lh-hero);
       font-size: clamp(52px, 7.8vw, 132px); margin-top: clamp(16px, 2.4vw, 28px); text-wrap: balance; will-change: transform; text-transform: uppercase; }
     .hero-title::after { content: ""; position: absolute; left: 2px; bottom: -12px; height: 2px; width: min(560px, 92%);
-      background: linear-gradient(90deg, var(--accent), rgba(232,164,92,0)); }
+      background: linear-gradient(90deg, var(--accent), rgba(176,69,79,0)); }
     /* Foil pass: one champagne sheen crosses the name once, after the reveal.
        Restrained by design — no loop, no gradient text at rest. */
     .hero-title::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
       color: transparent; -webkit-text-fill-color: transparent;
-      background: linear-gradient(105deg, transparent 38%, rgba(232,164,92,.65) 46%, rgba(255,243,214,1) 50%, rgba(232,164,92,.65) 54%, transparent 62%);
+      background: linear-gradient(105deg, transparent 38%, rgba(216,166,87,.65) 46%, rgba(255,243,214,1) 50%, rgba(216,166,87,.65) 54%, transparent 62%);
       background-size: 200% 100%; background-position: 0% 0;
       -webkit-background-clip: text; background-clip: text; }
     .js .hero-title::before { content: attr(data-text); }
@@ -303,7 +306,7 @@
     .chapters { display: block; }
     .plate-proj { display: grid; grid-template-columns: minmax(420px, 45%) minmax(0, 55%); gap: 40px;
       align-items: center; padding: clamp(20px, 2.4vw, 32px); margin-bottom: 64px;
-      border: 1px solid var(--line-w); border-radius: 12px; background: rgba(232,164,92,.02); min-height: 0; }
+      border: 1px solid var(--line-w); border-radius: 12px; background: rgba(143,166,196,.03); min-height: 0; }
     .plate-proj.flip { direction: rtl; }
     .plate-proj.flip > * { direction: ltr; }
     .plate-proj:last-of-type { margin-bottom: 0; }
@@ -335,7 +338,7 @@
       padding-bottom: 10px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
     .ex-flag { color: #171209; background: var(--accent); border-radius: 4px; padding: 3px 10px; font-weight: 600; letter-spacing: .06em; }
     .ex-row { display: flex; align-items: baseline; gap: 12px; padding: 8px 10px; border-bottom: 1px solid var(--line-soft); font-size: 13.5px; }
-    .ex-row.dup { background: rgba(232,164,92,.15); box-shadow: inset 3px 0 0 var(--accent); }
+    .ex-row.dup { background: rgba(176,69,79,.14); box-shadow: inset 3px 0 0 var(--accent); }
     .ex-id { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 54px; flex: none; font-variant-numeric: tabular-nums; }
     .ex-text { flex: 1; min-width: 0; color: var(--body); overflow-wrap: anywhere; }
     .ex-split { font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-2); flex: none; }
@@ -508,7 +511,7 @@
       .hero-scrollhint { display: none; }
       /* Portrait: scene becomes a dim backdrop behind stronger vertical scrim, text stays king.
          The particle canvas covers the stage, so no slot offsets are needed here. */
-      .hero::after { background: linear-gradient(180deg, rgba(14,11,8,.58) 0%, rgba(14,11,8,.8) 52%, rgba(14,11,8,.95) 100%); }
+      .hero::after { background: linear-gradient(180deg, rgba(10,14,21,.58) 0%, rgba(10,14,21,.8) 52%, rgba(10,14,21,.95) 100%); }
     }
     @media (prefers-reduced-motion: reduce) { .hero-scrollhint span { animation: none; } }
 
@@ -552,7 +555,7 @@
     @media (max-width: 760px) {
       .nav-toggle { display: flex; }
       nav.links { display: none; position: absolute; top: 66px; left: 0; right: 0; flex-direction: column; align-items: flex-start;
-        gap: 4px; padding: 14px var(--pad) 20px; background: rgba(14,11,8,.97); border-bottom: 1px solid var(--line-w-strong); }
+        gap: 4px; padding: 14px var(--pad) 20px; background: rgba(12,17,25,.97); border-bottom: 1px solid var(--line-w-strong); }
       nav.links.open { display: flex; }
       nav.links a { padding: 10px 0; font-size: 13px; }
     }
@@ -567,6 +570,39 @@
       .feature-mark { transform: none !important; }
       .js .rv:not(.in) { opacity: 1; transform: none; }
     }
+
+    /* ---------- v37 refinement pass ---------- */
+    /* Stack: categories lead, names follow; marquee stays ambient. */
+    .stack-track span b { color: var(--gold); letter-spacing: .14em; }
+    .spec-table .spec-row dt { color: var(--gold); }
+    .spec-table .spec-row { padding-block: 12px; }
+
+    /* About: first paragraph is the lead, facts read as quiet chips. */
+    .about-body p:first-child { font-size: clamp(19px, 1.8vw, 23px); line-height: 1.5; color: var(--ink); }
+    .about-facts li { border: 1px solid var(--line); border-radius: 999px; padding: 5px 13px; }
+    .about-facts { gap: 10px; }
+
+    /* Contact: the ending responds. */
+    .tb-cell { border-radius: 10px; transition: background .3s var(--ease, ease), border-color .3s; }
+    .tb-cell:hover { background: rgba(143,166,196,.06); }
+    .tb-arrow { transition: transform .3s var(--ease, ease); }
+    .tb-cell:hover .tb-arrow { transform: translate(2px, -2px); }
+    .lets em { color: var(--accent); font-style: italic; }
+
+    /* Selected work: four distinct presentations, not four identical cards. */
+    /* 1 SplitGuard - CLI/tool: square terminal panel, mono chrome. */
+    .chapters > .plate-proj:nth-of-type(1) .ex-panel { border-radius: 4px; }
+    .chapters > .plate-proj:nth-of-type(1) .ex-head { text-transform: none; letter-spacing: .04em; }
+    /* 2 Exam Reminder - planner: soft paper card, serif day column. */
+    .chapters > .plate-proj:nth-of-type(2) .ex-panel { border-radius: 16px; }
+    .chapters > .plate-proj:nth-of-type(2) .ex-day { font-family: var(--serif); font-size: 15px; }
+    /* 3 RegainPlus - phone app: tall phone frame, centred. */
+    .chapters > .plate-proj:nth-of-type(3) .project-placeholder { display: flex; justify-content: center; }
+    .chapters > .plate-proj:nth-of-type(3) .ex-panel { max-width: 330px; width: 100%;
+      border-radius: 26px; align-self: center; }
+    /* 4 ASL - recognition HUD: chamfered corners + scan grid. */
+    .chapters > .plate-proj:nth-of-type(4) .ex-panel { border-radius: 0;
+      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
   </style>
   <link rel="stylesheet" href="css/motion.css?v=4" />
 </head>
@@ -680,7 +716,7 @@
         <div class="chapters">
 
         <article class="plate-proj">
-          <div class="proj-visual" style="--acc:#C4575D">
+          <div class="proj-visual" style="--acc:#BE4A56">
             <img class="real-shot" data-src="assets/splitguard.png" alt="SplitGuard leakage report output" width="800" height="500" decoding="async">
             <div class="project-placeholder" aria-hidden="true">
               <div class="ex-panel">
@@ -707,7 +743,7 @@
         </article>
 
         <article class="plate-proj flip">
-          <div class="proj-visual" style="--acc:#C98A4E">
+          <div class="proj-visual" style="--acc:#C9984F">
             <img class="real-shot" data-src="assets/exam-ai.png" alt="Exam Reminder AI generated schedule" width="800" height="500" decoding="async">
             <div class="project-placeholder" aria-hidden="true">
               <div class="ex-panel">
@@ -734,7 +770,7 @@
         </article>
 
         <article class="plate-proj">
-          <div class="proj-visual" style="--acc:#D9A0A4">
+          <div class="proj-visual" style="--acc:#7E97B8">
             <img class="real-shot" data-src="assets/regainplus.png" alt="RegainPlus app screen" width="800" height="500" decoding="async">
             <div class="project-placeholder" aria-hidden="true">
               <div class="ex-phone">
@@ -765,7 +801,7 @@
         </article>
 
         <article class="plate-proj flip">
-          <div class="proj-visual" style="--acc:#9FB4CC">
+          <div class="proj-visual" style="--acc:#7C986F">
             <img class="real-shot" data-src="assets/asl.gif" alt="ASL webcam recognition demo" width="800" height="500" decoding="async">
             <div class="project-placeholder" aria-hidden="true">
               <div class="ex-panel">
@@ -1183,9 +1219,9 @@
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous"></script>
-<script src="js/hero-field.js" defer></script>
+<script src="js/hero-field.js?v=37" defer></script>
 <script src="js/motion.js?v=13" defer></script>
-<script src="js/knight-particles.js?v=36" defer></script>
+<script src="js/knight-particles.js?v=37" defer></script>
 
 </body>
 </html>

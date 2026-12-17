@@ -109,7 +109,7 @@
     const areaPx = Math.max(1, hr0.width * hr0.height);
     const N = coarse
       ? Math.round(Math.min(4600, Math.max(2600, areaPx / 300)))
-      : Math.round(Math.min(13000, Math.max(6500, areaPx / 95)));
+      : Math.round(Math.min(11000, Math.max(6000, areaPx / 110)));
 
     /* Stratified assignment: shuffle cells, cycle through so every cell gets
        an even share (no Poisson clumps / confetti holes). */
@@ -132,7 +132,10 @@
         u: c.u, v: c.v,
         r: c.r, g: c.g, b: c.b,
         size: 1.6 + Math.random() * 1.9,
-        delay: Math.random(),
+        /* reconstruction order (operator direction): the rose valley
+           appears first (v high = bottom), then the knight, then the
+           remaining scene - plus jitter so it still reads organic. */
+        delay: Math.min(1, Math.max(0, (1 - c.v) * 0.75 + Math.random() * 0.25)),
         seed: Math.random() * 100,
         sx: Math.random(), sy: Math.random(),
         dir: Math.random() < 0.5 ? -1 : 1,
@@ -273,7 +276,7 @@
       const formed = clamp01((t - 6.6) / 1.2) * (1 - clamp01((t - 10.8) / 1.4));
 
       /* ambient fog dust */
-      ctx.fillStyle = 'rgba(200,190,176,0.10)';
+      ctx.fillStyle = 'rgba(170,185,210,0.10)'; /* blue-grey mist */
       for (let i = 0; i < dust.length; i++) {
         const d = dust[i];
         const y = ((d.y - t * d.vy) % 1 + 1) % 1;

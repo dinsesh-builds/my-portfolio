@@ -39,7 +39,7 @@
   function draw(t, dt) {
     ctx.clearRect(0, 0, W, H);
     canvas.style.transform = 'translateY(' + (window.scrollY * -0.08).toFixed(1) + 'px)';
-    ctx.fillStyle = '#E8A45C';
+    ctx.fillStyle = '#8FA6C4'; /* blue-grey mist dust (midnight identity) */
     ctx.globalCompositeOperation = 'lighter';
     for (const p of parts) {
       p.y -= p.vy * dt;
