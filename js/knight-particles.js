@@ -28,6 +28,56 @@
   const SAMPLE_W = 780;
   const LOOP = 20;
   let croppedAspect = 1;
+  /* Timeline knobs (s, 20s loop). Portrait forms faster so a phone visitor
+     sees the knight within ~4s instead of 7s of scattered dust. */
+  let FORM_START = 1.4, FORM_SPAN = 3.4, FORM_STAGGER = 2.4;
+  let HOLD_END = 11.0;
+  let DIS_SPAN = 3.2, DIS_STAGGER = 2.2;
+
+  const useStaticScene = () => {
+    /* Portrait: 23k fine squares still can't draw a knight on a 390px stage —
+       the baked vector scene can. Keep the art crisp, let hero-field.js own
+       the drifting dust. Same band geometry as the desktop particle field. */
+    host.classList.add('no-kp');
+    host.classList.remove('kp-live');
+    const FU0 = 0.301, FU1 = 0.822, FUC = 0.671, TOP_V = 0.16, ASP = 1.196;
+    let W = 0, H = 0, aw = 0, ah = 0, ax = 0, ay = 0;
+    const place = () => {
+      const r = host.getBoundingClientRect();
+      W = r.width; H = r.height;
+      const copy = document.querySelector('.hero-copy');
+      const cr = copy ? copy.getBoundingClientRect() : null;
+      const copyBottom = cr ? Math.max(0, cr.bottom - r.top) : 0;
+      let w = Math.min(1.6 * W, Math.max(0.95 * W, 0.66 * W / (FU1 - FU0)));
+      w = Math.min(w, 0.96 * H * ASP);
+      let h = w / ASP;
+      const gap = 12, bottomMargin = 12;
+      const zoneH = (H - bottomMargin - copyBottom - gap) / Math.max(0.05, 1 - TOP_V);
+      if (zoneH < h && zoneH * 0.711 >= 150) { h = zoneH; w = h * ASP; }
+      const yMin = Math.max(0, copyBottom + gap - TOP_V * h);
+      const yFinal = (yMin + h <= H - bottomMargin) ? yMin : Math.max(0, H - bottomMargin - h);
+      let cx = 0.56 * W + w / 2 - FUC * w;
+      const kL = cx - w / 2 + FU0 * w, kR = cx - w / 2 + FU1 * w;
+      if (kR > 0.97 * W) cx -= kR - 0.97 * W;
+      if (kL < 0.03 * W) cx += 0.03 * W - kL;
+      /* the baked art must bleed past both edges — no dark seam on the right */
+      if (cx + w / 2 < W) cx += W - (cx + w / 2);
+      if (cx - w / 2 > 0) cx = w / 2;
+      aw = w; ah = h; ax = cx - w / 2; ay = yFinal;
+      sourceImg.style.cssText =
+        'position:absolute;left:' + ax + 'px;top:' + ay + 'px;width:' + aw +
+        'px;height:' + ah + 'px;max-width:none;right:auto;transform:none;object-fit:fill;opacity:1;';
+    };
+    place();
+    new ResizeObserver(place).observe(host);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+    window.__knightParticles = {
+      hold: null, t: 0, seek() {}, release() {}, drawn: 0, staticArt: true,
+      metrics() { return { W, H, portrait: true, staticArt: true,
+                           artW: aw, artH: ah, artX: ax, artY: ay,
+                           N: 0, drawN: 0, quality: 1 }; }
+    };
+  };
 
   const boot = async () => {
     await new Promise((res) => {
@@ -38,6 +88,8 @@
       }
     });
     if (disposed || !sourceImg.naturalWidth) { host.classList.add('no-kp'); return; }
+    const ar = host.getBoundingClientRect();
+    if (ar.width / Math.max(1, ar.height) < 0.9) { useStaticScene(); return; }
 
     /* --- Sample the artwork once (offscreen 2D readback) --- */
     const sw = SAMPLE_W;
@@ -178,7 +230,7 @@
     const hr0 = host.getBoundingClientRect();
     const areaPx = Math.max(1, hr0.width * hr0.height);
     const N = coarse
-      ? Math.round(Math.min(12000, Math.max(9000, areaPx / 90)))
+      ? Math.round(Math.min(26000, Math.max(20000, areaPx / 14)))
       : Math.round(Math.min(26000, Math.max(11000, areaPx / 52)));
 
     /* Stratified assignment: shuffle cells, cycle through so every cell gets
@@ -277,6 +329,13 @@
       const a = W / H;
       const portrait = a < 0.9;
       portraitNow = portrait;
+      if (portrait) {
+        FORM_START = 0.9; FORM_SPAN = 2.6; FORM_STAGGER = 1.2;
+        HOLD_END = 13.0; DIS_SPAN = 2.6; DIS_STAGGER = 1.4;
+      } else {
+        FORM_START = 1.4; FORM_SPAN = 3.4; FORM_STAGGER = 2.4;
+        HOLD_END = 11.0; DIS_SPAN = 3.2; DIS_STAGGER = 2.2;
+      }
       const fitK = srcAspect / a;
       let w, h, cx;
       let zoneY = -1; /* portrait: art top when the knight sits below the copy */
@@ -324,10 +383,9 @@
         p.tx = artX + p.u * w;
         p.ty = artY + p.v * h;
       }
-      /* Portrait floor: a narrow stage draws a smaller artwork, and 0.65
-         made the knight a smudge — 0.9 keeps formed dots near desktop
-         coverage. Landscape keeps its original scaling. */
-      fitScale = Math.min(1.5, Math.max(portrait ? 0.9 : 0.65, Math.min(W, H) / 900));
+      /* Portrait floor: fine dots, many of them — 9000 chunky squares read
+         as confetti, not a knight. Cost is bounded by the adaptive count. */
+      fitScale = Math.min(1.5, Math.max(portrait ? 0.55 : 0.65, Math.min(W, H) / 900));
       /* preallocated sort buffers */
       if (!xbuf || xbuf.length < N * 3) {
         xbuf = new Float32Array(N * 3);
@@ -369,9 +427,7 @@
        7.2-11  hold, fully formed, petals floating
        11-16.4 disintegrate, staggered per particle
        16.4-20 dust drifts away into the grey */
-    const FORM_START = 1.4, FORM_SPAN = 3.4, FORM_STAGGER = 2.4;
-    const HOLD_END = 11.0;
-    const DIS_SPAN = 3.2, DIS_STAGGER = 2.2;
+    /* portrait timeline values are assigned in layout() */
 
     const api = {
       hold: null, t: 0,
@@ -394,7 +450,9 @@
       ctx.clearRect(0, 0, W, H);
       mouseX += (mouseTX - mouseX) * 0.12;
       mouseY += (mouseTY - mouseY) * 0.12;
-      const formed = clamp01((t - 6.6) / 1.2) * (1 - clamp01((t - 10.8) / 1.4));
+      const formedStart = FORM_START + FORM_STAGGER + FORM_SPAN - 0.6;
+      const formed = clamp01((t - formedStart) / 1.2) *
+                     (1 - clamp01((t - (HOLD_END - 0.2)) / 1.4));
 
       /* ambient fog dust */
       ctx.fillStyle = 'rgba(170,185,210,0.10)'; /* blue-grey mist */
@@ -402,7 +460,12 @@
         const d = dust[i];
         const y = ((d.y - t * d.vy) % 1 + 1) % 1;
         const x = (d.x + Math.sin(t * 0.2 + d.seed) * 0.01 + 1) % 1;
-        ctx.fillRect(x * W, y * H, 1.5 * fitScale, 1.5 * fitScale);
+        /* Portrait: dust stays in the art band — never sprinkled over the copy */
+        const px = portraitNow ? artX + x * artW : x * W;
+        const py = portraitNow ? artY + y * artH : y * H;
+        if (px >= 0 && px <= W && py >= 0 && py <= H) {
+          ctx.fillRect(px, py, 1.5 * fitScale, 1.5 * fitScale);
+        }
       }
 
       /* petals while formed */
@@ -411,7 +474,10 @@
         for (const p of petals) {
           const x = ((p.x + t * p.vx) % 1.14) - 0.07;
           const y = ((p.y + Math.sin(t * 0.3 + p.seed) * 0.02 - t * 0.002) % 1 + 1) % 1;
-          ctx.drawImage(petalImg, x * W - p.s / 2, y * H - p.s / 2, p.s, p.s * 1.3);
+          const px = portraitNow ? artX + x * artW : x * W;
+          const py = portraitNow ? artY + y * artH : y * H;
+          if (px < -20 || px > W + 20 || py < -20 || py > H + 20) continue;
+          ctx.drawImage(petalImg, px - p.s / 2, py - p.s / 2, p.s, p.s * 1.3);
         }
         ctx.globalAlpha = 1;
       }
@@ -426,8 +492,15 @@
         const ud = easeInCubic(clamp01((t - dStart) / DIS_SPAN));
         const appear = clamp01((t - 0.2 - p.delay * 0.6) / 1.2);
         const a = appear * (1 - ud);
-        const fx = (p.sx * 1.24 - 0.12 + Math.sin(t * 0.12 + p.seed) * 0.035 + t * 0.004 * p.dir) * W;
-        const fy = (p.sy * 1.2 - 0.1 + Math.cos(t * 0.10 + p.seed * 0.7) * 0.03 - t * 0.006) * H;
+        const fxN = p.sx * 1.24 - 0.12 + Math.sin(t * 0.12 + p.seed) * 0.035 + t * 0.004 * p.dir;
+        const fyN = p.sy * 1.2 - 0.1 + Math.cos(t * 0.10 + p.seed * 0.7) * 0.03 - t * 0.006;
+        /* Portrait scatter stays inside the art band: no confetti on the copy */
+        let fx = portraitNow ? artX + fxN * artW : fxN * W;
+        let fy = portraitNow ? artY + fyN * artH : fyN * H;
+        if (portraitNow) {
+          fx = Math.max(0, Math.min(W, fx));
+          fy = Math.max(0, Math.min(H, fy));
+        }
         let x = fx + (p.tx - fx) * uf;
         let y = fy + (p.ty - fy) * uf;
         if (ud > 0) {
