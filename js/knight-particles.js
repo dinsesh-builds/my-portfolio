@@ -133,6 +133,31 @@
       croppedAspect = (du * sw) / (dv * sh);
     }
 
+    /* Figure anchor: the knight's cool+bright steel mass, measured on the
+       normalised cells (median + 4-96% span, stray blue pixels trimmed).
+       Portrait framing uses this so a narrow stage never pushes the knight
+       off-screen or behind the hero copy — the valley edges may bleed, the
+       figure may not. */
+    let figU0 = 0.2, figU1 = 0.8, figUc = 0.5;
+    let figV0 = 0.2, figV1 = 0.9, figVc = 0.55;
+    {
+      const fu = [], fv = [];
+      for (const c of cells) {
+        const lum = (c.r * 299 + c.g * 587 + c.b * 114) / 1000;
+        if (c.b > c.r + 10 && lum > 130) { fu.push(c.u); fv.push(c.v); }
+      }
+      if (fu.length > 200) {
+        fu.sort((a, b) => a - b);
+        fv.sort((a, b) => a - b);
+        figU0 = fu[(fu.length * 0.04) | 0];
+        figU1 = fu[(fu.length * 0.96) | 0];
+        figUc = fu[fu.length >> 1];
+        figV0 = fv[(fv.length * 0.04) | 0];
+        figV1 = fv[(fv.length * 0.96) | 0];
+        figVc = fv[fv.length >> 1];
+      }
+    }
+
     /* Local source density: dense regions get larger dots (they merge into
        solid shapes), sparse regions stay fine. Makes the formed image read
        like the artwork instead of a uniform dot cloud. */
@@ -153,7 +178,7 @@
     const hr0 = host.getBoundingClientRect();
     const areaPx = Math.max(1, hr0.width * hr0.height);
     const N = coarse
-      ? Math.round(Math.min(6400, Math.max(3600, areaPx / 220)))
+      ? Math.round(Math.min(12000, Math.max(9000, areaPx / 90)))
       : Math.round(Math.min(26000, Math.max(11000, areaPx / 52)));
 
     /* Stratified assignment: shuffle cells, cycle through so every cell gets
@@ -241,6 +266,7 @@
     /* --- Layout: aspect-correct fit of the artwork into the stage --- */
     const srcAspect = croppedAspect;
     let fitScale = 1;
+    let artW = 0, artH = 0, artX = 0, artY = 0, portraitNow = false;
     const layout = () => {
       const r = host.getBoundingClientRect();
       W = Math.max(1, Math.round(r.width));
@@ -250,22 +276,58 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const a = W / H;
       const portrait = a < 0.9;
+      portraitNow = portrait;
       const fitK = srcAspect / a;
-      let sx, sy;
-      if (portrait) { sx = 2.05; sy = sx / fitK; }
-      else { sy = 0.98; sx = sy * fitK; } /* height-fill at the composition's own aspect */
-      let artW = sx * W, artH = sy * H;
-      /* hard no-clip clamp: the composition must always fit the hero */
-      const shrink = Math.min(1, (H * 0.96) / artH, (W * 1.16) / artW);
-      artW *= shrink; artH *= shrink;
-      const cx = W / 2 + (portrait ? 0.34 : 0.375) * (W / 2);
-      const cy = H / 2; /* centred: no bottom clipping */
-      const x0 = cx - artW / 2, y0 = cy - artH / 2;
-      for (const p of parts) {
-        p.tx = x0 + p.u * artW;
-        p.ty = y0 + p.v * artH;
+      let w, h, cx;
+      let zoneY = -1; /* portrait: art top when the knight sits below the copy */
+      if (portrait) {
+        /* Narrow stage: frame on the knight. Size the artwork so the steel
+           mass spans ~66% of the width (bounded so the composition still
+           fits vertically), then place the mass centre at 56% across — the
+           hero copy owns the left. Valley edges bleed off; the knight must
+           stay whole, so the offset is clamped to keep [figU0,figU1]
+           inside [0.03W, 0.97W]. */
+        const span = Math.max(0.22, figU1 - figU0);
+        w = Math.min(1.6 * W, Math.max(0.95 * W, 0.66 * W / span));
+        w = Math.min(w, 0.96 * H * srcAspect); /* hard no-clip: fit the hero */
+        h = w / srcAspect;
+        /* Drop the whole scene below the hero copy: the knight must not sit
+           behind the buttons. On short screens shrink to fit the free zone
+           (floor: knight >= 150px tall — below that, keep the size and
+           bottom-anchor instead). */
+        const copyEl = document.querySelector('.hero-copy');
+        const cr = copyEl ? copyEl.getBoundingClientRect() : null;
+        const copyBottom = cr ? Math.max(0, cr.bottom - r.top) : 0;
+        const gap = 18, bottomMargin = 12;
+        const zoneH = (H - bottomMargin - copyBottom - gap) / Math.max(0.05, 1 - figV0);
+        if (zoneH < h && zoneH * (figV1 - figV0) >= 150) {
+          h = zoneH; w = h * srcAspect;
+        }
+        const yMin = Math.max(0, copyBottom + gap - figV0 * h);
+        zoneY = (yMin + h <= H - bottomMargin) ? yMin : Math.max(0, H - bottomMargin - h);
+        cx = 0.56 * W + w / 2 - figUc * w;
+        const kL = cx - w / 2 + figU0 * w, kR = cx - w / 2 + figU1 * w;
+        if (kR > 0.97 * W) cx -= kR - 0.97 * W;
+        if (kL < 0.03 * W) cx += 0.03 * W - kL;
+      } else {
+        const sy = 0.98, sx = sy * fitK; /* height-fill at the composition's own aspect */
+        w = sx * W; h = sy * H;
+        /* hard no-clip clamp: the composition must always fit the hero */
+        const shrink = Math.min(1, (H * 0.96) / h, (W * 1.16) / w);
+        w *= shrink; h *= shrink;
+        cx = W / 2 + 0.375 * (W / 2);
       }
-      fitScale = Math.min(1.5, Math.max(0.65, Math.min(W, H) / 900));
+      artW = w; artH = h;
+      artX = cx - w / 2;
+      artY = zoneY >= 0 ? zoneY : H / 2 - h / 2; /* portrait drops below copy; landscape centred: no bottom clipping */
+      for (const p of parts) {
+        p.tx = artX + p.u * w;
+        p.ty = artY + p.v * h;
+      }
+      /* Portrait floor: a narrow stage draws a smaller artwork, and 0.65
+         made the knight a smudge — 0.9 keeps formed dots near desktop
+         coverage. Landscape keeps its original scaling. */
+      fitScale = Math.min(1.5, Math.max(portrait ? 0.9 : 0.65, Math.min(W, H) / 900));
       /* preallocated sort buffers */
       if (!xbuf || xbuf.length < N * 3) {
         xbuf = new Float32Array(N * 3);
@@ -279,6 +341,11 @@
     layout();
     const ro = new ResizeObserver(layout);
     ro.observe(host);
+    /* Web fonts reflow the hero copy after first layout — re-measure so the
+       portrait drop below the copy uses the final text height. */
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => { if (!disposed) layout(); });
+    }
 
     /* --- Mouse interaction (fine pointers only). --- */
     const finePointer = matchMedia('(pointer: fine)').matches;
@@ -309,7 +376,13 @@
     const api = {
       hold: null, t: 0,
       seek(T) { api.hold = T; },
-      release() { api.hold = null; }
+      release() { api.hold = null; },
+      /* verification surface: layout + framing numbers for headless probes */
+      metrics() {
+        return { W, H, portrait: portraitNow, artW, artH, artX, artY,
+                 figU0, figU1, figUc, figV0, figV1, figVc, srcAspect,
+                 N, drawN, quality };
+      }
     };
     window.__knightParticles = api;
 

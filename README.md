@@ -18,8 +18,8 @@ step — static HTML/CSS/JS served by GitHub Pages.
 - `index.html` — the whole site (inline CSS/JS design system, warm ink + cream paper + amber, Instrument Serif / Manrope / IBM Plex Mono)
 - `css/motion.css` — motion + type tokens, cursor FX
 - `js/motion.js`, `js/hero-field.js`, `js/knight-particles.js` — homepage motion system, ambient hero dust, and the golden-particle knight (formation → hand-with-flower rig → lightning flash → disintegration loop)
-- `assets/knight.svg` — supplied knight artwork (particle sampling source + static fallback)
-- `assets/` — project screenshots when supplied (auto-swap into the example panels)
+- `assets/knight-v2.svg` → `assets/knight-hero.webp` — hand-authored midnight knight scene, baked to the particle sampling source (`assets/knight.svg` is the original supplied artwork, static fallback)
+- `assets/` — project screenshots when supplied: drop the file in **and** list its filename in `assets/shots.json` to swap it into the example panel
 
 ## Run locally
 

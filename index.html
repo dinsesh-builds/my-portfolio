@@ -430,9 +430,12 @@
     .pr-status.merged::before { content: "✓ "; }
     .pr-status.open { color: var(--accent-2); border: 1px dashed rgba(217,160,164,.55); padding: 3px 10px; border-radius: 999px; }
 
-    /* stack marquee: slow signal band, pauses on hover */
+    /* stack marquee: slow signal band, pauses on hover; edges fade so the
+       track never hard-cuts against the viewport */
     .stack-marquee { overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
-      padding: 14px 0; margin-bottom: clamp(28px, 4vw, 44px); }
+      padding: 14px 0; margin-bottom: clamp(28px, 4vw, 44px);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); }
     .stack-track { display: flex; gap: 48px; width: max-content; white-space: nowrap; will-change: transform;
       animation: stack-scroll 38s linear infinite; }
     .stack-marquee:hover .stack-track { animation-play-state: paused; }
@@ -509,9 +512,16 @@
     .feature-cta .arrow { font-size: 15px; }
     @media (max-width: 900px) {
       .hero-scrollhint { display: none; }
-      /* Portrait: scene becomes a dim backdrop behind stronger vertical scrim, text stays king.
-         The particle canvas covers the stage, so no slot offsets are needed here. */
-      .hero::after { background: linear-gradient(180deg, rgba(10,14,21,.58) 0%, rgba(10,14,21,.8) 52%, rgba(10,14,21,.95) 100%); }
+      /* Portrait: the scene now sits BELOW the hero copy (layout drops it),
+         so the scrim only guards the text zone and opens up over the knight
+         — .8-.95 ink across the art was veiling the figure to a smudge. */
+      .hero::after { background: linear-gradient(180deg,
+        rgba(10,14,21,.55) 0%,
+        rgba(10,14,21,.72) 52%,
+        rgba(10,14,21,.45) 60%,
+        rgba(10,14,21,.12) 70%,
+        rgba(10,14,21,.06) 84%,
+        rgba(10,14,21,.26) 100%); }
     }
     @media (prefers-reduced-motion: reduce) { .hero-scrollhint span { animation: none; } }
 
@@ -956,10 +966,13 @@
             featureMark.style.transform = 'translateX(' + ((fp - .5) * -70).toFixed(1) + 'px)';
           }
           /* heroTitle transform is owned by its GSAP reveal — no scroll handler here (would fight it) */
+          /* .lets drifts UP as the footer enters view (sign chosen so the
+             gold ::after rule moves into the section padding — a downward
+             drift dragged the rule straight through the static .foot-note) */
           if (letsEl && !reduced) {
             const lr = letsEl.getBoundingClientRect();
             const lp = Math.min(1, Math.max(0, (innerHeight - lr.top) / (innerHeight + lr.height)));
-            letsEl.style.transform = 'translateY(' + ((lp - .5) * -36).toFixed(1) + 'px)';
+            letsEl.style.transform = 'translateY(' + ((lp - .5) * 36).toFixed(1) + 'px)';
           }
           ticking = false;
         });
@@ -1220,8 +1233,8 @@
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous"></script>
 <script src="js/hero-field.js?v=37" defer></script>
-<script src="js/motion.js?v=13" defer></script>
-<script src="js/knight-particles.js?v=37" defer></script>
+<script src="js/motion.js?v=14" defer></script>
+<script src="js/knight-particles.js?v=38" defer></script>
 
 </body>
 </html>

@@ -325,29 +325,34 @@
     }, { passive: true });
   }
 
-  // ---------- Real project screenshots (drop-in auto-swap) ----------
-  /* Panels ship with example-output artwork. When a real screenshot is
-     dropped into assets/, this swaps it in automatically — probed with a
-     HEAD request near the viewport instead of an <img src> that 404s in
-     the console on every visit until the file exists. */
+  // ---------- Real project screenshots (manifest-gated drop-in) ----------
+  /* Panels ship with example-output artwork. To swap in a real screenshot:
+     drop the file into assets/ AND list its filename in assets/shots.json
+     (e.g. "splitguard.png"). The manifest is one small 200 response — it
+     replaces per-image HEAD probes, so the console stays clean on every
+     visit until files actually exist. */
   const realShots = document.querySelectorAll('img.real-shot[data-src]');
   if (realShots.length && 'IntersectionObserver' in window) {
-    const shotIO = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        shotIO.unobserve(en.target);
-        const img = en.target;
-        const src = img.dataset.src;
-        fetch(src, { method: 'HEAD' }).then((res) => {
-          if (!res.ok) return; /* not dropped in yet: example panel stays */
-          img.onload = () => {
-            const visual = img.closest('.proj-visual');
-            if (visual) visual.classList.add('has-shot');
-          };
-          img.src = src;
-        }).catch(() => { /* offline/file:// — example panel stays */ });
+    fetch('assets/shots.json', { cache: 'no-cache' })
+      .then((res) => (res.ok ? res.json() : []))
+      .catch(() => [])
+      .then((listed) => {
+        const avail = new Set(Array.isArray(listed) ? listed : []);
+        const shotIO = new IntersectionObserver((entries) => {
+          entries.forEach((en) => {
+            if (!en.isIntersecting) return;
+            shotIO.unobserve(en.target);
+            const img = en.target;
+            const src = img.dataset.src;
+            if (!avail.has(src.split('/').pop())) return; /* not listed: example panel stays */
+            img.onload = () => {
+              const visual = img.closest('.proj-visual');
+              if (visual) visual.classList.add('has-shot');
+            };
+            img.src = src;
+          });
+        }, { rootMargin: '500px' });
+        realShots.forEach((s) => shotIO.observe(s));
       });
-    }, { rootMargin: '500px' });
-    realShots.forEach((s) => shotIO.observe(s));
   }
 })();
