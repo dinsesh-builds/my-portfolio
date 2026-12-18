@@ -73,5 +73,5 @@ headless Edge/Playwright. Lab numbers are not field data — see limits below.
 - No CrUX/RUM data: this portfolio likely has too little traffic for URL-level field
   data. All numbers above are lab-only and machine-dependent.
 - The cinematic reference artwork is not on disk; image generation is unavailable in
-  this environment. Current art is the hand-authored `assets/knight-v2.svg` baked to
-  `assets/knight-hero.webp`.
+  this environment. Current art is the baked `assets/knight-hero.webp`; its source SVGs
+  were removed from the working tree (tracked versions recoverable from git history).
