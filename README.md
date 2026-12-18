@@ -28,6 +28,19 @@ python -m http.server 8080
 # then open http://localhost:8080/
 ```
 
+## Verify
+
+With the local server running (`python -m http.server 8080`):
+
+```bash
+python tests/verify_site.py
+```
+
+The suite checks console errors, overflow, hero art, heading structure, reduced-motion
+behaviour and the contact-rule clearance at desktop/mobile/small viewports. It needs
+`playwright` and Chromium/Edge installed. `RESEARCH.md` and `LESSONS.md` hold the
+measured findings and the defect casebook behind these checks.
+
 ## Contact
 
 - GitHub: <https://github.com/dinsesh-builds>

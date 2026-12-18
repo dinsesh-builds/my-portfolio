@@ -2218,9 +2218,11 @@
 <g transform="rotate(-8 430 500)">
  <rect x="416" y="170" width="26" height="740" rx="10" fill="url(#blade)"/>
  <path d="M416,180 L429,150 L442,180 Z" fill="#D8DEE2"/>
- <rect x="368" y="240" width="122" height="20" rx="9" fill="#6B5329"/>
- <circle cx="429" cy="232" r="12" fill="#C9A45B"/>
- <path d="M429,250 L429,290" stroke="#8A6B36" stroke-width="12"/>
+ <path d="M360,232 Q429,214 498,232 Q486,252 470,252 L470,268 L388,268 L388,252 Q372,252 360,232 Z" fill="#8A6B36"/>
+ <path d="M362,234 Q340,218 332,196 Q356,202 372,222 M496,234 Q518,218 526,196 Q502,202 486,222" stroke="#C9A45B" stroke-width="9" fill="none"/>
+ <path d="M416,265 L442,265 L440,292 L418,292 Z" fill="#4A341C"/>
+ <path d="M420,268 L438,278 M420,276 L438,286" stroke="#C79C55" stroke-width="3"/>
+ <circle cx="429" cy="232" r="12" fill="#D9B36A"/>
 </g>
 <g filter="url(#metal)">
 <path d="M640,840 Q770,880 860,1010 Q900,1070 840,1120 L620,1080 Q580,970 600,880 Z" fill="url(#steelDark)"/>
@@ -2274,6 +2276,11 @@
 <path d="M742,400 Q765,520 748,660" stroke="url(#rim)" stroke-width="9" fill="none" opacity="0.9"/>
 <path d="M720,220 Q760,270 735,350" stroke="#FFD39A" stroke-width="5" fill="none" opacity="0.7"/>
 
+<ellipse cx="640" cy="790" rx="150" ry="52" fill="#0A1119" opacity="0.42" filter="url(#blur8)"/>
+<path d="M700,340 Q770,430 760,620 L710,700 Q740,520 690,390 Z" fill="#FFC182" opacity="0.12" filter="url(#blur3)"/>
+<path d="M540,360 Q500,440 505,600 L540,720 Q520,540 565,390 Z" fill="#6E8BA0" opacity="0.10" filter="url(#blur3)"/>
+<path d="M560,450 Q620,490 690,455 M555,540 Q630,580 720,540" stroke="#F3E2B8" stroke-width="2" fill="none" opacity="0.3"/>
+
 </g>
 <circle cx="520" cy="400" r="5" fill="#C6D0D8" opacity="0.65"/><circle cx="520" cy="400" r="2" fill="#1B242C"/>
 <circle cx="590" cy="350" r="5" fill="#C6D0D8" opacity="0.65"/><circle cx="590" cy="350" r="2" fill="#1B242C"/>
@@ -2288,6 +2295,28 @@
 <path d="M708,490 Q745,475 760,500 Q730,515 708,505" fill="#38663C"/>
 <use href="#rose" transform="translate(706,420) scale(1.35)"/>
 <circle cx="706" cy="420" r="8" fill="#FF9A9A" opacity="0.5" filter="url(#blur3)"/>
+<ellipse cx="552" cy="449" rx="8" ry="4" transform="rotate(30 552 449)" fill="#D0324A" opacity="0.67"/>
+<ellipse cx="594" cy="501" rx="8" ry="4" transform="rotate(329 594 501)" fill="#D0324A" opacity="0.55"/>
+<ellipse cx="515" cy="506" rx="7" ry="3" transform="rotate(28 515 506)" fill="#D0324A" opacity="0.33"/>
+<ellipse cx="411" cy="788" rx="6" ry="3" transform="rotate(31 411 788)" fill="#D0324A" opacity="0.51"/>
+<ellipse cx="1023" cy="444" rx="10" ry="5" transform="rotate(291 1023 444)" fill="#D0324A" opacity="0.35"/>
+<ellipse cx="888" cy="670" rx="7" ry="3" transform="rotate(104 888 670)" fill="#D0324A" opacity="0.34"/>
+<ellipse cx="1534" cy="933" rx="11" ry="6" transform="rotate(273 1534 933)" fill="#D0324A" opacity="0.42"/>
+<ellipse cx="877" cy="706" rx="9" ry="5" transform="rotate(145 877 706)" fill="#D0324A" opacity="0.47"/>
+<ellipse cx="1181" cy="308" rx="14" ry="7" transform="rotate(43 1181 308)" fill="#D0324A" opacity="0.58"/>
+<ellipse cx="597" cy="531" rx="11" ry="5" transform="rotate(106 597 531)" fill="#D0324A" opacity="0.34"/>
+<ellipse cx="1300" cy="631" rx="5" ry="3" transform="rotate(20 1300 631)" fill="#D0324A" opacity="0.63"/>
+<ellipse cx="1523" cy="865" rx="6" ry="3" transform="rotate(132 1523 865)" fill="#D0324A" opacity="0.45"/>
+<ellipse cx="1398" cy="1005" rx="6" ry="3" transform="rotate(23 1398 1005)" fill="#D0324A" opacity="0.62"/>
+<ellipse cx="1592" cy="1030" rx="10" ry="5" transform="rotate(194 1592 1030)" fill="#D0324A" opacity="0.52"/>
+<ellipse cx="1033" cy="245" rx="12" ry="6" transform="rotate(279 1033 245)" fill="#D0324A" opacity="0.64"/>
+<ellipse cx="696" cy="1017" rx="5" ry="3" transform="rotate(215 696 1017)" fill="#D0324A" opacity="0.69"/>
+<ellipse cx="539" cy="479" rx="13" ry="7" transform="rotate(230 539 479)" fill="#D0324A" opacity="0.35"/>
+<ellipse cx="725" cy="262" rx="9" ry="5" transform="rotate(276 725 262)" fill="#D0324A" opacity="0.58"/>
+<ellipse cx="744" cy="852" rx="12" ry="6" transform="rotate(336 744 852)" fill="#D0324A" opacity="0.65"/>
+<ellipse cx="744" cy="711" rx="6" ry="3" transform="rotate(355 744 711)" fill="#D0324A" opacity="0.68"/>
+<ellipse cx="782" cy="770" rx="13" ry="7" transform="rotate(318 782 770)" fill="#D0324A" opacity="0.69"/>
+<ellipse cx="1437" cy="651" rx="11" ry="6" transform="rotate(161 1437 651)" fill="#D0324A" opacity="0.29"/>
 <rect width="1600" height="1249" fill="url(#vig)"/>
 <rect width="1600" height="1249" filter="url(#grain)" opacity="0.5"/>
 </svg>
