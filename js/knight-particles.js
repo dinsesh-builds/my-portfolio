@@ -14,7 +14,9 @@
   let disposed = false;
   addEventListener('pagehide', () => { disposed = true; }, { once: true });
 
-  const FU0 = 0.301, FU1 = 0.822, FUC = 0.671, TOP_V = 0.16, ASP = 1.196;
+  /* figure anchors are measured from the baked art at boot (not hard-coded) */
+  let FU0 = 0.30, FU1 = 0.72, FUC = 0.45, TOP_V = 0.14, BOT_V = 0.85;
+  const ASP = 1.196;
   const SAMPLE_W = 420;
   let W = 0, H = 0, artW = 0, artH = 0, artX = 0, artY = 0, portrait = false;
   let points = [], petals = [], canvas = null, ctx = null, dpr = 1;
@@ -33,7 +35,7 @@
       h = w / ASP;
       const gap = 12, bottomMargin = 12;
       const zoneH = (H - bottomMargin - copyBottom - gap) / Math.max(0.05, 1 - TOP_V);
-      if (zoneH < h && zoneH * 0.711 >= 150) { h = zoneH; w = h * ASP; }
+      if (zoneH < h && zoneH * Math.max(0.35, BOT_V - TOP_V) >= 150) { h = zoneH; w = h * ASP; }
       const yMin = Math.max(0, copyBottom + gap - TOP_V * h);
       y = (yMin + h <= H - bottomMargin) ? yMin : Math.max(0, H - bottomMargin - h);
       cx = 0.56 * W + w / 2 - FUC * w;
@@ -68,7 +70,8 @@
     release() { api.hold = null; },
     metrics() {
       return { W, H, portrait, artW, artH, artX, artY, N: points.length,
-               drawN: points.length, quality: 1, artForward: true, srcAspect: ASP };
+               drawN: points.length, quality: 1, artForward: true, srcAspect: ASP,
+               figU0: FU0, figU1: FU1, figUc: FUC, figV0: TOP_V, figV1: BOT_V };
     }
   };
   window.__knightParticles = api;
@@ -94,7 +97,7 @@
       let data;
       try { data = sctx.getImageData(0, 0, SAMPLE_W, sh).data; }
       catch (e) { data = null; }
-      const hot = [];
+      const hot = [], steelU = [], steelV = [];
       if (data) {
         for (let y = 0; y < sh; y += 2) {
           for (let x = 0; x < SAMPLE_W; x += 2) {
@@ -104,12 +107,22 @@
             const isGold = r > 165 && r > g + 35 && g > 95;
             const isSteel = b > 140 && b > r + 8 && g > 130;
             const isRose = r > 175 && r > g + 55 && g < 110;
+            if (isSteel) { steelU.push(x / SAMPLE_W); steelV.push(y / sh); }
             if (!isGold && !isSteel && !isRose) continue;
             hot.push({ u: x / SAMPLE_W, v: y / sh,
                        css: 'rgba(' + r + ',' + g + ',' + b + ',',
                        seed: Math.random() * 7 });
           }
         }
+      }
+      if (steelU.length > 150) {
+        steelU.sort((a, b) => a - b);
+        steelV.sort((a, b) => a - b);
+        const q = (f) => steelU[Math.min(steelU.length - 1, (steelU.length * f) | 0)];
+        const qv = (f) => steelV[Math.min(steelV.length - 1, (steelV.length * f) | 0)];
+        FU0 = q(0.04); FU1 = q(0.96); FUC = q(0.5);
+        TOP_V = qv(0.03); BOT_V = qv(0.97);
+        placeArt(); /* re-frame the scene around the actual steel mass */
       }
       const budget = portrait ? 900 : 2000;
       points = hot.length ? Array.from({ length: Math.min(budget, hot.length) },
