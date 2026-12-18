@@ -159,6 +159,7 @@
           if (disposed || document.hidden || !running) return;
           raf = requestAnimationFrame(frame);
           const t = api.hold != null ? api.hold : (now - start) / 1000;
+          const intro = Math.min(1, (now - mountedAt) / 1400);
           api.t = +t.toFixed(2);
           api.drawn = points.length;
           ctx.clearRect(0, 0, W, H);
@@ -166,7 +167,7 @@
           /* highlight shimmer: tiny dots, almost at rest, gently pulsing */
           let cur = '';
           for (const p of points) {
-            const pulse = 0.28 + 0.26 * (0.5 + 0.5 * Math.sin(t * 0.9 + p.seed));
+            const pulse = (0.28 + 0.26 * (0.5 + 0.5 * Math.sin(t * 0.9 + p.seed))) * intro;
             const css = p.css + pulse.toFixed(2) + ')';
             if (css !== cur) { ctx.fillStyle = css; cur = css; }
             const x = artX + p.u * artW + Math.sin(t * 0.6 + p.seed) * 1.4;
@@ -176,13 +177,13 @@
           for (const p of petals) {
             const x = ((p.x + t * p.vx) % 1.12) - 0.06;
             const y = ((p.y + Math.sin(t * 0.25 + p.seed) * 0.02 - t * 0.001) % 1 + 1) % 1;
-            ctx.globalAlpha = 0.55;
+            ctx.globalAlpha = 0.55 * intro;
             ctx.drawImage(petalImg,
               artX + x * artW - p.s / 2, artY + y * artH - p.s / 2, p.s, p.s * 1.3);
           }
           ctx.globalAlpha = 1;
         };
-        let raf = 0, running = false, start = performance.now();
+        let raf = 0, running = false, start = performance.now(), mountedAt = performance.now();
         const startLoop = () => { if (!running && !document.hidden) { running = true; start = performance.now(); raf = requestAnimationFrame(frame); } };
         const stopLoop = () => { running = false; cancelAnimationFrame(raf); };
         if ('IntersectionObserver' in window) {
