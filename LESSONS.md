@@ -30,6 +30,9 @@ instead of patching again.
 | Deep links landed at random offsets (76/152/0) | Browser fragment jump raced the intro lock and async Lenis init; CSS `scroll-margin-top` and Lenis `offset` double-counted | Re-apply hash after intro and Lenis load using one explicit target coordinate | Three trials per hash, settled `top === 76` |
 | Hanging screenshot manifest could suppress swaps forever | Fetch had no timeout | `AbortController` with 4s cap; fall back to empty list | Stalled route, wait 5.2s, zero page errors |
 | ResizeObserver could relayout after disposal | Observer callback had no `disposed` guard | Guard in both the static and particle paths | Code review + resize-under-load probe |
+| Reference art was flat clip art | Image generation returns invalid credential here; hand-authored SVG had simple shapes | Original reference-inspired scene in `assets/knight-v3.svg` (storm sky, lightning, mist, rose depth, segmented armor), baked to WebP; figure anchors measured from the art at boot | Baked art viewed directly + hero screenshots at 1440/390 |
+| Real RegainPlus screenshot stayed hidden behind the example panel | Later `.chapters > .plate-proj:nth-of-type(3) .project-placeholder { display:flex }` outranked `.proj-visual.has-shot` | State override made `!important`; `shots.json` now lists `regainplus.png` | `has-shot` + computed `display:none`, then panel screenshot |
+| Architecture/reliability rested on ad-hoc temp scripts | No tests lived in the repo | `tests/verify_site.py` with 14 headless checks, documented in README | `python tests/verify_site.py` → 0 failures |
 
 ## Things that looked like bugs but were not
 
@@ -92,6 +95,8 @@ instead of patching again.
 ## Known limits (do not claim otherwise)
 
 - Full-image particle reconstruction was removed: at this display scale it never resolved the knight. The canvas now adds only a sampled highlight shimmer; restoring the old loop is a separate design decision.
+- Image generation is unavailable (invalid credential); the hero is an original hand-authored interpretation, not the supplied reference. It remains stylized/vector rather than painterly realism.
+- Three project panels still use labelled example output; real files plus `assets/shots.json` entries are needed to raise content credibility further.
 - Field Web Vitals are unavailable; lab LCP desktop 1.48s / mobile 1.81s only.
 - The reference image exists only in chat; generated art is unavailable here.
 - Headless software raster frame rates are noisy; compare deltas, not absolutes.
