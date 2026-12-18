@@ -4,3 +4,5 @@ assets/room_prev.glb.bak-*
 
 # Internal rules — never publish
 AGENTS.md
+# Local review screenshots (not published)
+review-shots/
