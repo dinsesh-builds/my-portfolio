@@ -176,14 +176,19 @@
             if (css !== cur) { ctx.fillStyle = css; cur = css; }
             const x = artX + p.u * artW + Math.sin(t * 0.6 + p.seed) * 1.4;
             const y = artY + p.v * artH + Math.cos(t * 0.5 + p.seed) * 1.4;
+            /* keep sparkle off the headline/text zone */
+            if (!portrait && x < Math.max(artX, W * 0.47)) continue;
+            if (portrait && y < artY) continue;
             ctx.fillRect(x | 0, y | 0, 1.6, 1.6);
           }
           for (const p of petals) {
             const x = ((p.x + t * p.vx) % 1.12) - 0.06;
             const y = ((p.y + Math.sin(t * 0.25 + p.seed) * 0.02 - t * 0.001) % 1 + 1) % 1;
             ctx.globalAlpha = 0.55 * intro;
-            ctx.drawImage(petalImg,
-              artX + x * artW - p.s / 2, artY + y * artH - p.s / 2, p.s, p.s * 1.3);
+            const px = artX + x * artW - p.s / 2;
+            const py = artY + y * artH - p.s / 2;
+            if (!portrait && px < W * 0.47) continue;
+            ctx.drawImage(petalImg, px, py, p.s, p.s * 1.3);
           }
           ctx.globalAlpha = 1;
         };
