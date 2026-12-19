@@ -6,7 +6,6 @@
   const hasGsap = typeof window.gsap !== 'undefined' && !!window.ScrollTrigger;
   if (hasGsap) {
     gsap.registerPlugin(ScrollTrigger);
-    if (window.SplitText) gsap.registerPlugin(SplitText);
     gsap.config({ nullTargetWarn: false });
   }
 

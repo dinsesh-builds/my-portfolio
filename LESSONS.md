@@ -98,7 +98,7 @@ instead of patching again.
 
 - Full-image particle reconstruction was removed: at this display scale it never resolved the knight. The canvas now adds only a sampled highlight shimmer; restoring the old loop is a separate design decision.
 - Image generation is unavailable (invalid credential); the hero is an original hand-authored interpretation, not the supplied reference. It remains stylized/vector rather than painterly realism.
-- Three project panels still use labelled example output; real files plus `assets/shots.json` entries are needed to raise content credibility further.
+- All four project panels now use real visuals: SplitGuard's shipped CLI screenshot, Exam Reminder AI and ASL Live captured from their own repo UIs, and three real RegainPlus screens.
 - Field Web Vitals are unavailable; lab LCP desktop 1.48s / mobile 1.81s only.
 - The reference image exists only in chat; generated art is unavailable here.
 - Headless software raster frame rates are noisy; compare deltas, not absolutes.
