@@ -157,6 +157,10 @@
 
         const frame = (now) => {
           if (disposed || document.hidden || !running) return;
+          if (document.documentElement.classList.contains('motion-paused')) {
+            raf = requestAnimationFrame(frame);
+            return;
+          }
           raf = requestAnimationFrame(frame);
           const t = api.hold != null ? api.hold : (now - start) / 1000;
           const intro = Math.min(1, (now - mountedAt) / 1400);

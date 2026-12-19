@@ -32,7 +32,9 @@ instead of patching again.
 | ResizeObserver could relayout after disposal | Observer callback had no `disposed` guard | Guard in both the static and particle paths | Code review + resize-under-load probe |
 | Reference art was flat clip art | Image generation returns invalid credential here; hand-authored SVG had simple shapes | Original reference-inspired scene in `assets/knight-v3.svg` (storm sky, lightning, mist, rose depth, segmented armor), baked to WebP; figure anchors measured from the art at boot | Baked art viewed directly + hero screenshots at 1440/390 |
 | Real RegainPlus screenshot stayed hidden behind the example panel | Later `.chapters > .plate-proj:nth-of-type(3) .project-placeholder { display:flex }` outranked `.proj-visual.has-shot` | State override made `!important`; `shots.json` now lists `regainplus.png` | `has-shot` + computed `display:none`, then panel screenshot |
-| Architecture/reliability rested on ad-hoc temp scripts | No tests lived in the repo | `tests/verify_site.py` with 14 headless checks, documented in README | `python tests/verify_site.py` → 0 failures |
+| Architecture/reliability rested on ad-hoc temp scripts | No tests lived in the repo | `tests/verify_site.py` with headless checks, documented in README | `python tests/verify_site.py` → 0 failures |
+| 87KB inline HTML mixed markup, CSS and JS | Monolith grew through iterations | Extracted `css/site.css` and `js/site.js`, versioned links; HTML now ~26KB | Suite re-run after extraction, deep links and reveals still deterministic |
+| Ambient loops had no user stop control | Web Interface Guidelines call for pause/stop on looping motion | `.motion-toggle` button with `aria-pressed`, toggles `motion-paused`; both rAF loops freeze | Suite checks frames and `t` unchanged across 1s |
 
 ## Things that looked like bugs but were not
 

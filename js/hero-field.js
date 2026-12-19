@@ -39,6 +39,7 @@
     window.__heroField = { count: parts.length, frames: 0 };
   }
   function draw(t, dt) {
+    if (document.documentElement.classList.contains('motion-paused')) return;
     ctx.clearRect(0, 0, W, H);
     canvas.style.transform = 'translateY(' + (window.scrollY * -0.08).toFixed(1) + 'px)';
     ctx.fillStyle = '#8FA6C4'; /* blue-grey mist dust (midnight identity) */
@@ -59,6 +60,9 @@
   function frame(t) {
     if (!running) return;
     if (document.hidden) { stop(); return; }
+    if (document.documentElement.classList.contains('motion-paused')) {
+      lastT = t; accDt = 0; raf = requestAnimationFrame(frame); return;
+    }
     const dt = Math.min((t - lastT) / 1000, 0.05); lastT = t;
     accDt += dt; tick++;
     /* 30 Hz: ambient drift is slow enough that half rate is invisible,

@@ -63,6 +63,21 @@ with sync_playwright() as p:
         const rule=l.getBoundingClientRect().bottom+Math.abs(parseFloat(a.bottom));
         return Math.round(n.getBoundingClientRect().top-rule); }""")
     check("contact rule clears note", clear >= 0, f"{clear}px")
+
+    # pause control freezes both ambient canvases
+    pg.evaluate("() => scrollTo(0, 0)")
+    btn = pg.query_selector(".motion-toggle")
+    check("pause control visible + labelled",
+          bool(btn) and btn.is_visible() and btn.get_attribute("aria-label") == "Pause ambient motion")
+    btn.click()
+    pg.wait_for_timeout(200)
+    before = pg.evaluate("() => ({f: window.__heroField.frames, t: window.__knightParticles.t})")
+    pg.wait_for_timeout(1000)
+    after = pg.evaluate("() => ({f: window.__heroField.frames, t: window.__knightParticles.t})")
+    check("pause freezes both canvases", before == after, f"{before} -> {after}")
+    check("pause state exposed", pg.evaluate(
+        "() => document.documentElement.classList.contains('motion-paused') && "
+        "document.querySelector('.motion-toggle').getAttribute('aria-pressed') === 'true'"))
     pg.close()
     browser.close()
 
