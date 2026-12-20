@@ -55,7 +55,7 @@
     artW = w; artH = h; artX = cx - w / 2; artY = y;
     sourceImg.style.cssText =
       'position:absolute;left:' + artX + 'px;top:' + artY + 'px;width:' + artW +
-      'px;height:' + artH + 'px;max-width:none;right:auto;transform:none;object-fit:fill;opacity:1;';
+      'px;height:' + artH + 'px;max-width:none;right:auto;transform:perspective(1400px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) scale(1.03);object-fit:fill;opacity:1;';
     if (canvas) {
       dpr = Math.min(devicePixelRatio || 1, 2);
       canvas.width = Math.round(W * dpr);

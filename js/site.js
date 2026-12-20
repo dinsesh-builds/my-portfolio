@@ -306,3 +306,28 @@
     btn.textContent = paused ? 'Resume motion' : 'Pause motion';
   });
 })();
+
+/* Gentle hero parallax tilt via CSS vars (<=3.5deg, rAF-throttled, no re-render) */
+(function () {
+  var hero = document.querySelector('.hero');
+  var fine = matchMedia('(pointer: fine)').matches;
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!hero || !fine || reduced) return;
+  var raf = 0, nx = 0, ny = 0;
+  hero.addEventListener('pointermove', function (e) {
+    if (document.documentElement.classList.contains('motion-paused')) return;
+    var r = hero.getBoundingClientRect();
+    nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    if (raf) return;
+    raf = requestAnimationFrame(function () {
+      raf = 0;
+      document.documentElement.style.setProperty('--tilt-y', (nx * 3.2).toFixed(2) + 'deg');
+      document.documentElement.style.setProperty('--tilt-x', (-ny * 3.2).toFixed(2) + 'deg');
+    });
+  }, { passive: true });
+  hero.addEventListener('pointerleave', function () {
+    document.documentElement.style.setProperty('--tilt-x', '0deg');
+    document.documentElement.style.setProperty('--tilt-y', '0deg');
+  });
+})();

@@ -101,6 +101,8 @@
 <path d="M1524,-20 L1496,88 L1522,148 L1476,238 L1508,304 L1450,398 L1490,472 L1430,562 L1460,652" fill="none" stroke="#FFE3B0" stroke-width="3.2" opacity="0.85" stroke-linejoin="round" filter="url(#lightning)"/>
 <path d="M1524,-20 L1496,88 L1522,148 L1476,238 L1508,304 L1450,398 L1490,472 L1430,562 L1460,652" fill="none" stroke="#FFF6DF" stroke-width="1.2" opacity="0.9" stroke-linejoin="round"/>
 <path d="M1476,238 L1406,272 L1428,334 L1378,372" fill="none" stroke="#FFD79A" stroke-width="4" opacity="0.7" filter="url(#lightning)"/>
+<polygon points="1524,96 780,540 900,800 1580,430" fill="#FFB37A" opacity="0.10" filter="url(#blur18)"/>
+<polygon points="1500,240 700,640 800,780 1540,420" fill="#FFD9A8" opacity="0.07" filter="url(#blur18)"/>
 <rect x="0" y="660" width="1600" height="589" fill="url(#ground)"/>
 <rect x="0" y="600" width="1600" height="170" fill="url(#mist)" filter="url(#blur18)"/>
 <g opacity="0.38" filter="url(#blur8)"><path d="M880 534 C896 554 904 612 901 692 L859 692 C856 612 864 554 880 534 Z" fill="#24161A"/><circle cx="880" cy="546" r="11" fill="#24161A"/></g>
