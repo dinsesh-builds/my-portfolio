@@ -48,6 +48,29 @@ shimmer and petals. Do not replace the art with a particle reconstruction.
   the lower field and outside the measured figure box. Foreground petal
   ellipses in the SVG can still land on the steel — check zoom crops.
 
+## Anti-cheap rules (DO NOT / DO)
+
+Source research: `C:\Users\acer\.config\opencode\skills\ai-effective-use\references\research-notes.md`
+(art-depth and material references). A cheap read comes from contradictory depth
+cues, not from lack of detail. Check every pass against this list.
+
+| DO NOT | DO |
+| --- | --- |
+| Repeat one `<use href="#rose">` thousands of times with only scale jitter | Mix 2–3 bloom variants, buds, rotations, half-open shapes, stems/leaves; vary size **and** detail by depth |
+| Give steel, cape, roses and ground the same grain filter | Distinct material response: hard broken highlights on metal, soft broad folds on cloth, matte petal surfaces |
+| Set every distant silhouette to the same opacity/blur | Aerial perspective: farther = lower contrast, lower saturation, more blur, less detail |
+| Draw a dark band around a shape and call it ambient occlusion | Local occlusion only at real contact: under the chin, inside joints, where plate overlaps, where the knee meets the ground |
+| Use one generic blurred oval under the figure | Tight dark contact shadow plus a directional cast shadow that follows the light source |
+| Shade by following the outline ("pillow" shading) | Shade by turning planes: one light direction, light / halftone / core shadow / reflected light |
+| Treat every edge with the same hardness | Hard edges at plane breaks and overlaps; soft on cloth and steel turns; a few lost edges where the lit side dissolves into the haze |
+| Leave surfaces immaculate | Add wear: scuffs on plate edges, frayed cape hem, uneven petal fade |
+| Push global saturation/contrast to fake richness | Fix values and material first; grade last and minimally |
+
+Quick audit before shipping: view a grayscale thumbnail (value groups only),
+then zoom the hand/helmet and one field patch. If the field reads as wallpaper,
+the repeated-form rule was violated. If forms look like paper cutouts, the
+edge-variation rule was violated.
+
 ## Reporting rules
 
 Report only measured numbers or named screenshot files. No invented scores,
