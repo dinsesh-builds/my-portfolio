@@ -9,6 +9,8 @@
 (() => {
   const host = document.getElementById('hero3d');
   const sourceImg = host && host.querySelector('.hero-scene');
+  const layerImgs = host ? host.querySelectorAll('.hero-layer') : [];
+  const midImg = (host && host.querySelector('.layer-mid')) || sourceImg;
   if (!host || !sourceImg) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let disposed = false;
@@ -53,9 +55,11 @@
       y = H / 2 - h / 2;
     }
     artW = w; artH = h; artX = cx - w / 2; artY = y;
-    sourceImg.style.cssText =
-      'position:absolute;left:' + artX + 'px;top:' + artY + 'px;width:' + artW +
-      'px;height:' + artH + 'px;max-width:none;right:auto;transform:perspective(1400px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) scale(1.03);object-fit:fill;opacity:1;';
+    for (const im of layerImgs) {
+      im.style.cssText =
+        'position:absolute;left:' + artX + 'px;top:' + artY + 'px;width:' + artW +
+        'px;height:' + artH + 'px;max-width:none;right:auto;object-fit:fill;opacity:1;';
+    }
     if (canvas) {
       dpr = Math.min(devicePixelRatio || 1, 2);
       canvas.width = Math.round(W * dpr);
@@ -78,22 +82,25 @@
 
   const boot = async () => {
     await new Promise((res) => {
-      if (sourceImg.complete && sourceImg.naturalWidth) return res();
-      sourceImg.addEventListener('load', res, { once: true });
+      const ready = () => sourceImg.complete && sourceImg.naturalWidth && midImg.complete && midImg.naturalWidth;
+      if (ready()) return res();
+      const check = () => { if (ready()) res(); };
+      sourceImg.addEventListener('load', check);
+      midImg.addEventListener('load', check);
       setTimeout(res, 4000);
     });
-    if (disposed || !sourceImg.naturalWidth) { host.classList.add('no-kp'); return; }
+    if (disposed || !sourceImg.naturalWidth || !midImg.naturalWidth) { host.classList.add('no-kp'); return; }
 
     host.classList.add('art-on', 'kp-live');
     if (reduced) host.classList.add('no-kp');
     placeArt();
     if (!reduced) {
       /* Sample only bright warm/cool highlights from the baked art. */
-      const sh = Math.round((sourceImg.naturalHeight / sourceImg.naturalWidth) * SAMPLE_W);
+      const sh = Math.round((midImg.naturalHeight / midImg.naturalWidth) * SAMPLE_W);
       const sc = document.createElement('canvas');
       sc.width = SAMPLE_W; sc.height = sh;
       const sctx = sc.getContext('2d', { willReadFrequently: true });
-      sctx.drawImage(sourceImg, 0, 0, SAMPLE_W, sh);
+      sctx.drawImage(midImg, 0, 0, SAMPLE_W, sh);
       let data;
       try { data = sctx.getImageData(0, 0, SAMPLE_W, sh).data; }
       catch (e) { data = null; }
@@ -164,6 +171,8 @@
           raf = requestAnimationFrame(frame);
           const t = api.hold != null ? api.hold : (now - start) / 1000;
           const intro = Math.min(1, (now - mountedAt) / 1400);
+          const camOx = (window.__camX || 0) * 6, camOy = (window.__camY || 0) * 4.2;
+          const fOx = (window.__camX || 0) * 11.5, fOy = (window.__camY || 0) * 8.05;
           api.t = +t.toFixed(2);
           api.drawn = points.length;
           ctx.clearRect(0, 0, W, H);
@@ -174,8 +183,8 @@
             const pulse = (0.28 + 0.26 * (0.5 + 0.5 * Math.sin(t * 0.9 + p.seed))) * intro;
             const css = p.css + pulse.toFixed(2) + ')';
             if (css !== cur) { ctx.fillStyle = css; cur = css; }
-            const x = artX + p.u * artW + Math.sin(t * 0.6 + p.seed) * 1.4;
-            const y = artY + p.v * artH + Math.cos(t * 0.5 + p.seed) * 1.4;
+            const x = artX + p.u * artW + Math.sin(t * 0.6 + p.seed) * 1.4 + camOx;
+            const y = artY + p.v * artH + Math.cos(t * 0.5 + p.seed) * 1.4 + camOy;
             /* keep sparkle off the headline/text zone */
             if (!portrait && x < Math.max(artX, W * 0.47)) continue;
             if (portrait && y < artY) continue;
@@ -185,8 +194,8 @@
             const x = ((p.x + t * p.vx) % 1.12) - 0.06;
             const y = ((p.y + Math.sin(t * 0.25 + p.seed) * 0.02 - t * 0.001) % 1 + 1) % 1;
             ctx.globalAlpha = 0.55 * intro;
-            const px = artX + x * artW - p.s / 2;
-            const py = artY + y * artH - p.s / 2;
+            const px = artX + x * artW - p.s / 2 + fOx;
+            const py = artY + y * artH - p.s / 2 + fOy;
             if (!portrait && px < W * 0.47) continue;
             ctx.drawImage(petalImg, px, py, p.s, p.s * 1.3);
           }

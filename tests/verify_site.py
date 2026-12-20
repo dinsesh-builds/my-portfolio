@@ -78,6 +78,21 @@ with sync_playwright() as p:
     check("pause state exposed", pg.evaluate(
         "() => document.documentElement.classList.contains('motion-paused') && "
         "document.querySelector('.motion-toggle').getAttribute('aria-pressed') === 'true'"))
+    btn.click()  # resume for the camera check
+    pg.evaluate("() => scrollTo(0, 0)")
+    pg.mouse.move(720, 120)  # centre: camera target returns to zero
+    pg.wait_for_timeout(2200)
+    def layer_lefts():
+        return pg.evaluate("""() => ['.layer-bg', '.layer-mid', '.layer-fore'].map(c => {
+            const r = document.querySelector(c).getBoundingClientRect();
+            return Math.round(r.left); })""")
+    rest = layer_lefts()
+    check("camera: layers aligned at rest", max(rest) - min(rest) <= 1, rest)
+    pg.mouse.move(1400, 450)
+    pg.wait_for_timeout(1800)
+    moved = layer_lefts()
+    check("camera: depth-ordered separation under cursor",
+          moved[2] > moved[1] > moved[0] and moved[2] - moved[0] >= 3, moved)
     pg.close()
     browser.close()
 

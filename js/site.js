@@ -307,27 +307,43 @@
   });
 })();
 
-/* Gentle hero parallax tilt via CSS vars (<=3.5deg, rAF-throttled, no re-render) */
+/* Slow cinematic camera: cursor drifts the viewpoint through depth layers
+   (bg < mid < fore), lerped over ~0.5s. Picture itself never rotates. */
 (function () {
   var hero = document.querySelector('.hero');
   var fine = matchMedia('(pointer: fine)').matches;
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!hero || !fine || reduced) return;
-  var raf = 0, nx = 0, ny = 0;
+  var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, active = false;
+  function loop() {
+    raf = requestAnimationFrame(loop);
+    if (document.documentElement.classList.contains('motion-paused')) return;
+    cx += (tx - cx) * 0.045;
+    cy += (ty - cy) * 0.045;
+    if (Math.abs(tx - cx) < 0.0005) cx = tx;
+    if (Math.abs(ty - cy) < 0.0005) cy = ty;
+    document.documentElement.style.setProperty('--cam-x', cx.toFixed(3));
+    document.documentElement.style.setProperty('--cam-y', cy.toFixed(3));
+    window.__camX = cx;
+    window.__camY = cy;
+    if (!active && Math.abs(cx) < 0.001 && Math.abs(cy) < 0.001) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(loop); }
   hero.addEventListener('pointermove', function (e) {
     if (document.documentElement.classList.contains('motion-paused')) return;
     var r = hero.getBoundingClientRect();
-    nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-    ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
-    if (raf) return;
-    raf = requestAnimationFrame(function () {
-      raf = 0;
-      document.documentElement.style.setProperty('--tilt-y', (nx * 3.2).toFixed(2) + 'deg');
-      document.documentElement.style.setProperty('--tilt-x', (-ny * 3.2).toFixed(2) + 'deg');
-    });
+    tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    active = true;
+    kick();
   }, { passive: true });
   hero.addEventListener('pointerleave', function () {
-    document.documentElement.style.setProperty('--tilt-x', '0deg');
-    document.documentElement.style.setProperty('--tilt-y', '0deg');
+    active = false;
+    tx = 0;
+    ty = 0;
+    kick();
   });
 })();
