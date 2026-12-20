@@ -190,6 +190,9 @@
             if (portrait && y < artY) continue;
             ctx.fillRect(x | 0, y | 0, 1.6, 1.6);
           }
+          /* petals belong in the rose field, never on the figure's steel/cape */
+          const figX0 = artX + FU0 * artW, figX1 = artX + FU1 * artW;
+          const figY0 = artY + TOP_V * artH, figY1 = artY + BOT_V * artH;
           for (const p of petals) {
             const x = ((p.x + t * p.vx) % 1.12) - 0.06;
             const y = ((p.y + Math.sin(t * 0.25 + p.seed) * 0.02 - t * 0.001) % 1 + 1) % 1;
@@ -197,6 +200,8 @@
             const px = artX + x * artW - p.s / 2 + fOx;
             const py = artY + y * artH - p.s / 2 + fOy;
             if (!portrait && px < W * 0.47) continue;
+            if (py < artY + artH * 0.52) continue;
+            if (px + p.s > figX0 && px < figX1 && py + p.s > figY0 && py < figY1) continue;
             ctx.drawImage(petalImg, px, py, p.s, p.s * 1.3);
           }
           ctx.globalAlpha = 1;
