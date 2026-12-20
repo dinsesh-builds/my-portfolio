@@ -96,5 +96,40 @@ with sync_playwright() as p:
     pg.close()
     browser.close()
 
+    # Capability eval: the baked figure must keep a bright read against the
+    # dark sky. This is a hill to climb, not a near-100% regression guard.
+    from PIL import Image
+    assets = os.path.join(os.path.dirname(os.path.dirname(__file__)), "assets")
+    def lum(r, g, b):
+        return 0.299 * r + 0.587 * g + 0.114 * b
+    mid = Image.open(os.path.join(assets, "knight-mid.webp")).convert("RGBA")
+    mw, mh = mid.size
+    figure = []
+    for y in range(0, mh, 6):
+        for x in range(0, mw, 6):
+            r, g, b, a = mid.getpixel((x, y))
+            if a > 200:
+                figure.append(lum(r, g, b))
+    figure.sort()
+    top = figure[int(len(figure) * 0.75):]
+    fig_top = sum(top) / len(top)
+    fig_mean = sum(figure) / len(figure)
+    bg = Image.open(os.path.join(assets, "knight-bg.webp")).convert("RGB")
+    sky_crop = bg.crop((0, 0, int(mw * 0.45), int(mh * 0.35))).resize((80, 40))
+    sky = sum(lum(r, g, b) for r, g, b in list(sky_crop.getdata())) / (80 * 40)
+    check("art capability: highlights outrank dark sky", fig_top - sky > 40,
+          f"{fig_top:.1f} vs {sky:.1f} = {fig_top - sky:.1f}")
+    check("art capability: figure mean outranks dark sky", fig_mean - sky > 20,
+          f"{fig_mean:.1f} vs {sky:.1f} = {fig_mean - sky:.1f}")
+
+    # Regression guard for the bake loop: all layers must carry the same version.
+    import re
+    html = open(os.path.join(os.path.dirname(os.path.dirname(__file__)),
+                             "index.html"), encoding="utf-8").read()
+    versions = [re.search(r"knight-" + n + r"\.webp\?v=(\d+)", html)
+                for n in ("bg", "mid", "fore")]
+    vs = [m.group(1) for m in versions if m]
+    check("art: all layers share one version", len(vs) == 3 and len(set(vs)) == 1, vs)
+
 print(f"\n{len(failures)} failure(s)")
 sys.exit(1 if failures else 0)
