@@ -71,6 +71,26 @@ then zoom the hand/helmet and one field patch. If the field reads as wallpaper,
 the repeated-form rule was violated. If forms look like paper cutouts, the
 edge-variation rule was violated.
 
+## Source art (current version, v64+)
+
+A hand-authored SVG cannot produce painterly material texture — that is the
+root cause of the "cheap/sloppy" read, not a missing path detail. Current hero
+uses a generated raster base:
+
+- Route: `https://image.pollinations.ai/prompt/<urlencoded>?width=...&height=...&seed=...&model=flux&nologo=true` — free, no API key. Verified working 2026-12-20.
+- The free tier is rate-limited: the first request succeeds, immediate further
+  requests return HTTP 402. It also adds a small bottom-right watermark despite
+  `nologo=true`; crop the bottom strip and disclose the source to the operator.
+- Kept source: `assets/hero-painted.webp`, `assets/knight-v3.svg` (lightning source).
+- Baked layers: `knight-bg.webp` and `knight-mid.webp` = painted image;
+  `knight-fore.webp` = transparent lightning overlay baked from the SVG.
+- Do **not** run the old `split_bake.py` on this version — it overwrites the
+  painted layers with vector art. Re-copy the painted source first.
+- Lightning is a vector overlay on paint: keep `.layer-fore` dim and blurred
+  (currently opacity .26, blur 4px) or it reads as a pasted shape.
+- Capability eval: "figure brighter than sky" is invalid for a dark knight
+  against a bright storm. Use internal value spread (p90−p10 > 70) instead.
+
 ## Reporting rules
 
 Report only measured numbers or named screenshot files. No invented scores,

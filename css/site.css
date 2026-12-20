@@ -153,7 +153,12 @@
     .layer-bg { --depth: .25; }
     .layer-mid { --depth: .6; }
     .layer-fore { --depth: 1.15; }
-    #hero3d.art-on .hero-layer { opacity: 1; }
+    /* lightning is a vector overlay on a painted scene: soften and dim it so
+       it sits inside the atmosphere instead of reading as a pasted shape */
+    #hero3d.art-on .layer-fore { opacity: .26; filter: blur(4px) sepia(.35) saturate(1.15); }
+    #hero3d.art-on .hero-layer { opacity: 1;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.2) 14%, rgba(0,0,0,.7) 40%, #000 72%);
+      mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.2) 14%, rgba(0,0,0,.7) 40%, #000 72%); }
     /* volumetric haze + lightning flash (pure CSS, mismatched phases so layers never sync) */
     .hero-haze { position: absolute; left: -6%; right: -6%; bottom: 6%; height: 52%; z-index: 1; pointer-events: none;
       mix-blend-mode: screen; filter: blur(38px); opacity: .5;

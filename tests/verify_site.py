@@ -117,10 +117,20 @@ with sync_playwright() as p:
     bg = Image.open(os.path.join(assets, "knight-bg.webp")).convert("RGB")
     sky_crop = bg.crop((0, 0, int(mw * 0.45), int(mh * 0.35))).resize((80, 40))
     sky = sum(lum(r, g, b) for r, g, b in list(sky_crop.getdata())) / (80 * 40)
-    check("art capability: highlights outrank dark sky", fig_top - sky > 40,
-          f"{fig_top:.1f} vs {sky:.1f} = {fig_top - sky:.1f}")
-    check("art capability: figure mean outranks dark sky", fig_mean - sky > 20,
-          f"{fig_mean:.1f} vs {sky:.1f} = {fig_mean - sky:.1f}")
+    # Painterly reference has a DARK figure against a bright storm, so relative
+    # figure-vs-sky brightness is not the right capability. Measure internal
+    # value spread: flat/waxy art collapses it, real material variation doesn't.
+    region = []
+    for y in range(int(mh * 0.1), int(mh * 0.9), 5):
+        for x in range(int(mw * 0.45), int(mw * 0.8), 5):
+            region.append(lum(*mid.convert("RGB").getpixel((x, y))))
+    region.sort()
+    p10 = region[int(len(region) * 0.1)]
+    p90 = region[int(len(region) * 0.9)]
+    check("art capability: figure has wide value spread", p90 - p10 > 70,
+          f"p10 {p10:.1f} p90 {p90:.1f} spread {p90 - p10:.1f}")
+    check("art capability: figure keeps readable highlights", fig_top > 100,
+          f"top25 {fig_top:.1f}")
 
     # Regression guard for the bake loop: all layers must carry the same version.
     import re
