@@ -51,7 +51,7 @@
       w = sx * W; h = sy * H;
       const shrink = Math.min(1, (H * 0.96) / h, (W * 1.16) / w);
       w *= shrink; h *= shrink;
-      cx = W / 2 + 0.375 * (W / 2);
+      cx = W / 2 + 0.28 * (W / 2);
       y = H / 2 - h / 2;
     }
     artW = w; artH = h; artX = cx - w / 2; artY = y;

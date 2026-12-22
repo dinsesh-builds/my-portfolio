@@ -77,10 +77,13 @@ A hand-authored SVG cannot produce painterly material texture — that is the
 root cause of the "cheap/sloppy" read, not a missing path detail. Current hero
 uses a generated raster base:
 
-- Route: `https://image.pollinations.ai/prompt/<urlencoded>?width=...&height=...&seed=...&model=flux&nologo=true` — free, no API key. Verified working 2026-12-20.
-- The free tier is rate-limited: the first request succeeds, immediate further
-  requests return HTTP 402. It also adds a small bottom-right watermark despite
-  `nologo=true`; crop the bottom strip and disclose the source to the operator.
+- Base route: `https://image.pollinations.ai/prompt/<urlencoded>?width=...&height=...&seed=...&model=flux&nologo=true` — free, no API key. Anonymous tier is actually Sana, ~1 image/40s (402 between calls), and adds a small bottom-right watermark despite `nologo=true`; crop that strip and disclose the source.
+- **Composition fixes via Nebula inpainting** (free, no key, 6/min, 120/day):
+  `POST https://nebula.thetempleofdoom.com/api/v1/inpaint` with
+  `image_base64`, `mask_base64` (white = repaint), `prompt`, `wait: true`.
+  Poll `GET /api/v1/jobs/{job_id}?wait=30` if not done. Used to add the red
+  rose into the hand and the wavy lightning into the sky on the existing base.
+  Keep base + mask at the same size; blur the mask edge 12–18px for blending.
 - Kept source: `assets/hero-painted.webp`, `assets/knight-v3.svg` (lightning source).
 - Baked layers: `knight-bg.webp` and `knight-mid.webp` = painted image;
   `knight-fore.webp` = transparent lightning overlay baked from the SVG.

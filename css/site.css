@@ -140,7 +140,7 @@
       background:
         radial-gradient(ellipse 62% 56% at 62% 52%, rgba(74,90,120,.42) 0%, rgba(40,52,76,.26) 44%, rgba(12,17,25,0) 80%),
         radial-gradient(ellipse 58% 44% at 64% 78%, rgba(3,5,9,.62), rgba(3,5,9,0) 68%); }
-    .hero-scene { position: absolute; top: 54%; right: -6%; transform: translateY(-50%); height: 92%; width: auto; display: block;
+    .hero-scene { position: absolute; top: 54%; right: 0%; transform: translateY(-50%); height: 92%; width: auto; display: block;
       -webkit-mask-image: radial-gradient(ellipse 72% 78% at 58% 50%, #000 52%, rgba(0,0,0,.62) 76%, transparent 98%);
       mask-image: radial-gradient(ellipse 72% 78% at 58% 50%, #000 52%, rgba(0,0,0,.62) 76%, transparent 98%);
       filter: brightness(1.02) saturate(1.12) contrast(1.05); transition: opacity .8s ease; opacity: 0; } /* hidden pre-paint: no static flash; revealed only if WebGL is unavailable */
@@ -153,9 +153,7 @@
     .layer-bg { --depth: .25; }
     .layer-mid { --depth: .6; }
     .layer-fore { --depth: 1.15; }
-    /* lightning is a vector overlay on a painted scene: soften and dim it so
-       it sits inside the atmosphere instead of reading as a pasted shape */
-    #hero3d.art-on .layer-fore { opacity: .26; filter: blur(4px) sepia(.35) saturate(1.15); }
+    /* foreground layer is a feathered strip of the painted roses */
     #hero3d.art-on .hero-layer { opacity: 1;
       -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.2) 14%, rgba(0,0,0,.7) 40%, #000 72%);
       mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.2) 14%, rgba(0,0,0,.7) 40%, #000 72%); }
